@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { matchesMediaSignature } = require('./media-validation');
 const { OAuth2Client } = require('google-auth-library');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -457,6 +458,9 @@ const server = http.createServer(async (req, res) => {
       if (!extensions[type]) return json(res, 415, { error: 'Format accepté : JPG, PNG, WEBP, MP4, WEBM ou audio WEBM/OGG/M4A.' });
       const buffer = await readBinary(req, MAX_MEDIA);
       if (!buffer.length) return json(res, 400, { error: 'Fichier vide.' });
+      if (!matchesMediaSignature(buffer, type)) {
+        return json(res, 415, { error: 'Le contenu du fichier ne correspond pas au format annoncé.' });
+      }
       fs.mkdirSync(MEDIA_DIR, { recursive: true, mode: 0o700 });
       const id = crypto.randomUUID();
       fs.writeFileSync(path.join(MEDIA_DIR, id + extensions[type]), buffer, { flag: 'wx', mode: 0o600 });
