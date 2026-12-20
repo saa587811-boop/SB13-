@@ -125,7 +125,7 @@
   async function connectFeed(){
     const url=$('sb13-tp-feed').value.trim(),status=$('sb13-tp-feed-status');status.textContent='Connexion…';
     try{
-      const parsed=new URL(url);if(parsed.protocol!=='https:')throw new Error('Une URL HTTPS est obligatoire.');
+      const parsed=new URL(url);if(parsed.protocol!=='https:'||!['transport.data.gouv.fr','proxy.transport.data.gouv.fr'].includes(parsed.hostname))throw new Error('Utilise une URL HTTPS du portail transport.data.gouv.fr ou de son proxy officiel.');
       const response=await fetch(parsed.href,{headers:{Accept:'application/json'},cache:'no-store'});
       if(!response.ok)throw new Error('Flux indisponible (HTTP '+response.status+').');
       const data=await response.json();if(!data||typeof data!=='object')throw new Error('Réponse JSON invalide.');
