@@ -12,7 +12,7 @@ La base inspectée est `feature/sb13-unified-red-flame`.
 | Serveur | Un serveur HTTP Node.js dans `server.js` | Séparer progressivement routes, services et middleware |
 | Comptes | Mot de passe dérivé avec scrypt, sessions en mémoire, OAuth Google conditionnel | Ajouter persistance des sessions, révocation, MFA et récupération sûre |
 | Données | Fichier JSON local `.ghostgram-storage/ghostgram-data.json` | Migrer vers PostgreSQL géré avant une montée en charge multi-instance |
-| Médias | Fichiers sur disque local, limite de taille, types MIME autorisés | Ajouter vérification de signature réelle, stockage objet privé, antivirus/scan asynchrone |
+| Médias | Fichiers sur disque local, limite de taille, types MIME et premier contrôle de signature binaire | Ajouter décodage/validation approfondie, stockage objet privé et analyse asynchrone |
 | Protection web | En-têtes HTTP, CSP, contrôle d’origine, limite de tentatives en mémoire | Renforcer CSP, rate limits partagés, observabilité et tests de sécurité |
 | Social | Profils, amis, publications, stories, commentaires et médias | Formaliser les règles d’accès et tests inter-comptes |
 | Appels | Signalisation WebRTC présente | Configurer TURN, chiffrement/identité, tests réseau et anti-abus |
@@ -67,7 +67,7 @@ La base inspectée est `feature/sb13-unified-red-flame`.
 - Ajouter passkeys/WebAuthn et MFA avec récupération sécurisée.
 - Ajouter inventaire des appareils, alertes de connexion et révocation distante.
 - Appliquer autorisation deny-by-default sur chaque route et média.
-- Vérifier les uploads par signature de fichier, taille, quotas et traitement isolé.
+- Un premier contrôle de signature binaire des formats déclarés est ajouté dans cette PR, avec tests unitaires Node.js ; compléter par décodage/validation approfondie, quotas par compte et traitement isolé.
 - Ajouter tests MASVS/MASTG sur appareils Android réels.
 - Critère de sortie : scénarios d’accès interdit inter-comptes tous rejetés et tests de session réussis.
 
