@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d"><title>SB13 · GPS Live</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--surface:#12141a;--line:#2a2e39;--muted:#a3aab7;--text:#fff;--red:#ff1e38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+header{position:sticky;top:0;z-index:1000;background:#090a0df2;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.07em}.brand span{color:var(--red)}a{color:#ff8794}
+main{max-width:980px;margin:auto;padding:14px;display:grid;gap:12px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:13px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+button,select,input{font:inherit;border-radius:9px;padding:10px;border:1px solid var(--line);background:#090a0d;color:#fff;min-width:0}
+button{background:var(--red);border-color:var(--red);font-weight:750;cursor:pointer}button.secondary{background:#090a0d;border-color:var(--line)}button:disabled{opacity:.5}
+input{width:100%}.destination{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:10px}
+#map{height:min(58vh,560px);min-height:320px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#10131a}
+.status{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:9px}
+.pill{border:1px solid var(--line);background:#090a0d;padding:5px 9px;border-radius:99px;color:#fff}
+#routeBox{font-size:13px;line-height:1.55;background:#090a0d;border:1px solid var(--line);padding:11px;border-radius:10px;margin-top:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.danger{color:#ff9aa6}.good{color:#7ee0a1}
+.leaflet-container{background:#111}.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:560px){.destination{grid-template-columns:1fr 1fr}.destination input{grid-column:1/-1}#map{height:52vh;min-height:300px}}
+</style></head>
+<body>
+<header><div class="brand">SB<span>13</span> · GPS LIVE</div><span class="pill" id="gpsState">GPS : inactif</span></header>
+<main>
+<section class="panel">
+<div class="controls">
+<button id="locate">Me localiser</button>
+<button id="watch" class="secondary">Suivi live : OFF</button>
+<button id="privacy" class="secondary" aria-pressed="false">Bouclier : OFF</button>
+<select id="profile" aria-label="Mode de déplacement"><option value="driving">Voiture</option><option value="bus">Bus (itinéraire routier indicatif)</option><option value="walking">Marche</option><option value="cycling">Vélo</option></select>
+</div>
+<div class="destination">
+<input id="destination" placeholder="Destination : latitude, longitude (ex. 45.7606, 4.8594)">
+<button id="bellecour" class="secondary">Bellecour</button><button id="partdieu" class="secondary">Part-Dieu</button>
+</div>
+<div class="controls" style="margin-top:8px"><button id="route" class="secondary">Calculer l’itinéraire</button><button id="clear" class="secondary">Effacer l’itinéraire</button></div>
+<div id="map" aria-label="Carte interactive SB13"></div>
+<div class="status"><span id="coords">Position : en attente</span><span id="accuracy">Précision : —</span></div>
+<div id="routeBox" role="status" aria-live="polite">Autorise la localisation, puis choisis une destination ou touche la carte.</div>
+<p class="note">La position GPS est traitée dans ton navigateur/appareil et n’est pas envoyée au serveur SB13. Pour calculer un trajet routier, les coordonnées de départ et d’arrivée sont transmises au service public de routage OpenStreetMap (tiers). Les tuiles de carte sont également chargées depuis OpenStreetMap.</p>
+<p class="note danger">Le bouclier arrondit les coordonnées affichées et utilisées pour le calcul d’itinéraire et demande une localisation moins précise. Il ne garantit pas l’anonymat : le téléphone, le navigateur et les fournisseurs de carte/routage peuvent encore traiter des données techniques.</p>
+</section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+'use strict';
+const LYON=[45.7640,4.8357], $=id=>document.getElementById(id);
+let watchId=null, current=null, destination=null, routeLayer=null, destMarker=null, shield=false;
+const map=L.map('map').setView(LYON,13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const marker=L.circleMarker(LYON,{radius:8,color:'#fff',weight:2,fillColor:'#ff1e38',fillOpacity:1}).addTo(map).bindPopup('Position SB13');
+const accuracy=L.circle(LYON,{radius:0,color:'#ff1e38',fillColor:'#ff1e38',fillOpacity:.13,weight:1}).addTo(map);
+function status(text){$('routeBox').textContent=text;}
+function shown(lat,lng){if(!shield)return {lat,lng};return {lat:Math.round(lat*200)/200,lng:Math.round(lng*200)/200};}
+function updatePosition(pos){
+ current={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy||0)};
+ const p=shown(current.lat,current.lng);
+ marker.setLatLng([p.lat,p.lng]);accuracy.setLatLng([p.lat,p.lng]);accuracy.setRadius(shield?Math.max(current.accuracy,350):current.accuracy);
+ $('coords').textContent='Position : '+p.lat.toFixed(5)+', '+p.lng.toFixed(5)+(shield?' (arrondie)':'');
+ $('accuracy').textContent='Précision : ±'+current.accuracy+' m';
+ $('gpsState').textContent='GPS : actif';$('gpsState').className='pill good';
+ if(!destination)map.panTo([p.lat,p.lng]);
+}
+function geoError(err){
+ const messages={1:'Autorisation refusée. Autorise la localisation dans les réglages du navigateur ou de SB13.',2:'Position indisponible. Vérifie le GPS et les services de localisation.',3:'Délai dépassé. Réessaie dans un endroit avec une meilleure réception.'};
+ $('gpsState').textContent='GPS : erreur';$('gpsState').className='pill danger';status(messages[err.code]||'Impossible de lire la position GPS.');
+}
+function getPosition(){if(!navigator.geolocation){status('La géolocalisation n’est pas prise en charge par cet appareil.');return;}
+ navigator.geolocation.getCurrentPosition(updatePosition,geoError,{enableHighAccuracy:!shield,maximumAge:shield?30000:5000,timeout:15000});}
+function toggleWatch(){
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;$('watch').textContent='Suivi live : OFF';$('gpsState').textContent='GPS : prêt';return;}
+ if(!navigator.geolocation){status('La géolocalisation n’est pas disponible.');return;}
+ watchId=navigator.geolocation.watchPosition(updatePosition,geoError,{enableHighAccuracy:!shield,maximumAge:shield?30000:5000,timeout:20000});
+ $('watch').textContent='Suivi live : ON';$('gpsState').textContent='GPS : recherche…';
+}
+function setDestination(lat,lng,label){
+ if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){status('Coordonnées de destination invalides.');return;}
+ destination={lat,lng,label:label||'Destination'};
+ if(destMarker)map.removeLayer(destMarker);
+ destMarker=L.marker([lat,lng]).addTo(map).bindPopup(destination.label).openPopup();
+ $('destination').value=lat.toFixed(5)+', '+lng.toFixed(5);
+ status('Destination définie : '+destination.label+'. Appuie sur « Calculer l’itinéraire ».');
+}
+map.on('click',e=>setDestination(e.latlng.lat,e.latlng.lng,'Point choisi sur la carte'));
+function parseDestination(){
+ const m=$('destination').value.trim().match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+ if(!m){status('Entre les coordonnées au format latitude, longitude ou choisis un point sur la carte.');return false;}
+ setDestination(Number(m[1]),Number(m[2]),'Destination');return true;
+}
+function clearRoute(){if(routeLayer){map.removeLayer(routeLayer);routeLayer=null;}status('Itinéraire effacé.');}
+function haversine(a,b){const r=x=>x*Math.PI/180,dLat=r(b.lat-a.lat),dLon=r(b.lng-a.lng),v=Math.sin(dLat/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v));}
+async function calculateRoute(){
+ if(!current){status('Commence par « Me localiser » pour obtenir ton point de départ.');return;}
+ if(!destination&&!parseDestination())return;
+ const start=shown(current.lat,current.lng),end=shown(destination.lat,destination.lng);
+ const profile=$('profile').value;
+ const service=profile==='walking'?'routed-foot':profile==='cycling'?'routed-bike':'routed-car';
+ const label={driving:'voiture',bus:'bus (approximation routière)',walking:'marche',cycling:'vélo'}[profile];
+ const coords=start.lng+','+start.lat+';'+end.lng+','+end.lat;
+ const url='https://routing.openstreetmap.de/'+service+'/route/v1/driving/'+coords+'?overview=full&geometries=geojson&steps=true';
+ $('route').disabled=true;status('Calcul de l’itinéraire '+label+'…');
+ try{
+  const response=await fetch(url,{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error('Service de routage indisponible.');
+  const data=await response.json();if(data.code!=='Ok'||!data.routes?.length)throw new Error('Aucun itinéraire trouvé.');
+  const route=data.routes[0],latlngs=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+  if(routeLayer)map.removeLayer(routeLayer);
+  routeLayer=L.polyline(latlngs,{color:'#ff1e38',weight:5,opacity:.9}).addTo(map);
+  map.fitBounds(routeLayer.getBounds().pad(.15));
+  const km=(route.distance/1000).toFixed(1),mins=Math.round(route.duration/60);
+  status('Itinéraire '+label+' : '+km+' km · environ '+mins+' min. Tracé fourni par OpenStreetMap Routing.');
+ }catch(error){
+  if(routeLayer)map.removeLayer(routeLayer);
+  routeLayer=L.polyline([[start.lat,start.lng],[end.lat,end.lng]],{color:'#ffb347',weight:4,dashArray:'8 8'}).addTo(map);
+  map.fitBounds(routeLayer.getBounds().pad(.2));
+  status('Routage indisponible : affichage de la distance directe approximative ('+haversine(start,end).toFixed(1)+' km). Ce tracé n’est pas un itinéraire routier et peut ne pas suivre les routes.');
+ }finally{$('route').disabled=false;}
+}
+$('locate').addEventListener('click',getPosition);
+$('watch').addEventListener('click',toggleWatch);
+$('privacy').addEventListener('click',()=>{
+ shield=!shield;$('privacy').textContent='Bouclier : '+(shield?'ON':'OFF');$('privacy').setAttribute('aria-pressed',String(shield));
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;$('watch').textContent='Suivi live : OFF';}
+ if(current)updatePosition({coords:{latitude:current.lat,longitude:current.lng,accuracy:current.accuracy}});
+ status(shield?'Bouclier activé : affichage arrondi et nouvelle localisation demandée sans haute précision.':'Bouclier désactivé : affichage de la position GPS selon sa précision disponible.');
+ if(shield)getPosition();
+});
+$('route').addEventListener('click',calculateRoute);
+$('clear').addEventListener('click',clearRoute);
+$('bellecour').addEventListener('click',()=>setDestination(45.7579,4.8320,'Place Bellecour'));
+$('partdieu').addEventListener('click',()=>setDestination(45.7606,4.8594,'Part-Dieu'));
+$('destination').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();parseDestination();}});
+window.addEventListener('pagehide',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);});
+})();
+</script></body></html>
