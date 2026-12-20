@@ -32,6 +32,7 @@
     const wrap=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small'),arrow=document.createElement('b');
     strong.textContent='SB13 Transports';small.textContent='Bus, métro, tram et horaires';arrow.textContent='›';
     wrap.append(strong,small);a.append(icon,wrap,arrow);menu.append(a);
+    const foot=menu.parentElement?.querySelector('.sb13-menu-foot');if(foot)foot.textContent='17 espaces pour partager, créer, découvrir, se déplacer et protéger ton univers.';
   }
 
   const panel=document.createElement('section');
@@ -65,7 +66,8 @@
   function renderLines(filter=''){
     linesEl.replaceChildren();
     const q=filter.toLocaleLowerCase('fr');
-    const visible=lines.filter(x=>(x.id+' '+x.name).toLocaleLowerCase('fr').includes(q));
+    const mode=$('sb13-tp-mode')?.value||'all';
+    const visible=lines.filter(x=>(mode==='all'||x.mode===mode)&&(x.id+' '+x.name+' '+x.stops.join(' ')).toLocaleLowerCase('fr').includes(q));
     visible.forEach(line=>{
       const b=document.createElement('button');b.type='button';b.className='sb13-tp-line';b.setAttribute('aria-pressed',String(selected===line.id));
       const dot=document.createElement('i');dot.style.background=line.color;b.append(dot,document.createTextNode(line.name));
@@ -146,10 +148,7 @@
   });
   $('sb13-tp-search').addEventListener('input',e=>renderLines(e.target.value));
   $('sb13-tp-mode').addEventListener('change',e=>{
-    const mode=e.target.value;linesEl.replaceChildren();
-    lines.filter(x=>mode==='all'||x.mode===mode).forEach(line=>{
-      const b=document.createElement('button');b.type='button';b.className='sb13-tp-line';b.textContent=line.name;b.setAttribute('aria-pressed',String(selected===line.id));b.addEventListener('click',()=>{selected=line.id;renderLines();renderStops();});linesEl.append(b);
-    });
+    renderLines($('sb13-tp-search').value);
   });
   $('sb13-tp-city').addEventListener('change',e=>{if(e.target.value==='france')$('sb13-tp-live-status').textContent='Catalogue national : recherche des réseaux et de leurs flux publiés.';else $('sb13-tp-live-status').textContent='Réseau TCL sélectionné. Flux temps réel non connecté.';});
   $('sb13-tp-gps').addEventListener('click',()=>{
