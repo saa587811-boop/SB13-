@@ -236,3 +236,151 @@
   };
 
 })();
+
+/* OWASP MASVS / MASTG manual verification panel for SB13 Graphene Shield.
+ * Checkboxes are a local review record only; they never claim an automated pass.
+ */
+(() => {
+  'use strict';
+  const installMasvs = () => {
+    const panel = document.getElementById('graphene-shield') ||
+      document.getElementById('sb13-graphene-shield');
+    if (!panel || panel.querySelector('#sb13-masvs-review')) return;
+
+    const groups = [
+      ['STORAGE', 'Stockage sécurisé', [
+        'Aucune donnée sensible en clair dans le stockage local, les caches ou les fichiers temporaires.',
+        'Les jetons et données privées sont protégés par un stockage adapté à la plateforme.',
+        'La déconnexion et la suppression du compte effacent les données locales sensibles.'
+      ]],
+      ['CRYPTO', 'Cryptographie et clés', [
+        'Les algorithmes et bibliothèques cryptographiques sont reconnus et maintenus.',
+        'Les clés sont générées, stockées, renouvelées et supprimées de manière sûre.',
+        'Le chiffrement de bout en bout est testé séparément ; ne pas le déclarer actif sans preuve.'
+      ]],
+      ['AUTH', 'Authentification et sessions', [
+        'Les contrôles d’accès sont appliqués côté serveur pour chaque ressource privée.',
+        'Les sessions expirent, peuvent être révoquées et résistent aux attaques de fixation.',
+        'La MFA et la récupération de compte sont protégées contre les abus.'
+      ]],
+      ['NETWORK', 'Sécurité réseau', [
+        'Toutes les communications sensibles utilisent HTTPS/TLS correctement configuré.',
+        'Les certificats sont validés ; aucun mode permissif de contournement TLS n’est présent.',
+        'Les API appliquent authentification, autorisation, limitation de débit et validation des entrées.'
+      ]],
+      ['PLATFORM', 'Sécurité de la plateforme', [
+        'Les permissions Android sont minimales et demandées au moment utile.',
+        'Les liens profonds, intents, fichiers partagés et composants exportés sont vérifiés.',
+        'La WebView n’expose pas d’interface native dangereuse à du contenu non fiable.'
+      ]],
+      ['CODE', 'Qualité et sécurité du code', [
+        'CodeQL et les tests statiques sont exécutés et les alertes sont triées.',
+        'Gitleaks, npm audit et Dependabot sont actifs ; les secrets exposés sont révoqués.',
+        'Les entrées, téléversements, dépendances et erreurs sont traités de façon sûre.'
+      ]],
+      ['RESILIENCE', 'Résilience et anti-altération', [
+        'Les builds de production sont signés et les clés de signature sont protégées.',
+        'Les mécanismes de débogage et configurations de développement sont désactivés en production.',
+        'Les signaux de root ou d’altération sont traités comme des indices, jamais comme une preuve.'
+      ]],
+      ['PRIVACY', 'Confidentialité', [
+        'La collecte de données est limitée et les permissions sont expliquées clairement.',
+        'Les données privées, médias, messages et positions sont protégés par autorisation serveur.',
+        'La conservation, l’export et la suppression des données sont testés.'
+      ]]
+    ];
+
+    const section = document.createElement('section');
+    section.id = 'sb13-masvs-review';
+    section.className = 'v3-box';
+    section.style.marginTop = '14px';
+
+    const heading = document.createElement('h3');
+    heading.textContent = 'Référentiel OWASP MASVS / MASTG';
+    const intro = document.createElement('p');
+    intro.className = 'small-note';
+    intro.textContent = 'Liste de vérification pour les tests de sécurité mobile. Coche un contrôle uniquement après l’avoir testé et documenté. Les coches sont enregistrées localement sur cet appareil ; elles ne constituent ni un scan ni une certification.';
+    section.append(heading, intro);
+
+    const key = 'sb13-masvs-review-v1';
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (_) { saved = {}; }
+    const checks = [];
+
+    for (const [code, title, criteria] of groups) {
+      const details = document.createElement('details');
+      details.style.borderTop = '1px solid var(--line)';
+      details.style.padding = '10px 0';
+      const summary = document.createElement('summary');
+      summary.textContent = 'MASVS-' + code + ' · ' + title;
+      summary.style.cursor = 'pointer';
+      summary.style.fontWeight = '700';
+      details.append(summary);
+
+      criteria.forEach((criterion, index) => {
+        const label = document.createElement('label');
+        label.className = 'privacy-row';
+        label.style.alignItems = 'flex-start';
+        const text = document.createElement('span');
+        text.textContent = criterion;
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = saved[code + '-' + index] === true;
+        input.setAttribute('aria-label', 'Contrôle MASVS-' + code + ' : ' + criterion);
+        checks.push({input, id: code + '-' + index});
+        label.append(text, input);
+        details.append(label);
+      });
+      section.append(details);
+    }
+
+    const status = document.createElement('p');
+    status.className = 'status';
+    status.id = 'sb13-masvs-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    section.append(status);
+
+    const guide = document.createElement('p');
+    guide.className = 'small-note';
+    guide.textContent = 'Méthode : utiliser OWASP MASTG pour exécuter les tests correspondant à chaque exigence, conserver les preuves, corriger les écarts et refaire les tests. Les tests serveur (API, autorisations, stockage, sauvegardes) doivent aussi être réalisés séparément.';
+    section.append(guide);
+
+    const link = document.createElement('p');
+    const masvs = document.createElement('a');
+    masvs.href = 'https://mas.owasp.org/MASVS/';
+    masvs.target = '_blank';
+    masvs.rel = 'noopener noreferrer';
+    masvs.textContent = 'Documentation officielle OWASP MASVS';
+    const mastg = document.createElement('a');
+    mastg.href = 'https://mas.owasp.org/MASTG/';
+    mastg.target = '_blank';
+    mastg.rel = 'noopener noreferrer';
+    mastg.textContent = 'Guide de tests OWASP MASTG';
+    link.append(masvs, document.createTextNode(' · '), mastg);
+    section.append(link);
+
+    const existing = panel.querySelector('.v3-box');
+    if (existing) existing.insertAdjacentElement('afterend', section);
+    else panel.append(section);
+
+    const update = () => {
+      const done = checks.filter(item => item.input.checked).length;
+      status.textContent = done + ' contrôle(s) marqué(s) comme testé(s) sur ' + checks.length +
+        '. Cela ne signifie pas que MASVS est satisfait ou que l’application est certifiée.';
+    };
+    checks.forEach(item => item.input.addEventListener('change', () => {
+      const state = {};
+      checks.forEach(entry => { state[entry.id] = entry.input.checked; });
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+      update();
+    }));
+    update();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installMasvs, {once:true});
+  } else {
+    installMasvs();
+  }
+})();
