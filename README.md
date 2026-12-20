@@ -50,7 +50,6 @@ Le dépôt inclut une vérification automatique de syntaxe Node.js pour le serve
 
 Version de présentation : **1.0.0**. Cette documentation décrit les fonctionnalités de l'interface actuelle ; elle ne constitue pas une certification de sécurité ni une confirmation de déploiement en production.
 
-
 ## SB13 V3
 
 - Fil de vidéos vertical avec défilement aimanté.
@@ -69,7 +68,6 @@ Définir `LIBRETRANSLATE_URL` dans les variables d’environnement Render. Si le
 
 Les publications ne sont visibles sur la carte que si elles contiennent des coordonnées valides ; la géolocalisation n’est pas collectée en arrière-plan.
 
-
 ### Sécurité et limites V3
 
 - La découverte exige une session connectée et ne retourne que les publications géolocalisées situées dans un rayon de 25 km.
@@ -80,7 +78,6 @@ Les publications ne sont visibles sur la carte que si elles contiennent des coor
 - Les fichiers proposés dans un album sont limités aux formats acceptés par l’API : JPG, PNG, WEBP, MP4 et WEBM.
 
 Ces protections réduisent certains risques mais ne remplacent pas un audit de sécurité ni des essais multi-appareils avant la mise en production.
-
 
 ## SB13 V4 — actualités et découverte
 
@@ -99,11 +96,15 @@ Ces protections réduisent certains risques mais ne remplacent pas un audit de s
 - Les notifications actuelles couvrent les demandes d'amis et les commentaires ; elles ne sont pas encore des notifications push.
 - Les événements sont une rubrique de recherche d'articles, pas encore un calendrier d'événements vérifiés.
 
-
-
 ## Mise à jour V4.1
 
 - Navigation mobile rendue persistante pendant le défilement et plus lisible.
 - Les notifications sont automatiquement rechargées après la connexion.
 - Les liens vers le profil et les communautés redirigent vers la connexion lorsqu'une session est nécessaire.
 - Cache PWA renouvelé pour forcer le chargement des fichiers V4 actualisés.
+
+## SB13 INFINITY — plan d’implémentation
+
+Le plan technique complet, les constats sur la base existante, les technologies candidates, les lots de développement et les critères de validation sont documentés dans [docs/INFINITY-IMPLEMENTATION-ROADMAP.md](docs/INFINITY-IMPLEMENTATION-ROADMAP.md).
+
+Ce plan complète la PR de fondation INFINITY déjà ouverte. Il ne signifie pas que les intégrations externes, les protections ou les modules futurs sont déjà opérationnels.
