@@ -7,6 +7,14 @@ on:
     paths:
       - "android/**"
       - "capacitor.config.json"
+      - "security-shield.js"
+      - ".github/workflows/android.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "capacitor.config.json"
+      - "security-shield.js"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -27,13 +35,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Restore stable Android signing key
+      - name: Restore stable Android signing key (optional for test builds)
         env:
           ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
         run: |
-          test -n "$ANDROID_SIGNING_KEY" || { echo "Missing ANDROID_SIGNING_KEY GitHub secret"; exit 1; }
-          echo "$ANDROID_SIGNING_KEY" | base64 --decode > "$GITHUB_WORKSPACE/android/app/sb13-upload.keystore"
-      - name: Build debug APK
+          if [ -n "$ANDROID_SIGNING_KEY" ]; then
+            echo "$ANDROID_SIGNING_KEY" | base64 --decode > "$GITHUB_WORKSPACE/android/app/sb13-upload.keystore"
+          else
+            echo "Stable signing key is not configured; building a debug APK with the standard debug key."
+          fi
+      - name: Build installable debug APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/sb13-upload.keystore

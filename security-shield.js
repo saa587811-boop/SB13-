@@ -161,16 +161,71 @@
       return Number.isNaN(date.valueOf()) ? value : date.toLocaleDateString('fr-FR');
     };
 
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
       results.replaceChildren();
       summary.textContent = 'Analyse en cours…';
       button.disabled = true;
       try {
-        if (!window.SB13Security || typeof window.SB13Security.getDeviceSecurityReport !== 'function') {
-          throw new Error('Scan natif disponible uniquement dans l’application Android SB13 à jour.');
+        const bridge = window.SB13Security;
+        if (!bridge || typeof bridge.postMessage !== 'function') {
+          throw new Error('Scan natif indisponible : installe la version Android SB13 compatible.');
         }
-        const report = JSON.parse(window.SB13Security.getDeviceSecurityReport());
+        const report = await new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = (error, value) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            if (typeof bridge.removeEventListener === 'function') {
+              bridge.removeEventListener('message', onMessage);
+            } else if (bridge.onmessage === onMessage) {
+              bridge.onmessage = previousOnMessage || null;
+            }
+            if (error) reject(error);
+            else resolve(value);
+          };
+          const onMessage = event => {
+            try {
+              const payload = typeof event.data === 'string' ? event.data : event.data?.data;
+              finish(null, JSON.parse(payload));
+            } catch {
+              finish(new Error('Réponse du diagnostic Android invalide.'));
+            }
+          };
+          const previousOnMessage = bridge.onmessage;
+          const timeout = setTimeout(() => {
+            finish(new Error('Le téléphone n’a pas répondu au diagnostic.'));
+          }, 10000);
+          if (typeof bridge.addEventListener === 'function') {
+            bridge.addEventListener('message', onMessage, { once: true });
+          } else {
+            bridge.onmessage = onMessage;
+          }
+          try {
+            bridge.postMessage('getDeviceSecurityReport');
+          } catch (error) {
+            finish(new Error('Impossible de contacter le diagnostic Android.'));
+          }
+        });
         if (!report.available) throw new Error(report.error || 'Diagnostic indisponible.');
+
+        if (window.SB13NYX && typeof window.SB13NYX.analyze === 'function') {
+          const nyx = window.SB13NYX.analyze({ ...report, https: location.protocol === 'https:', secureContext: window.isSecureContext === true });
+          const heading = document.createElement('h4');
+          heading.textContent = 'NYX — analyse locale';
+          const summary = document.createElement('p');
+          summary.className = 'status';
+          summary.textContent = 'État : ' + nyx.status + ' · indice de risque : ' + nyx.riskScore + '/100 · ' + nyx.findingCount + ' constat(s)';
+          results.append(heading, summary);
+          for (const finding of nyx.findings) {
+            addResult('NYX ' + finding.id + ' — ' + finding.title, finding.detail + ' Recommandation : ' + finding.recommendation,
+              finding.severity === 'critical' || finding.severity === 'high' ? 'warning' : 'unknown');
+          }
+          for (const limitation of nyx.limitations) { const item = document.createElement('li'); item.textContent = limitation; results.append(item); }
+          window.dispatchEvent(new CustomEvent('sb13:nyx-report', { detail: nyx }));
+        } else {
+          addResult('NYX', 'Moteur non chargé ; vérifie le cache PWA et recharge SB13.', 'warning');
+        }
 
         addResult('Version Android', report.androidRelease + ' (API ' + report.androidSdk + ')', 'ok');
         addResult('Correctif de sécurité', dateText(report.securityPatch),

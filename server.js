@@ -82,14 +82,36 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 function getSession(req) {
-  const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(v => v.trim().split('=').map(decodeURIComponent)).filter(v => v.length === 2));
-  const sid = cookies.sb13_session;
+  let sid = null;
+
+  for (const part of (req.headers.cookie || '').split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0) continue;
+
+    const name = part.slice(0, separator).trim();
+
+    if (name !== 'sb13_session') continue;
+
+    try {
+      sid = decodeURIComponent(
+        part.slice(separator + 1).trim()
+      );
+    } catch {
+      return null;
+    }
+
+    break;
+  }
+
   const session = sid && sessions.get(sid);
+
   if (!session || session.expires < Date.now()) {
     if (sid) sessions.delete(sid);
     return null;
   }
+
   session.expires = Date.now() + SESSION_MS;
+
   return db.users.find(u => u.id === session.userId) || null;
 }
 function sessionCookie(sid, maxAge) {
@@ -105,8 +127,19 @@ function passwordHash(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString('hex');
 }
 function limited(ip) {
-  const entry = authAttempts.get(ip) || { count: 0, reset: Date.now() + 15 * 60 * 1000 };
-  if (entry.reset < Date.now()) { entry.count = 0; entry.reset = Date.now() + 15 * 60 * 1000; }
+  const now = Date.now();
+  if (authAttempts.size > 5000) {
+    for (const [key, value] of authAttempts) {
+      if (value.reset <= now) authAttempts.delete(key);
+    }
+    while (authAttempts.size > 4000) {
+      const oldestKey = authAttempts.keys().next().value;
+      if (oldestKey === undefined) break;
+      authAttempts.delete(oldestKey);
+    }
+  }
+  let entry = authAttempts.get(ip);
+  if (!entry || entry.reset <= now) entry = { count: 0, reset: now + 15 * 60 * 1000 };
   entry.count++;
   authAttempts.set(ip, entry);
   return entry.count > 12;
@@ -116,6 +149,11 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  }
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com https://commons.wikimedia.org; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
@@ -178,7 +216,7 @@ const server = http.createServer(async (req, res) => {
         user = { id: crypto.randomUUID(), username, salt, passwordHash: passwordHash(password, salt), bio: 'Nouveau membre SB13', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
         db.users.push(user); saveDb();
       } else {
-        if (!user || !crypto.timingSafeEqual(Buffer.from(passwordHash(password, user.salt), 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
+        if (!user || typeof user.salt !== 'string' || typeof user.passwordHash !== 'string' || !crypto.timingSafeEqual(Buffer.from(passwordHash(password, user.salt), 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
           return json(res, 401, { error: 'Pseudo ou mot de passe incorrect.' });
         }
       }

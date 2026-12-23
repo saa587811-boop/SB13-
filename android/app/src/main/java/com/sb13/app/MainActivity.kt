@@ -7,7 +7,6 @@ import android.app.admin.DevicePolicyManager
 import android.provider.Settings
 import org.json.JSONObject
 import java.io.File
-import android.webkit.JavascriptInterface
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -22,10 +21,14 @@ import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Environment
 import android.view.Gravity
 import android.view.View
 import android.webkit.*
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -50,6 +53,14 @@ class MainActivity : Activity() {
     private var connectivityManager: ConnectivityManager? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var mainFrameLoadFailed = false
+    private val loadTimeoutHandler = Handler(Looper.getMainLooper())
+    private val loadTimeout = Runnable {
+        if (!isFinishing && !isDestroyed && !mainFrameLoadFailed) {
+            progressBar.visibility = View.GONE
+            errorMessageText.text = "SB13 met trop de temps à répondre. Vérifie ta connexion puis réessaie."
+            errorOverlay.visibility = View.VISIBLE
+        }
+    }
 
     private val fileRequest = 1001
     private val mediaPermissionRequest = 1002
@@ -59,71 +70,63 @@ class MainActivity : Activity() {
     private val startUrl = "https://$appHost"
 
     private fun isTrustedOrigin(uri: Uri?): Boolean {
-        return uri?.scheme == "https" && uri.host == appHost
+        return uri?.scheme == "https" && uri.host == appHost && (uri.port == -1 || uri.port == 443)
     }
 
 
     /**
-     * Read-only device diagnostics exposed to the trusted SB13 WebView.
-     * This does not inspect other apps' private data or upload device information.
+     * Read-only device diagnostics. This method is called only after an
+     * origin-checked WebMessageListener request from the trusted main frame.
      */
-    private inner class Sb13SecurityBridge {
-        @JavascriptInterface
-        fun getDeviceSecurityReport(): String {
-            if (!isTrustedOrigin(Uri.parse(webView.url ?: ""))) {
-                return JSONObject().put("available", false)
-                    .put("error", "Origine non autorisée").toString()
-            }
-
-            val report = JSONObject()
-            val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-            val devicePolicy = getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
-            val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            val network = connectivity?.activeNetwork
-            val capabilities = if (network != null) connectivity.getNetworkCapabilities(network) else null
-            val flags = applicationInfo.flags
-            val rootPaths = listOf(
-                "/system/bin/su", "/system/xbin/su", "/sbin/su",
-                "/system/bin/.ext/.su", "/system/app/Superuser.apk"
-            )
-            val rootPathFound = rootPaths.any { File(it).exists() }
-            val testKeys = Build.TAGS?.contains("test-keys", ignoreCase = true) == true
-            val adbEnabled = try {
-                Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
-            val devOptions = try {
-                Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
-            val encryption = try {
-                devicePolicy?.storageEncryptionStatus ?: DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED
-            } catch (_: Exception) { DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED }
-            val encryptionLabel = when (encryption) {
-                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE -> "active"
-                DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE -> "inactive"
-                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING -> "activating"
-                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER -> "active_per_user"
-                DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED -> "unsupported_or_unknown"
-                else -> "unknown"
-            }
-
-            report.put("available", true)
-            report.put("androidRelease", Build.VERSION.RELEASE ?: "inconnue")
-            report.put("androidSdk", Build.VERSION.SDK_INT)
-            report.put("securityPatch", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Build.VERSION.SECURITY_PATCH else "non disponible")
-            report.put("screenLock", keyguard?.isDeviceSecure == true)
-            report.put("encryption", encryptionLabel)
-            report.put("adbEnabled", adbEnabled)
-            report.put("developerOptions", devOptions)
-            report.put("rootIndicators", rootPathFound || testKeys)
-            report.put("rootPathFound", rootPathFound)
-            report.put("testKeys", testKeys)
-            report.put("networkConnected", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
-            report.put("networkValidated", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
-            report.put("appDebuggable", (flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
-            report.put("checkedAt", System.currentTimeMillis())
-            report.put("privacy", "Diagnostic local en lecture seule. Aucune donnée envoyée.")
-            return report.toString()
+    private fun buildDeviceSecurityReport(): String {
+        val report = JSONObject()
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val devicePolicy = getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+        val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val network = connectivity?.activeNetwork
+        val capabilities = if (network != null) connectivity.getNetworkCapabilities(network) else null
+        val flags = applicationInfo.flags
+        val rootPaths = listOf(
+            "/system/bin/su", "/system/xbin/su", "/sbin/su",
+            "/system/bin/.ext/.su", "/system/app/Superuser.apk"
+        )
+        val rootPathFound = rootPaths.any { File(it).exists() }
+        val testKeys = Build.TAGS?.contains("test-keys", ignoreCase = true) == true
+        val adbEnabled = try {
+            Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
+        } catch (_: Exception) { false }
+        val devOptions = try {
+            Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+        } catch (_: Exception) { false }
+        val encryption = try {
+            devicePolicy?.storageEncryptionStatus ?: DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED
+        } catch (_: Exception) { DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED }
+        val encryptionLabel = when (encryption) {
+            DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE -> "active"
+            DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE -> "inactive"
+            DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING -> "activating"
+            DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER -> "active_per_user"
+            DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED -> "unsupported_or_unknown"
+            else -> "unknown"
         }
+
+        report.put("available", true)
+        report.put("androidRelease", Build.VERSION.RELEASE ?: "inconnue")
+        report.put("androidSdk", Build.VERSION.SDK_INT)
+        report.put("securityPatch", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Build.VERSION.SECURITY_PATCH else "non disponible")
+        report.put("screenLock", keyguard?.isDeviceSecure == true)
+        report.put("encryption", encryptionLabel)
+        report.put("adbEnabled", adbEnabled)
+        report.put("developerOptions", devOptions)
+        report.put("rootIndicators", rootPathFound || testKeys)
+        report.put("rootPathFound", rootPathFound)
+        report.put("testKeys", testKeys)
+        report.put("networkConnected", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
+        report.put("networkValidated", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
+        report.put("appDebuggable", (flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+        report.put("checkedAt", System.currentTimeMillis())
+        report.put("privacy", "Diagnostic local en lecture seule. Aucune donnée envoyée.")
+        return report.toString()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -190,12 +193,33 @@ class MainActivity : Activity() {
 
         setContentView(rootLayout)
 
-        webView.addJavascriptInterface(Sb13SecurityBridge(), "SB13Security")
+        // Never expose a JavaScript interface to every frame. WebMessageListener
+        // enforces the exact HTTPS origin and lets us reject iframe messages.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(
+                webView,
+                "SB13Security",
+                setOf(startUrl)
+            ) { _, message, sourceOrigin, isMainFrame, replyProxy ->
+                if (!isMainFrame || !isTrustedOrigin(sourceOrigin)) {
+                    return@addWebMessageListener
+                }
+                if (message.data == "getDeviceSecurityReport") {
+                    replyProxy.postMessage(buildDeviceSecurityReport())
+                }
+            }
+        }
 
         setupWebChromeClient()
         setupWebViewClient()
         setupDownloadListener()
         registerNetworkCallback()
+
+        // Show a real startup state instead of leaving a blank screen while the
+        // hosted service wakes up or the phone establishes its network connection.
+        errorMessageText.text = "Connexion à SB13…"
+        errorOverlay.visibility = View.VISIBLE
+        progressBar.visibility = View.VISIBLE
 
         if (savedInstanceState == null) {
             webView.loadUrl(startUrl)
@@ -225,8 +249,10 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.parseColor("#FF1E2D"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
+                    loadTimeoutHandler.removeCallbacks(loadTimeout)
                     mainFrameLoadFailed = false
-                    errorOverlay.visibility = View.GONE
+                    errorMessageText.text = "Connexion à SB13…"
+                    errorOverlay.visibility = View.VISIBLE
                     progressBar.visibility = View.VISIBLE
                     webView.loadUrl(startUrl)
                 }
@@ -375,12 +401,16 @@ class MainActivity : Activity() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 mainFrameLoadFailed = false
-                errorOverlay.visibility = View.GONE
+                errorMessageText.text = "Connexion à SB13…"
+                errorOverlay.visibility = View.VISIBLE
                 progressBar.visibility = View.VISIBLE
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
+                loadTimeoutHandler.postDelayed(loadTimeout, 30000)
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
                 progressBar.visibility = View.GONE
                 if (!mainFrameLoadFailed) {
                     errorOverlay.visibility = View.GONE
@@ -396,6 +426,7 @@ class MainActivity : Activity() {
                 super.onReceivedError(view, request, error)
                 if (request?.isForMainFrame == true) {
                     mainFrameLoadFailed = true
+                    loadTimeoutHandler.removeCallbacks(loadTimeout)
                     progressBar.visibility = View.GONE
                     errorMessageText.text =
                         error?.description?.toString()?.takeIf { it.isNotBlank() }
@@ -426,6 +457,7 @@ class MainActivity : Activity() {
             ) {
                 handler?.cancel()
                 mainFrameLoadFailed = true
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
                 progressBar.visibility = View.GONE
                 errorMessageText.text = "Connexion sécurisée impossible. Vérifie la date, l'heure et le réseau du téléphone."
                 errorOverlay.visibility = View.VISIBLE
@@ -578,6 +610,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        loadTimeoutHandler.removeCallbacks(loadTimeout)
         unregisterNetworkCallback()
         resetFileCallback()
         val geoOrigin = pendingGeoOrigin

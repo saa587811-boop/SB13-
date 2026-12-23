@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const NYX=require('../nyx-engine.js');
+test('rapport neutre sans signal',()=>{const r=NYX.analyze({});assert.equal(r.status,'no_major_finding');assert.equal(r.riskScore,0);});
+test('HTTPS non sécurisé signalé critique',()=>{const r=NYX.analyze({https:false,secureContext:false});assert.equal(r.status,'critical');assert.ok(r.findings.some(x=>x.id==='WEB-HTTPS-001'));});
+test('root reste un indice heuristique',()=>{const r=NYX.analyze({rootIndicators:true});const f=r.findings.find(x=>x.id==='ANDROID-ROOT-001');assert.equal(f.confidence,'medium');assert.match(f.detail,/faux positifs/);});
+test('aucune remédiation ou télémétrie',()=>{const r=NYX.analyze({adbEnabled:true});assert.equal(r.mode,'local_deterministic_rules');assert.ok(r.limitations.some(x=>x.includes('ne transmet aucune donnée')));assert.equal(r.remediate,undefined);});
+test('verrouillage écran absent déclenche une alerte élevée',()=>{const r=NYX.analyze({screenLock:false});assert.equal(r.status,'attention');assert.ok(r.findings.some(x=>x.id==='ANDROID-LOCK-001'&&x.severity==='high'));});
+test('le score de risque reste plafonné à 100',()=>{const r=NYX.analyze({https:false,screenLock:false,encryption:'inactive',rootIndicators:true,appDebuggable:true,adbEnabled:true});assert.equal(r.riskScore,100);});
+test('les options développeur seules ne sont pas classées comme compromission',()=>{const r=NYX.analyze({developerOptions:true});assert.equal(r.status,'review');assert.equal(r.findings[0].severity,'low');});
+test('une date de correctif invalide ne crée pas de constat',()=>{const r=NYX.analyze({securityPatch:'2026-99-99'});assert.equal(r.findingCount,0);});

@@ -20,6 +20,12 @@ jobs:
         run: node --check server.js
       - name: Check service worker syntax
         run: node --check sw.js
+      - name: Check security shield syntax
+        run: node --check security-shield.js
+      - name: Check NYX engine syntax
+        run: node --check nyx-engine.js
+      - name: Run NYX unit tests
+        run: npm test
       - name: Check V3 browser script syntax
         run: node --check v3.js
       - name: Check V4 browser script syntax

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='sb13-shell-v18-unified';
+const CACHE='sb13-shell-v20-nyx';
 const SHELL=[
   '/',
   '/index.html',
@@ -11,7 +11,8 @@ const SHELL=[
   '/v4.js?v=5',
   '/v12.css?v=16',
   '/v2027.css?v=2',
-  '/security-shield.js?v=2',
+  '/security-shield.js?v=3',
+  '/nyx-engine.js?v=1',
   '/sb13-suite.js?v=2'
 ];
 self.addEventListener('install',event=>{
