@@ -161,15 +161,33 @@
       return Number.isNaN(date.valueOf()) ? value : date.toLocaleDateString('fr-FR');
     };
 
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
       results.replaceChildren();
       summary.textContent = 'Analyse en cours…';
       button.disabled = true;
       try {
-        if (!window.SB13Security || typeof window.SB13Security.getDeviceSecurityReport !== 'function') {
-          throw new Error('Scan natif disponible uniquement dans l’application Android SB13 à jour.');
+        if (!window.SB13Security || typeof window.SB13Security.postMessage !== 'function' ||
+            typeof window.SB13Security.addEventListener !== 'function') {
+          throw new Error('Scan natif indisponible : installe une version Android SB13 compatible et à jour.');
         }
-        const report = JSON.parse(window.SB13Security.getDeviceSecurityReport());
+        const report = await new Promise((resolve, reject) => {
+          const bridge = window.SB13Security;
+          const timeout = setTimeout(() => {
+            bridge.removeEventListener('message', onMessage);
+            reject(new Error('Le téléphone n’a pas répondu au diagnostic.'));
+          }, 10000);
+          const onMessage = event => {
+            clearTimeout(timeout);
+            bridge.removeEventListener('message', onMessage);
+            try {
+              resolve(JSON.parse(event.data));
+            } catch {
+              reject(new Error('Réponse du diagnostic Android invalide.'));
+            }
+          };
+          bridge.addEventListener('message', onMessage);
+          bridge.postMessage('getDeviceSecurityReport');
+        });
         if (!report.available) throw new Error(report.error || 'Diagnostic indisponible.');
 
         addResult('Version Android', report.androidRelease + ' (API ' + report.androidSdk + ')', 'ok');
