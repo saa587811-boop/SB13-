@@ -7,7 +7,6 @@ import android.app.admin.DevicePolicyManager
 import android.provider.Settings
 import org.json.JSONObject
 import java.io.File
-import android.webkit.JavascriptInterface
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -26,6 +25,8 @@ import android.os.Environment
 import android.view.Gravity
 import android.view.View
 import android.webkit.*
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -64,66 +65,58 @@ class MainActivity : Activity() {
 
 
     /**
-     * Read-only device diagnostics exposed to the trusted SB13 WebView.
-     * This does not inspect other apps' private data or upload device information.
+     * Read-only device diagnostics. This method is called only after an
+     * origin-checked WebMessageListener request from the trusted main frame.
      */
-    private inner class Sb13SecurityBridge {
-        @JavascriptInterface
-        fun getDeviceSecurityReport(): String {
-            if (!isTrustedOrigin(Uri.parse(webView.url ?: ""))) {
-                return JSONObject().put("available", false)
-                    .put("error", "Origine non autorisée").toString()
-            }
-
-            val report = JSONObject()
-            val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-            val devicePolicy = getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
-            val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            val network = connectivity?.activeNetwork
-            val capabilities = if (network != null) connectivity.getNetworkCapabilities(network) else null
-            val flags = applicationInfo.flags
-            val rootPaths = listOf(
-                "/system/bin/su", "/system/xbin/su", "/sbin/su",
-                "/system/bin/.ext/.su", "/system/app/Superuser.apk"
-            )
-            val rootPathFound = rootPaths.any { File(it).exists() }
-            val testKeys = Build.TAGS?.contains("test-keys", ignoreCase = true) == true
-            val adbEnabled = try {
-                Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
-            val devOptions = try {
-                Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
-            val encryption = try {
-                devicePolicy?.storageEncryptionStatus ?: DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED
-            } catch (_: Exception) { DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED }
-            val encryptionLabel = when (encryption) {
-                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE -> "active"
-                DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE -> "inactive"
-                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING -> "activating"
-                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER -> "active_per_user"
-                DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED -> "unsupported_or_unknown"
-                else -> "unknown"
-            }
-
-            report.put("available", true)
-            report.put("androidRelease", Build.VERSION.RELEASE ?: "inconnue")
-            report.put("androidSdk", Build.VERSION.SDK_INT)
-            report.put("securityPatch", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Build.VERSION.SECURITY_PATCH else "non disponible")
-            report.put("screenLock", keyguard?.isDeviceSecure == true)
-            report.put("encryption", encryptionLabel)
-            report.put("adbEnabled", adbEnabled)
-            report.put("developerOptions", devOptions)
-            report.put("rootIndicators", rootPathFound || testKeys)
-            report.put("rootPathFound", rootPathFound)
-            report.put("testKeys", testKeys)
-            report.put("networkConnected", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
-            report.put("networkValidated", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
-            report.put("appDebuggable", (flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
-            report.put("checkedAt", System.currentTimeMillis())
-            report.put("privacy", "Diagnostic local en lecture seule. Aucune donnée envoyée.")
-            return report.toString()
+    private fun buildDeviceSecurityReport(): String {
+        val report = JSONObject()
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val devicePolicy = getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+        val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val network = connectivity?.activeNetwork
+        val capabilities = if (network != null) connectivity.getNetworkCapabilities(network) else null
+        val flags = applicationInfo.flags
+        val rootPaths = listOf(
+            "/system/bin/su", "/system/xbin/su", "/sbin/su",
+            "/system/bin/.ext/.su", "/system/app/Superuser.apk"
+        )
+        val rootPathFound = rootPaths.any { File(it).exists() }
+        val testKeys = Build.TAGS?.contains("test-keys", ignoreCase = true) == true
+        val adbEnabled = try {
+            Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
+        } catch (_: Exception) { false }
+        val devOptions = try {
+            Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+        } catch (_: Exception) { false }
+        val encryption = try {
+            devicePolicy?.storageEncryptionStatus ?: DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED
+        } catch (_: Exception) { DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED }
+        val encryptionLabel = when (encryption) {
+            DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE -> "active"
+            DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE -> "inactive"
+            DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING -> "activating"
+            DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER -> "active_per_user"
+            DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED -> "unsupported_or_unknown"
+            else -> "unknown"
         }
+
+        report.put("available", true)
+        report.put("androidRelease", Build.VERSION.RELEASE ?: "inconnue")
+        report.put("androidSdk", Build.VERSION.SDK_INT)
+        report.put("securityPatch", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Build.VERSION.SECURITY_PATCH else "non disponible")
+        report.put("screenLock", keyguard?.isDeviceSecure == true)
+        report.put("encryption", encryptionLabel)
+        report.put("adbEnabled", adbEnabled)
+        report.put("developerOptions", devOptions)
+        report.put("rootIndicators", rootPathFound || testKeys)
+        report.put("rootPathFound", rootPathFound)
+        report.put("testKeys", testKeys)
+        report.put("networkConnected", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
+        report.put("networkValidated", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
+        report.put("appDebuggable", (flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+        report.put("checkedAt", System.currentTimeMillis())
+        report.put("privacy", "Diagnostic local en lecture seule. Aucune donnée envoyée.")
+        return report.toString()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -190,7 +183,22 @@ class MainActivity : Activity() {
 
         setContentView(rootLayout)
 
-        webView.addJavascriptInterface(Sb13SecurityBridge(), "SB13Security")
+        // Never expose a JavaScript interface to every frame. WebMessageListener
+        // enforces the exact HTTPS origin and lets us reject iframe messages.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(
+                webView,
+                "SB13Security",
+                setOf(startUrl)
+            ) { _, message, sourceOrigin, isMainFrame, replyProxy ->
+                if (!isMainFrame || !isTrustedOrigin(sourceOrigin)) {
+                    return@addWebMessageListener
+                }
+                if (message.data == "getDeviceSecurityReport") {
+                    replyProxy.postMessage(buildDeviceSecurityReport())
+                }
+            }
+        }
 
         setupWebChromeClient()
         setupWebViewClient()
