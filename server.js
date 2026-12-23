@@ -115,7 +115,11 @@ function limited(ip) {
   if (authAttempts.size > 5000) {
     for (const [key, value] of authAttempts) {
       if (value.reset <= now) authAttempts.delete(key);
-      if (authAttempts.size <= 4000) break;
+    }
+    while (authAttempts.size > 4000) {
+      const oldestKey = authAttempts.keys().next().value;
+      if (oldestKey === undefined) break;
+      authAttempts.delete(oldestKey);
     }
   }
   let entry = authAttempts.get(ip);
@@ -132,7 +136,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
   if (process.env.NODE_ENV === 'production') {
-    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   }
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com https://commons.wikimedia.org; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-store');
