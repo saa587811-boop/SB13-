@@ -53,10 +53,13 @@ class MainActivity : Activity() {
     private var connectivityManager: ConnectivityManager? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var mainFrameLoadFailed = false
+    private var networkRetryPending = false
+    private var webViewRendererGone = false
     private val loadTimeoutHandler = Handler(Looper.getMainLooper())
     private val loadTimeout = Runnable {
         if (!isFinishing && !isDestroyed && !mainFrameLoadFailed) {
             progressBar.visibility = View.GONE
+            networkRetryPending = true
             errorMessageText.text = "SB13 met trop de temps à répondre. Vérifie ta connexion puis réessaie."
             errorOverlay.visibility = View.VISIBLE
         }
@@ -151,6 +154,9 @@ class MainActivity : Activity() {
                 useWideViewPort = true
                 javaScriptCanOpenWindowsAutomatically = false
                 setSupportMultipleWindows(false)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    safeBrowsingEnabled = true
+                }
             }
         }
 
@@ -249,6 +255,10 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.parseColor("#FF1E2D"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
+                    if (webViewRendererGone) {
+                        recreate()
+                        return@setOnClickListener
+                    }
                     loadTimeoutHandler.removeCallbacks(loadTimeout)
                     mainFrameLoadFailed = false
                     errorMessageText.text = "Connexion à SB13…"
@@ -286,6 +296,10 @@ class MainActivity : Activity() {
                 callback: ValueCallback<Array<Uri>>,
                 params: FileChooserParams
             ): Boolean {
+                if (!isTrustedOrigin(Uri.parse(webView.url))) {
+                    callback.onReceiveValue(null)
+                    return false
+                }
                 resetFileCallback()
                 fileCallback = callback
                 return try {
@@ -384,6 +398,9 @@ class MainActivity : Activity() {
             ): Boolean {
                 val uri = request.url
                 if (isTrustedOrigin(uri)) return false
+                // Do not forward javascript:, file:, intent: or other arbitrary schemes
+                // to external applications. Only ordinary web links may leave the WebView.
+                if (uri.scheme != "https" && uri.scheme != "http") return true
 
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
@@ -401,6 +418,7 @@ class MainActivity : Activity() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 mainFrameLoadFailed = false
+                networkRetryPending = false
                 errorMessageText.text = "Connexion à SB13…"
                 errorOverlay.visibility = View.VISIBLE
                 progressBar.visibility = View.VISIBLE
@@ -426,6 +444,7 @@ class MainActivity : Activity() {
                 super.onReceivedError(view, request, error)
                 if (request?.isForMainFrame == true) {
                     mainFrameLoadFailed = true
+                    networkRetryPending = true
                     loadTimeoutHandler.removeCallbacks(loadTimeout)
                     progressBar.visibility = View.GONE
                     errorMessageText.text =
@@ -443,11 +462,31 @@ class MainActivity : Activity() {
                 super.onReceivedHttpError(view, request, errorResponse)
                 if (request?.isForMainFrame == true) {
                     mainFrameLoadFailed = true
+                    networkRetryPending = true
+                    loadTimeoutHandler.removeCallbacks(loadTimeout)
                     progressBar.visibility = View.GONE
                     val status = errorResponse?.statusCode ?: 0
                     errorMessageText.text = "Le serveur SB13 a répondu avec une erreur HTTP $status."
                     errorOverlay.visibility = View.VISIBLE
                 }
+            }
+
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?
+            ): Boolean {
+                if (view !== webView) return true
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
+                mainFrameLoadFailed = true
+                networkRetryPending = false
+                webViewRendererGone = true
+                progressBar.visibility = View.GONE
+                errorMessageText.text = "Le moteur Web de SB13 a redémarré. Appuie sur RÉESSAYER."
+                errorOverlay.visibility = View.VISIBLE
+                rootLayout.removeView(webView)
+                webView.stopLoading()
+                webView.destroy()
+                return true
             }
 
             override fun onReceivedSslError(
@@ -457,6 +496,7 @@ class MainActivity : Activity() {
             ) {
                 handler?.cancel()
                 mainFrameLoadFailed = true
+                networkRetryPending = true
                 loadTimeoutHandler.removeCallbacks(loadTimeout)
                 progressBar.visibility = View.GONE
                 errorMessageText.text = "Connexion sécurisée impossible. Vérifie la date, l'heure et le réseau du téléphone."
@@ -502,10 +542,23 @@ class MainActivity : Activity() {
 
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
+                val capabilities = cm.getNetworkCapabilities(network)
+                val internetReady = capabilities?.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_INTERNET
+                ) == true && capabilities.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_VALIDATED
+                )
+                if (!internetReady) return
+
                 runOnUiThread {
-                    if (errorOverlay.visibility == View.VISIBLE) {
+                    // Retry only after an actual failed/timed-out load. Android can
+                    // report several network changes during startup; reloading on
+                    // every onAvailable event caused unnecessary WebView restarts.
+                    if (networkRetryPending && errorOverlay.visibility == View.VISIBLE &&
+                        !isFinishing && !isDestroyed
+                    ) {
+                        networkRetryPending = false
                         mainFrameLoadFailed = false
-                        errorOverlay.visibility = View.GONE
                         progressBar.visibility = View.VISIBLE
                         webView.loadUrl(startUrl)
                     }
@@ -622,9 +675,10 @@ class MainActivity : Activity() {
         pendingMediaRequest?.deny()
         pendingMediaRequest = null
         pendingMediaResources = emptyArray()
-        webView.stopLoading()
-        webView.webChromeClient = null
-        webView.destroy()
+        if (!webViewRendererGone) {
+            webView.stopLoading()
+            webView.destroy()
+        }
         super.onDestroy()
     }
 
