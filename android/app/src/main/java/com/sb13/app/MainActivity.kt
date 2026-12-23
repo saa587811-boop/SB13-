@@ -485,8 +485,6 @@ class MainActivity : Activity() {
                 errorOverlay.visibility = View.VISIBLE
                 rootLayout.removeView(webView)
                 webView.stopLoading()
-                webView.webChromeClient = null
-                webView.webViewClient = null
                 webView.destroy()
                 return true
             }
@@ -679,8 +677,6 @@ class MainActivity : Activity() {
         pendingMediaResources = emptyArray()
         if (!webViewRendererGone) {
             webView.stopLoading()
-            webView.webChromeClient = null
-            webView.webViewClient = null
             webView.destroy()
         }
         super.onDestroy()
