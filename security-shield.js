@@ -166,27 +166,46 @@
       summary.textContent = 'Analyse en cours…';
       button.disabled = true;
       try {
-        if (!window.SB13Security || typeof window.SB13Security.postMessage !== 'function' ||
-            typeof window.SB13Security.addEventListener !== 'function') {
-          throw new Error('Scan natif indisponible : installe une version Android SB13 compatible et à jour.');
+        const bridge = window.SB13Security;
+        if (!bridge || typeof bridge.postMessage !== 'function') {
+          throw new Error('Scan natif indisponible : installe la version Android SB13 compatible.');
         }
         const report = await new Promise((resolve, reject) => {
-          const bridge = window.SB13Security;
-          const timeout = setTimeout(() => {
-            bridge.removeEventListener('message', onMessage);
-            reject(new Error('Le téléphone n’a pas répondu au diagnostic.'));
-          }, 10000);
-          const onMessage = event => {
+          let settled = false;
+          const finish = (error, value) => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timeout);
-            bridge.removeEventListener('message', onMessage);
+            if (typeof bridge.removeEventListener === 'function') {
+              bridge.removeEventListener('message', onMessage);
+            } else if (bridge.onmessage === onMessage) {
+              bridge.onmessage = previousOnMessage || null;
+            }
+            if (error) reject(error);
+            else resolve(value);
+          };
+          const onMessage = event => {
             try {
-              resolve(JSON.parse(event.data));
+              const payload = typeof event.data === 'string' ? event.data : event.data?.data;
+              finish(null, JSON.parse(payload));
             } catch {
-              reject(new Error('Réponse du diagnostic Android invalide.'));
+              finish(new Error('Réponse du diagnostic Android invalide.'));
             }
           };
-          bridge.addEventListener('message', onMessage);
-          bridge.postMessage('getDeviceSecurityReport');
+          const previousOnMessage = bridge.onmessage;
+          const timeout = setTimeout(() => {
+            finish(new Error('Le téléphone n’a pas répondu au diagnostic.'));
+          }, 10000);
+          if (typeof bridge.addEventListener === 'function') {
+            bridge.addEventListener('message', onMessage, { once: true });
+          } else {
+            bridge.onmessage = onMessage;
+          }
+          try {
+            bridge.postMessage('getDeviceSecurityReport');
+          } catch (error) {
+            finish(new Error('Impossible de contacter le diagnostic Android.'));
+          }
         });
         if (!report.available) throw new Error(report.error || 'Diagnostic indisponible.');
 
