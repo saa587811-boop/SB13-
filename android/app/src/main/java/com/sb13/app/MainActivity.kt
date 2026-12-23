@@ -60,7 +60,7 @@ class MainActivity : Activity() {
     private val startUrl = "https://$appHost"
 
     private fun isTrustedOrigin(uri: Uri?): Boolean {
-        return uri?.scheme == "https" && uri.host == appHost
+        return uri?.scheme == "https" && uri.host == appHost && (uri.port == -1 || uri.port == 443)
     }
 
 
