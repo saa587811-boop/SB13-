@@ -47,8 +47,9 @@ test('does not infer no-show from an incomplete feed', () => {
     snapshot(300000, [], [], { complete: false, scheduledDepartures: [
       { tripId: 'trip-42', stopId: 'stop-7', departureAt: base }
     ] }),
-    { now: base + 300000 }
+    { now: base + 300000, maxSnapshotAgeMs: 600000 }
   );
+  assert.equal(result.ok, true);
   assert.equal(result.alerts.some(x => x.type === 'NO_SHOW_CANDIDATE'), false);
 });
 
@@ -58,8 +59,9 @@ test('marks a possible no-show only when the feed declares completeness', () => 
     snapshot(300000, [], [], { complete: true, scheduledDepartures: [
       { tripId: 'trip-42', stopId: 'stop-7', routeId: 'B12', departureAt: base }
     ] }),
-    { now: base + 300000 }
+    { now: base + 300000, maxSnapshotAgeMs: 600000 }
   );
+  assert.equal(result.ok, true);
   assert.equal(result.alerts[0].type, 'NO_SHOW_CANDIDATE');
   assert.equal(result.alerts[0].confirmed, false);
 });
