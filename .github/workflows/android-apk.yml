@@ -19,6 +19,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check server and NYX syntax
+        run: |
+          node --check server.js
+          node --check nyx-engine.js
+      - name: Run NYX unit tests
+        run: npm test
       - name: Checkout
         uses: actions/checkout@v4
       - name: Set up Java
