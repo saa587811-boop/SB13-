@@ -216,7 +216,7 @@ const server = http.createServer(async (req, res) => {
         user = { id: crypto.randomUUID(), username, salt, passwordHash: passwordHash(password, salt), bio: 'Nouveau membre SB13', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
         db.users.push(user); saveDb();
       } else {
-        if (!user || !crypto.timingSafeEqual(Buffer.from(passwordHash(password, user.salt), 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
+        if (!user || typeof user.salt !== 'string' || typeof user.passwordHash !== 'string' || !crypto.timingSafeEqual(Buffer.from(passwordHash(password, user.salt), 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
           return json(res, 401, { error: 'Pseudo ou mot de passe incorrect.' });
         }
       }
