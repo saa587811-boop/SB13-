@@ -190,6 +190,24 @@
         });
         if (!report.available) throw new Error(report.error || 'Diagnostic indisponible.');
 
+        if (window.SB13NYX && typeof window.SB13NYX.analyze === 'function') {
+          const nyx = window.SB13NYX.analyze({ ...report, https: location.protocol === 'https:', secureContext: window.isSecureContext === true });
+          const heading = document.createElement('h4');
+          heading.textContent = 'NYX — analyse locale';
+          const summary = document.createElement('p');
+          summary.className = 'status';
+          summary.textContent = 'État : ' + nyx.status + ' · indice de risque : ' + nyx.riskScore + '/100 · ' + nyx.findingCount + ' constat(s)';
+          results.append(heading, summary);
+          for (const finding of nyx.findings) {
+            addResult('NYX ' + finding.id + ' — ' + finding.title, finding.detail + ' Recommandation : ' + finding.recommendation,
+              finding.severity === 'critical' || finding.severity === 'high' ? 'warning' : 'unknown');
+          }
+          for (const limitation of nyx.limitations) { const item = document.createElement('li'); item.textContent = limitation; results.append(item); }
+          window.dispatchEvent(new CustomEvent('sb13:nyx-report', { detail: nyx }));
+        } else {
+          addResult('NYX', 'Moteur non chargé ; vérifie le cache PWA et recharge SB13.', 'warning');
+        }
+
         addResult('Version Android', report.androidRelease + ' (API ' + report.androidSdk + ')', 'ok');
         addResult('Correctif de sécurité', dateText(report.securityPatch),
           report.securityPatch && report.securityPatch !== '0000-00-00' ? 'ok' : 'unknown');
