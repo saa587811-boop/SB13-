@@ -2,6 +2,26 @@
 
 SB13 est une application sociale web installable (PWA), en français.
 
+## SB13 + NYX — plateforme unifiée
+
+SB13 est l'application principale ; NYX est son moteur local d'analyse de sécurité intégré. Il ne s'agit pas de deux applications séparées : l'objectif est de distribuer une seule application SB13 avec ses contrôles NYX.
+
+### NYX actuellement intégré dans cette branche
+
+- Moteur de règles déterministes et explicables (nyx-engine.js).
+- Analyse locale des signaux disponibles : HTTPS, verrouillage de l'écran, état de chiffrement lorsqu'il est exposé, ADB, options développeur, indicateurs heuristiques de root, build Android de débogage, réseau et date du correctif.
+- Affichage des constats, de leur niveau de gravité, d'un indice de risque et de recommandations dans le bouclier de sécurité.
+- Pont Android fondé sur WebMessageListener, limité à l'origine HTTPS de SB13 et aux messages du cadre principal.
+- Tests automatisés Node.js du moteur NYX.
+
+### Limites à respecter
+
+NYX 1.0 est un moteur de règles local ; ce n'est ni un antivirus, ni une IA autonome, ni un outil de détection exhaustive des attaques. Un score faible ou l'absence d'alerte ne prouve pas qu'un appareil est sain. Le diagnostic est en lecture seule et ne transmet pas les données de l'appareil. Les fonctions avancées de surveillance réseau, d'analyse antivirus des fichiers et de protection serveur décrites comme objectifs futurs ne sont pas déclarées opérationnelles par cette version.
+
+### Validation avant publication
+
+La PR d'intégration NYX doit rester non fusionnée jusqu'à la validation des workflows, des tests PWA et des essais sur un véritable appareil Android. L'APK de cette branche est un build de test ; il ne constitue pas une version de production signée.
+
 ## Fonctionnalités présentes
 
 - Création de compte et connexion par pseudo/mot de passe
