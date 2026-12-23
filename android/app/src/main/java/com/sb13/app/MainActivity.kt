@@ -54,6 +54,7 @@ class MainActivity : Activity() {
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var mainFrameLoadFailed = false
     private var networkRetryPending = false
+    private var webViewRendererGone = false
     private val loadTimeoutHandler = Handler(Looper.getMainLooper())
     private val loadTimeout = Runnable {
         if (!isFinishing && !isDestroyed && !mainFrameLoadFailed) {
@@ -254,6 +255,10 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.parseColor("#FF1E2D"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
+                    if (webViewRendererGone) {
+                        recreate()
+                        return@setOnClickListener
+                    }
                     loadTimeoutHandler.removeCallbacks(loadTimeout)
                     mainFrameLoadFailed = false
                     errorMessageText.text = "Connexion à SB13…"
@@ -291,6 +296,10 @@ class MainActivity : Activity() {
                 callback: ValueCallback<Array<Uri>>,
                 params: FileChooserParams
             ): Boolean {
+                if (!isTrustedOrigin(Uri.parse(webView.url))) {
+                    callback.onReceiveValue(null)
+                    return false
+                }
                 resetFileCallback()
                 fileCallback = callback
                 return try {
@@ -389,6 +398,9 @@ class MainActivity : Activity() {
             ): Boolean {
                 val uri = request.url
                 if (isTrustedOrigin(uri)) return false
+                // Do not forward javascript:, file:, intent: or other arbitrary schemes
+                // to external applications. Only ordinary web links may leave the WebView.
+                if (uri.scheme != "https" && uri.scheme != "http") return true
 
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
@@ -457,6 +469,26 @@ class MainActivity : Activity() {
                     errorMessageText.text = "Le serveur SB13 a répondu avec une erreur HTTP $status."
                     errorOverlay.visibility = View.VISIBLE
                 }
+            }
+
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?
+            ): Boolean {
+                if (view !== webView) return true
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
+                mainFrameLoadFailed = true
+                networkRetryPending = false
+                webViewRendererGone = true
+                progressBar.visibility = View.GONE
+                errorMessageText.text = "Le moteur Web de SB13 a redémarré. Appuie sur RÉESSAYER."
+                errorOverlay.visibility = View.VISIBLE
+                rootLayout.removeView(webView)
+                webView.stopLoading()
+                webView.webChromeClient = null
+                webView.webViewClient = null
+                webView.destroy()
+                return true
             }
 
             override fun onReceivedSslError(
@@ -645,9 +677,12 @@ class MainActivity : Activity() {
         pendingMediaRequest?.deny()
         pendingMediaRequest = null
         pendingMediaResources = emptyArray()
-        webView.stopLoading()
-        webView.webChromeClient = null
-        webView.destroy()
+        if (!webViewRendererGone) {
+            webView.stopLoading()
+            webView.webChromeClient = null
+            webView.webViewClient = null
+            webView.destroy()
+        }
         super.onDestroy()
     }
 
