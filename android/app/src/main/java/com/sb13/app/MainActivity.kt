@@ -21,6 +21,8 @@ import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Environment
 import android.view.Gravity
 import android.view.View
@@ -51,6 +53,14 @@ class MainActivity : Activity() {
     private var connectivityManager: ConnectivityManager? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var mainFrameLoadFailed = false
+    private val loadTimeoutHandler = Handler(Looper.getMainLooper())
+    private val loadTimeout = Runnable {
+        if (!isFinishing && !isDestroyed && !mainFrameLoadFailed) {
+            progressBar.visibility = View.GONE
+            errorMessageText.text = "SB13 met trop de temps à répondre. Vérifie ta connexion puis réessaie."
+            errorOverlay.visibility = View.VISIBLE
+        }
+    }
 
     private val fileRequest = 1001
     private val mediaPermissionRequest = 1002
@@ -205,6 +215,12 @@ class MainActivity : Activity() {
         setupDownloadListener()
         registerNetworkCallback()
 
+        // Show a real startup state instead of leaving a blank screen while the
+        // hosted service wakes up or the phone establishes its network connection.
+        errorMessageText.text = "Connexion à SB13…"
+        errorOverlay.visibility = View.VISIBLE
+        progressBar.visibility = View.VISIBLE
+
         if (savedInstanceState == null) {
             webView.loadUrl(startUrl)
         } else {
@@ -233,8 +249,10 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.parseColor("#FF1E2D"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
+                    loadTimeoutHandler.removeCallbacks(loadTimeout)
                     mainFrameLoadFailed = false
-                    errorOverlay.visibility = View.GONE
+                    errorMessageText.text = "Connexion à SB13…"
+                    errorOverlay.visibility = View.VISIBLE
                     progressBar.visibility = View.VISIBLE
                     webView.loadUrl(startUrl)
                 }
@@ -383,12 +401,16 @@ class MainActivity : Activity() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 mainFrameLoadFailed = false
-                errorOverlay.visibility = View.GONE
+                errorMessageText.text = "Connexion à SB13…"
+                errorOverlay.visibility = View.VISIBLE
                 progressBar.visibility = View.VISIBLE
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
+                loadTimeoutHandler.postDelayed(loadTimeout, 30000)
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
                 progressBar.visibility = View.GONE
                 if (!mainFrameLoadFailed) {
                     errorOverlay.visibility = View.GONE
@@ -404,6 +426,7 @@ class MainActivity : Activity() {
                 super.onReceivedError(view, request, error)
                 if (request?.isForMainFrame == true) {
                     mainFrameLoadFailed = true
+                    loadTimeoutHandler.removeCallbacks(loadTimeout)
                     progressBar.visibility = View.GONE
                     errorMessageText.text =
                         error?.description?.toString()?.takeIf { it.isNotBlank() }
@@ -434,6 +457,7 @@ class MainActivity : Activity() {
             ) {
                 handler?.cancel()
                 mainFrameLoadFailed = true
+                loadTimeoutHandler.removeCallbacks(loadTimeout)
                 progressBar.visibility = View.GONE
                 errorMessageText.text = "Connexion sécurisée impossible. Vérifie la date, l'heure et le réseau du téléphone."
                 errorOverlay.visibility = View.VISIBLE
@@ -586,6 +610,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        loadTimeoutHandler.removeCallbacks(loadTimeout)
         unregisterNetworkCallback()
         resetFileCallback()
         val geoOrigin = pendingGeoOrigin
