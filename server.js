@@ -82,20 +82,36 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 function getSession(req) {
-  const cookies = {};
+  let sid = null;
+
   for (const part of (req.headers.cookie || '').split(';')) {
     const separator = part.indexOf('=');
     if (separator < 0) continue;
+
     const name = part.slice(0, separator).trim();
-    try { cookies[name] = decodeURIComponent(part.slice(separator + 1).trim()); } catch { /* Ignore malformed cookie values. */ }
+
+    if (name !== 'sb13_session') continue;
+
+    try {
+      sid = decodeURIComponent(
+        part.slice(separator + 1).trim()
+      );
+    } catch {
+      return null;
+    }
+
+    break;
   }
-  const sid = cookies.sb13_session;
+
   const session = sid && sessions.get(sid);
+
   if (!session || session.expires < Date.now()) {
     if (sid) sessions.delete(sid);
     return null;
   }
+
   session.expires = Date.now() + SESSION_MS;
+
   return db.users.find(u => u.id === session.userId) || null;
 }
 function sessionCookie(sid, maxAge) {
