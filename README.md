@@ -127,3 +127,10 @@ Ces protections réduisent certains risques mais ne remplacent pas un audit de s
 - Les notifications sont automatiquement rechargées après la connexion.
 - Les liens vers le profil et les communautés redirigent vers la connexion lorsqu'une session est nécessaire.
 - Cache PWA renouvelé pour forcer le chargement des fichiers V4 actualisés.
+
+
+## Catalogue unifié des programmes SB13
+
+Le fichier `world-programs.js` ajoute un catalogue central filtrable qui rassemble les fonctions identifiées dans l'inventaire SB13 + NYX, les programmes récents et les nouveaux modules demandés. Il distingue les éléments présents dans le code, ceux partiels à valider et ceux à développer. Le catalogue ne présente pas les modules planifiés comme opérationnels.
+
+Un espace **GHOST BUS WORLD INFINIT** est ajouté avec les familles de fonctions prévues : détection d'anomalies, identification de flotte, historique GPS reçu, lignes et arrêts, analyse, rapports, coffre d'archives, chronologie, recherche, couverture France/Europe/Monde, comparaison des villes, carte et alertes. Les connexions aux flux des opérateurs et le stockage historique durable restent à réaliser avant l'exploitation réelle.
