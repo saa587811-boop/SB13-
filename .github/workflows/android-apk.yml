@@ -21,6 +21,10 @@ on:
       - "nyx-office.html"
       - "nyx-office.css"
       - "nyx-office.js"
+      - "ghost-bus.html"
+      - "ghost-bus.css"
+      - "ghost-bus.js"
+      - "capacitor.config.json"
       - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
 
@@ -52,7 +56,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
-          name: SB13-Android-APK
+          name: Ghost-Bus-NYX-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
