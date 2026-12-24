@@ -3,18 +3,22 @@ name: Build SB13 APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/ghost-bus-world-infinit]
     paths:
       - "android/**"
       - "capacitor.config.json"
       - "security-shield.js"
+      - "sb13-world-services.js"
+      - "world-programs.js"
       - ".github/workflows/android.yml"
   pull_request:
-    branches: [main]
+    branches: [main, feature/nyx-security-audit]
     paths:
       - "android/**"
       - "capacitor.config.json"
       - "security-shield.js"
+      - "sb13-world-services.js"
+      - "world-programs.js"
       - ".github/workflows/android.yml"
 
 permissions:

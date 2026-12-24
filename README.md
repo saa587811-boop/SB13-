@@ -127,3 +127,44 @@ Ces protections réduisent certains risques mais ne remplacent pas un audit de s
 - Les notifications sont automatiquement rechargées après la connexion.
 - Les liens vers le profil et les communautés redirigent vers la connexion lorsqu'une session est nécessaire.
 - Cache PWA renouvelé pour forcer le chargement des fichiers V4 actualisés.
+
+
+## Catalogue unifié des programmes SB13
+
+Le fichier `world-programs.js` ajoute un catalogue central filtrable qui rassemble les fonctions identifiées dans l'inventaire SB13 + NYX, les programmes récents et les nouveaux modules demandés. Il distingue les éléments présents dans le code, ceux partiels à valider et ceux à développer. Le catalogue ne présente pas les modules planifiés comme opérationnels.
+
+Un espace **GHOST BUS WORLD INFINIT** est ajouté avec les familles de fonctions prévues : détection d'anomalies, identification de flotte, historique GPS reçu, lignes et arrêts, analyse, rapports, coffre d'archives, chronologie, recherche, couverture France/Europe/Monde, comparaison des villes, carte et alertes. Les connexions aux flux des opérateurs et le stockage historique durable restent à réaliser avant l'exploitation réelle.
+
+
+## SB13 CryptoVault — première version
+
+- Chiffrement et déchiffrement de texte directement dans le navigateur avec Web Crypto (AES-256-GCM).
+- Dérivation de clé PBKDF2-SHA-256 avec 310 000 itérations et sel aléatoire ; nonce aléatoire par chiffrement.
+- Export/import d'un paquet JSON chiffré portable.
+- Le mot de passe n'est ni stocké ni envoyé au serveur ; la perte du mot de passe rend le contenu irrécupérable.
+- Limites : cette version protège du texte saisi dans l'interface ; elle ne chiffre pas encore les pièces jointes, les e-mails ni les données déjà stockées ailleurs. Éviter les appareils compromis et conserver une sauvegarde du paquet chiffré.
+
+
+## Six nouveaux programmes SB13 — première livraison locale
+
+Le module `sb13-world-services.js` ajoute six espaces dans l'application et le menu :
+
+- **SB13 Mail** : rédaction, sauvegarde locale et export de brouillons. L'envoi/réception exige encore un serveur mail et une configuration de comptes.
+- **CryptoVault fichiers** : chiffrement/déchiffrement local de fichiers jusqu'à 20 Mo avec AES-256-GCM et PBKDF2-SHA-256 (310 000 itérations). Le paquet et le mot de passe doivent être conservés séparément.
+- **NYX IA (expérimental)** : repérage local de signaux de risque par règles heuristiques. Ce n'est pas une IA générative ni un antivirus.
+- **SB13 Commerce** : catalogue de démonstration stocké dans le navigateur. Les comptes vendeurs, commandes, paiements et remboursements ne sont pas activés.
+- **SB13 Restaurants** : carnet local de restaurants et liens HTTPS saisis par l'utilisateur. Aucune disponibilité ni réservation n'est confirmée.
+- **Transport / GPS** : position ponctuelle ou suivi volontaire, arrêt possible à tout moment et lien cartographique OpenStreetMap. Les flux opérateurs, horaires GTFS-RT et suivi des véhicules ne sont pas encore connectés.
+
+Les brouillons, catalogues et restaurants de cette première version sont enregistrés dans le stockage local du navigateur : ils ne sont pas synchronisés entre appareils et peuvent être effacés par le navigateur. Les permissions GPS ne sont demandées qu'après une action de l'utilisateur.
+
+
+## NYX SEARCH INFINITY — centre de recherche
+
+- Ajout d'un espace de recherche documentaire et scientifique dans l'application.
+- Recherche directe parallèle via les API publiques d'OpenAlex, Crossref, Open Library et Internet Archive ; les résultats renvoient vers leurs sources.
+- Catalogue de sources mondiales, archives, bibliothèques, sciences, outils d'indexation, moteurs vectoriels et bibliothèques IA.
+- Catalogue des 10 niveaux NYX DEEP SEARCH, de 50+ programmes spécialisés, des 25 modules NYX GEO et des 12 programmes exceptionnels.
+- Les connecteurs sans API directe sont explicitement marqués « à configurer » ; les moteurs techniques et bibliothèques IA sont des composants à déployer, pas des services déjà installés.
+- Les appels directs aux API publiques dépendent de leur disponibilité, de leurs quotas et de la politique CORS. Une infrastructure serveur, des clés API et un index persistant seront nécessaires pour une recherche mondiale à grande échelle.
+- La recherche ne contourne pas les accès privés ou les protections d'accès ; les sources originales et leurs licences restent applicables.

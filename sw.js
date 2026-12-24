@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='sb13-shell-v20-nyx';
+const CACHE='sb13-shell-v24-nyx-search-infinity';
 const SHELL=[
   '/',
   '/index.html',
@@ -13,7 +13,11 @@ const SHELL=[
   '/v2027.css?v=2',
   '/security-shield.js?v=3',
   '/nyx-engine.js?v=1',
-  '/sb13-suite.js?v=2'
+  '/sb13-suite.js?v=2',
+  '/world-programs.js?v=1',
+  '/cryptovault.js?v=1',
+  '/sb13-world-services.js?v=1',
+  '/nyx-search-infinity.js?v=1'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil(
