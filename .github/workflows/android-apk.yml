@@ -1,4 +1,4 @@
-name: Build SB13 APK
+name: Build Ghost Bus NYX AI APK
 
 on:
   workflow_dispatch:
@@ -6,6 +6,9 @@ on:
     paths:
       - "android/**"
       - "index.html"
+      - "nyx-office.html"
+      - "nyx-office.css"
+      - "nyx-office.js"
       - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
   push:
@@ -30,13 +33,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Check NYX virtual office JavaScript
+        run: node --check nyx-office.js
       - name: Build APK
         run: gradle --no-daemon assembleDebug
         working-directory: android
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SB13-Android-APK
+          name: Ghost Bus NYX AI-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

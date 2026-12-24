@@ -1,8 +1,8 @@
-# SB13 — Avis de propriété
+# Ghost Bus NYX AI — Avis de propriété
 
 **© 2026 Saa. Tous droits réservés.**
 
-SB13, son identité visuelle, ses éléments graphiques, sa documentation et le code original de ce dépôt sont publiés avec une réserve de droits. Aucun droit de reproduction, de redistribution, de revente ou de réutilisation commerciale n'est accordé par défaut.
+Ghost Bus NYX AI, son identité visuelle, ses éléments graphiques, sa documentation et le code original de ce dépôt sont publiés avec une réserve de droits. Aucun droit de reproduction, de redistribution, de revente ou de réutilisation commerciale n'est accordé par défaut.
 
 Toute réutilisation ou redistribution nécessite l'autorisation écrite préalable du titulaire des droits, sous réserve des droits de tiers et des composants distribués sous leurs propres licences.
 

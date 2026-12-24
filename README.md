@@ -1,17 +1,17 @@
-# SB13 V1
+# Ghost Bus NYX AI V1
 
-SB13 est une application sociale web installable (PWA), en français.
+Ghost Bus NYX AI est une application sociale web installable (PWA), en français.
 
-## SB13 + NYX — plateforme unifiée
+## Ghost Bus NYX AI + NYX — plateforme unifiée
 
-SB13 est l'application principale ; NYX est son moteur local d'analyse de sécurité intégré. Il ne s'agit pas de deux applications séparées : l'objectif est de distribuer une seule application SB13 avec ses contrôles NYX.
+Ghost Bus NYX AI est l'application principale ; NYX est son moteur local d'analyse de sécurité intégré. Il ne s'agit pas de deux applications séparées : l'objectif est de distribuer une seule application Ghost Bus NYX AI avec ses contrôles NYX.
 
 ### NYX actuellement intégré dans cette branche
 
 - Moteur de règles déterministes et explicables (nyx-engine.js).
 - Analyse locale des signaux disponibles : HTTPS, verrouillage de l'écran, état de chiffrement lorsqu'il est exposé, ADB, options développeur, indicateurs heuristiques de root, build Android de débogage, réseau et date du correctif.
 - Affichage des constats, de leur niveau de gravité, d'un indice de risque et de recommandations dans le bouclier de sécurité.
-- Pont Android fondé sur WebMessageListener, limité à l'origine HTTPS de SB13 et aux messages du cadre principal.
+- Pont Android fondé sur WebMessageListener, limité à l'origine HTTPS de Ghost Bus NYX AI et aux messages du cadre principal.
 - Tests automatisés Node.js du moteur NYX.
 
 ### Limites à respecter
@@ -71,7 +71,7 @@ Le dépôt inclut une vérification automatique de syntaxe Node.js pour le serve
 Version de présentation : **1.0.0**. Cette documentation décrit les fonctionnalités de l'interface actuelle ; elle ne constitue pas une certification de sécurité ni une confirmation de déploiement en production.
 
 
-## SB13 V3
+## Ghost Bus NYX AI V3
 
 - Fil de vidéos vertical avec défilement aimanté.
 - Filtres photo/vidéo sur les aperçus et la prévisualisation caméra.
@@ -102,7 +102,7 @@ Les publications ne sont visibles sur la carte que si elles contiennent des coor
 Ces protections réduisent certains risques mais ne remplacent pas un audit de sécurité ni des essais multi-appareils avant la mise en production.
 
 
-## SB13 V4 — actualités et découverte
+## Ghost Bus NYX AI V4 — actualités et découverte
 
 - Navigation mobile vers l'accueil, les actualités, les tendances, la recherche, les notifications, les communautés et le profil.
 - Actualités du monde, France, sport, technologie, culture et événements via des flux RSS Google Actualités, avec cache serveur de cinq minutes.
@@ -113,9 +113,9 @@ Ces protections réduisent certains risques mais ne remplacent pas un audit de s
 
 ### Limites V4
 
-- Les articles sont des liens vers les médias d'origine ; SB13 ne republie pas leur contenu.
+- Les articles sont des liens vers les médias d'origine ; Ghost Bus NYX AI ne republie pas leur contenu.
 - Les actualités dépendent de la disponibilité des flux RSS Google Actualités.
-- Les tendances reflètent uniquement les publications SB13 visibles par le visiteur, pas une mesure mondiale.
+- Les tendances reflètent uniquement les publications Ghost Bus NYX AI visibles par le visiteur, pas une mesure mondiale.
 - Les notifications actuelles couvrent les demandes d'amis et les commentaires ; elles ne sont pas encore des notifications push.
 - Les événements sont une rubrique de recherche d'articles, pas encore un calendrier d'événements vérifiés.
 

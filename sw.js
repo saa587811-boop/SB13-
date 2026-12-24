@@ -1,8 +1,11 @@
 'use strict';
-const CACHE='sb13-shell-v20-nyx';
+const CACHE='ghost-bus-nyx-ai-shell-v21-nyx-office';
 const SHELL=[
   '/',
   '/index.html',
+  '/nyx-office.html',
+  '/nyx-office.css?v=1',
+  '/nyx-office.js?v=1',
   '/manifest.webmanifest',
   '/icons/sb13.svg?v=3',
   '/v3.css?v=3',

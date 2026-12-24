@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - "android/**"
+      - "nyx-office.html"
+      - "nyx-office.css"
+      - "nyx-office.js"
       - "capacitor.config.json"
       - "security-shield.js"
       - ".github/workflows/android.yml"
@@ -44,6 +47,8 @@ jobs:
           else
             echo "Stable signing key is not configured; building a debug APK with the standard debug key."
           fi
+      - name: Check NYX virtual office JavaScript
+        run: node --check nyx-office.js
       - name: Build installable debug APK
         working-directory: android
         env:
