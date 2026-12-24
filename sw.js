@@ -1,9 +1,10 @@
 'use strict';
-const CACHE='ghost-bus-nyx-ai-shell-v21-nyx-office';
+const CACHE='ghost-bus-nyx-ai-shell-v22-unified-hub';
 const SHELL=[
   '/',
   '/index.html',
   '/nyx-office.html',
+  '/nyx-hub.html',
   '/nyx-office.css?v=1',
   '/nyx-office.js?v=1',
   '/manifest.webmanifest',

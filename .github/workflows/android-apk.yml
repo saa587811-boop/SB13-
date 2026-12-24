@@ -4,21 +4,13 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - "ghost-bus/**"
       - "android/**"
-      - "index.html"
-      - "nyx-office.html"
-      - "nyx-office.css"
-      - "nyx-office.js"
-      - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
   push:
     paths:
+      - "ghost-bus/**"
       - "android/**"
-      - "index.html"
-      - "nyx-office.html"
-      - "nyx-office.css"
-      - "nyx-office.js"
-      - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -39,15 +31,25 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.9"
-      - name: Check NYX virtual office JavaScript
-        run: node --check nyx-office.js
-      - name: Build APK
+      - name: Stage standalone Ghost Bus interface
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp ghost-bus/www/index.html android/app/src/main/assets/index.html
+          test -s android/app/src/main/assets/index.html
+          grep -q "GHOST BUS" android/app/src/main/assets/index.html
+          ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
+      - name: Build standalone Android APK
         run: gradle --no-daemon assembleDebug
         working-directory: android
-      - name: Upload APK
+      - name: Verify APK identity
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.ghostbus.nyxai'|application-label:'Ghost Bus NYX AI'"
+      - name: Upload Ghost Bus APK
         uses: actions/upload-artifact@v6
         with:
-          name: SB13-Android-APK
+          name: Ghost-Bus-NYX-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

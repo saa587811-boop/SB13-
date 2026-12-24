@@ -3,44 +3,17 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-// Use the existing upload key when configured. Otherwise let Android Gradle
-// use its standard debug key so CI can still produce a test APK.
-def stableKeystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
-def hasStableSigning = stableKeystorePath &&
-        file(stableKeystorePath).exists() &&
-        System.getenv('ANDROID_KEYSTORE_PASSWORD') &&
-        System.getenv('ANDROID_KEY_ALIAS') &&
-        System.getenv('ANDROID_KEY_PASSWORD')
-
 android {
+    // Separate Android identity: installing Ghost Bus will not replace SB13.
     namespace 'com.sb13.app'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.sb13.app'
+        applicationId 'com.ghostbus.nyxai'
         minSdk 23
         targetSdk 35
-        versionCode 13
-        versionName '13.0.0'
-    }
-
-    if (hasStableSigning) {
-        signingConfigs {
-            stable {
-                storeFile file(stableKeystorePath)
-                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
-            }
-        }
-    }
-
-    buildTypes {
-        debug {
-            if (hasStableSigning) {
-                signingConfig signingConfigs.stable
-            }
-        }
+        versionCode 1
+        versionName '1.0.0'
     }
 
     compileOptions {
@@ -48,13 +21,5 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-}
-
-
-dependencies {
-    // Origin-scoped WebView messaging; avoids exposing @JavascriptInterface to frames.
-    implementation 'androidx.webkit:webkit:1.12.1'
+    kotlinOptions { jvmTarget = '17' }
 }
