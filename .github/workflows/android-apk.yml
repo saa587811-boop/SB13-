@@ -6,6 +6,9 @@ on:
     paths:
       - "android/**"
       - "index.html"
+      - "nyx-search-infinity.js"
+      - "world-programs.js"
+      - "sw.js"
       - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
   push:
@@ -32,6 +35,10 @@ jobs:
           gradle-version: "8.9"
       - name: Check SB13 world services syntax
         run: node --check sb13-world-services.js
+      - name: Check NYX Search syntax
+        run: node --check nyx-search-infinity.js
+      - name: Check program catalogue syntax
+        run: node --check world-programs.js
       - name: Build APK
         run: gradle --no-daemon assembleDebug
         working-directory: android
