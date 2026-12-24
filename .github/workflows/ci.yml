@@ -1,4 +1,4 @@
-name: SB13 checks
+name: Ghost Bus NYX AI checks
 
 on:
   push:
