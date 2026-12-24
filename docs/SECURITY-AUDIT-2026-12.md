@@ -1,4 +1,4 @@
-# Audit de sécurité SB13 — 23 décembre 2026
+# Audit de sécurité Ghost Bus NYX AI — 23 décembre 2026
 
 ## Périmètre
 Revue statique du serveur Node.js, sessions, authentification, en-têtes HTTP/CSP, PWA/service worker, pont Android/WebView, permissions Android, dépendances et workflows. Ce document n'est pas une certification ni un test d'intrusion.
