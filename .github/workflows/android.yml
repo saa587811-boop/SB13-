@@ -21,6 +21,9 @@ on:
       - "android/**"
       - "capacitor.config.json"
       - "security-shield.js"
+      - "graphene-shield-core.js"
+      - "graphene-shield-ui.js"
+      - "tests/**"
       - ".github/workflows/android.yml"
 
 permissions:
