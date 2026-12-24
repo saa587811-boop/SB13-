@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='ghost-bus-nyx-ai-shell-v21-nyx-office';
+const CACHE='ghost-bus-nyx-ai-shell-v22-graphene-shield';
 const SHELL=[
   '/',
   '/index.html',
@@ -14,6 +14,8 @@ const SHELL=[
   '/v4.js?v=5',
   '/v12.css?v=16',
   '/v2027.css?v=2',
+  '/graphene-shield-core.js?v=1',
+  '/graphene-shield-ui.js?v=1',
   '/security-shield.js?v=3',
   '/nyx-engine.js?v=1',
   '/sb13-suite.js?v=2'
