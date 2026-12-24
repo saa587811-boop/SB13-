@@ -1,18 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ghost Bus NYX AI">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ghost Bus NYX AI : bus rouge et fantôme blanc amical">
   <defs>
-    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff5555"/>
-      <stop offset="1" stop-color="#a90018"/>
-    </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="10" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="bus" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ff4b55"/><stop offset="1" stop-color="#a90018"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#263b4b"/><stop offset="1" stop-color="#071019"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect width="512" height="512" rx="112" fill="#080808"/>
-  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#red)" stroke-width="12"/>
-  <path d="M92 154H420" stroke="#ffffff" stroke-opacity=".16" stroke-width="4"/>
-  <text x="256" y="326" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="190" font-weight="900" letter-spacing="-13" fill="#f5f5f5">SB<tspan fill="url(#red)" filter="url(#glow)">13</tspan></text>
-  <path d="M112 372H400" stroke="url(#red)" stroke-width="8" stroke-linecap="round"/>
-  <text x="256" y="420" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="9" fill="#bdbdbd">GHOSTGRAM V12</text>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#c8102e" stroke-width="12"/>
+  <path d="M256 54c-48 0-78 35-78 82v35c-12 9-19 24-19 40 0 30 23 54 53 54h88c30 0 53-24 53-54 0-16-7-31-19-40v-35c0-47-30-82-78-82z" fill="#fff" filter="url(#glow)"/>
+  <path d="M220 147c0-9 7-16 16-16s16 7 16 16-7 16-16 16-16-7-16-16zm50 0c0-9 7-16 16-16s16 7 16 16-7 16-16 16-16-7-16-16z" fill="#111"/>
+  <path d="M245 187q11 13 22 0" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+  <path d="M91 245q0-34 34-34h262q34 0 34 34v137q0 28-28 28H119q-28 0-28-28z" fill="url(#bus)" stroke="#ff6673" stroke-width="7"/>
+  <path d="M119 235h274q12 0 12 13v73H107v-73q0-13 12-13z" fill="url(#glass)" stroke="#f4f4f4" stroke-opacity=".45" stroke-width="5"/>
+  <path d="M256 237v82" stroke="#e8eef2" stroke-opacity=".5" stroke-width="5"/>
+  <path d="M107 337h298v35q0 20-20 20H127q-20 0-20-20z" fill="#141414"/>
+  <path d="M139 355h234" stroke="#ff5a67" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="158" cy="405" r="27" fill="#080808" stroke="#bdbdbd" stroke-width="8"/><circle cx="354" cy="405" r="27" fill="#080808" stroke="#bdbdbd" stroke-width="8"/>
+  <path d="M109 279h28m228 0h28" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <text x="256" y="474" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="800" letter-spacing="3">GHOST BUS NYX AI</text>
 </svg>

@@ -1,8 +1,8 @@
 {
   "id": "/",
   "name": "Ghost Bus NYX AI",
-  "short_name": "Ghost Bus NYX AI",
-  "description": "Ghost Bus NYX AI — ton assistant de mobilité et de transport intelligent.",
+  "short_name": "Ghost Bus",
+  "description": "Ghost Bus NYX AI — assistant intelligent de mobilité et de transport.",
   "lang": "fr-FR",
   "start_url": "/",
   "scope": "/",
@@ -10,13 +10,10 @@
   "orientation": "portrait",
   "background_color": "#080808",
   "theme_color": "#080808",
-  "categories": [
-    "social",
-    "entertainment"
-  ],
+  "categories": ["travel", "maps", "navigation"],
   "icons": [
     {
-      "src": "/icons/sb13.svg?v=2",
+      "src": "/icons/sb13.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
