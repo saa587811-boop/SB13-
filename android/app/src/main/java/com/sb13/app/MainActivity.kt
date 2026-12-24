@@ -123,6 +123,11 @@ class MainActivity : Activity() {
         report.put("testKeys", testKeys)
         report.put("networkConnected", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
         report.put("networkValidated", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
+        report.put("vpnActive", capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true)
+        report.put("cameraPermission", hasPermission(Manifest.permission.CAMERA))
+        report.put("microphonePermission", hasPermission(Manifest.permission.RECORD_AUDIO))
+        report.put("locationPermission", hasLocationPermission())
+        report.put("notificationsPermission", Build.VERSION.SDK_INT < 33 || hasPermission(Manifest.permission.POST_NOTIFICATIONS))
         report.put("appDebuggable", (flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
         report.put("checkedAt", System.currentTimeMillis())
         report.put("privacy", "Diagnostic local en lecture seule. Aucune donnée envoyée.")
@@ -384,6 +389,19 @@ class MainActivity : Activity() {
             ): Boolean {
                 val uri = request.url
                 if (isTrustedOrigin(uri)) return false
+
+                // Never hand javascript:, file:, intent:, content: or cleartext
+                // URLs to another application from a WebView navigation.
+                if (!request.isForMainFrame || uri.scheme != "https" ||
+                    uri.userInfo != null || uri.host.isNullOrBlank()
+                ) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Lien bloqué : seuls les liens HTTPS externes peuvent être ouverts.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return true
+                }
 
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))

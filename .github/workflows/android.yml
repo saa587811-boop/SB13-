@@ -11,13 +11,19 @@ on:
       - "nyx-office.js"
       - "capacitor.config.json"
       - "security-shield.js"
+      - "graphene-shield-core.js"
+      - "graphene-shield-ui.js"
+      - "tests/**"
       - ".github/workflows/android.yml"
   pull_request:
-    branches: [main]
+    branches: [main, feature/nyx-security-audit]
     paths:
       - "android/**"
       - "capacitor.config.json"
       - "security-shield.js"
+      - "graphene-shield-core.js"
+      - "graphene-shield-ui.js"
+      - "tests/**"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -47,8 +53,13 @@ jobs:
           else
             echo "Stable signing key is not configured; building a debug APK with the standard debug key."
           fi
-      - name: Check NYX virtual office JavaScript
-        run: node --check nyx-office.js
+      - name: Check NYX and Graphene Shield JavaScript
+        run: |
+          node --check nyx-office.js
+          node --check graphene-shield-core.js
+          node --check graphene-shield-ui.js
+      - name: Run security and NYX tests
+        run: npm test
       - name: Build installable debug APK
         working-directory: android
         env:
