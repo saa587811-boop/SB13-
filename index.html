@@ -27,6 +27,14 @@ button{border:0;border-radius:12px;padding:11px 17px;color:white;font-weight:700
 footer{text-align:center;color:#887d98;font-size:12px;margin-top:30px}footer .owner{display:block;color:#ff7777;font-weight:700;margin-top:5px}[hidden]{display:none!important}
 
 .v3-panel{margin-top:18px}.v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.v3-box{border:1px solid var(--line);border-radius:15px;padding:13px;background:#ffffff08}.v3-box h3{margin:0 0 10px;font-size:16px}.v3-box input,.v3-box select,.v3-box textarea{width:100%;margin:5px 0}.v3-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.reel-feed{height:min(75vh,720px);overflow-y:auto;scroll-snap-type:y mandatory;border-radius:16px;background:#08070c}.reel{min-height:440px;height:100%;max-height:720px;position:relative;scroll-snap-align:start;display:grid;place-items:center;overflow:hidden}.reel video{width:100%;height:100%;max-height:720px;object-fit:contain}.reel-caption{position:absolute;bottom:14px;left:12px;right:12px;color:#fff;text-shadow:0 1px 5px #000;background:linear-gradient(transparent,#0009);padding:30px 8px 8px}.album-media{width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-top:8px}.v3-note{font-size:12px;color:var(--muted)}.map-link{display:block;padding:10px;border:1px solid var(--line);border-radius:12px;color:var(--text);margin:7px 0}body.gg-light{color-scheme:light;--bg:#f4f0fa;--line:#d8cde5;--text:#21172e;--muted:#665a73;background:#f4f0fa;color:#21172e}body.gg-light .card,body.gg-light .v3-box{background:#fff;border-color:#ddd2e8}body.gg-light input,body.gg-light textarea,body.gg-light select{background:#fff;color:#21172e;border-color:#d8cde5}body.gg-light .trust-panel{background:#fff;border-color:#ddd2e8}
+
+/* NYX AI — assistante vocale */
+.nyx-card{border:1px solid #7d2424;background:radial-gradient(circle at 8% 0%,#4a101c 0,transparent 45%),linear-gradient(145deg,#160b12,#090909);border-radius:22px;padding:18px;margin:18px 0;box-shadow:0 12px 38px #0007}
+.nyx-head{display:flex;align-items:center;gap:13px}.nyx-orb{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:27px;color:#fff;background:radial-gradient(circle at 35% 30%,#ffd1e7,#b52e70 35%,#39102e 72%);box-shadow:0 0 24px #d13c8055;border:1px solid #f4a8cc}
+.nyx-title{margin:0;font-size:21px}.nyx-status{color:#f2a9c7;font-size:12px}.nyx-description{color:#d2c0c9;font-size:13px;margin:12px 0}
+.nyx-controls{display:flex;gap:8px;flex-wrap:wrap}.nyx-controls button{flex:1;min-width:120px}.nyx-chat{margin-top:13px;padding:12px;border:1px solid #ffffff20;background:#ffffff08;border-radius:14px;min-height:68px;white-space:pre-wrap;font-size:14px}
+.nyx-input-row{display:flex;gap:8px;margin-top:10px}.nyx-input-row input{min-width:0;flex:1}.nyx-small{font-size:11px;color:#b9a5a5;margin-top:8px}
+.nyx-listening .nyx-orb{animation:nyxPulse 1s infinite alternate}@keyframes nyxPulse{to{box-shadow:0 0 30px #ff5ca7;transform:scale(1.05)}}
 </style><link rel="stylesheet" href="/v3.css?v=3"><link rel="stylesheet" href="/v4.css?v=6"><link rel="stylesheet" href="/v12.css?v=16"><link rel="stylesheet" href="/v2027.css?v=2"></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><img src="/icons/sb13.svg?v=3" alt="" width="34" height="34"><span>SB13</span></div><div class="pill">ÉDITION MONDIALE</div></header>
@@ -125,6 +133,15 @@ footer{text-align:center;color:#887d98;font-size:12px;margin-top:30px}footer .ow
   <div class="v3-box"><h3>🔒 Albums privés</h3><input id="v3-album-name" placeholder="Nom de l’album" maxlength="48"><input id="v3-album-files" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple><button id="v3-create-album" type="button">Créer album privé</button><div id="v3-albums"></div></div>
   <div class="v3-box"><h3>🗺️ Carte de découverte</h3><button id="v3-discover" type="button">Découvrir autour de moi</button><div id="v3-map-results" class="v3-note">La position ne sera demandée qu’après ton clic.</div></div>
  </div>
+</section>
+
+<section id="nyx-ai" class="nyx-card" aria-labelledby="nyx-title">
+ <div class="nyx-head"><div class="nyx-orb" aria-hidden="true">✦</div><div><h2 class="nyx-title" id="nyx-title">NYX AI</h2><div class="nyx-status" id="nyx-status">Assistante vocale · prête</div></div></div>
+ <p class="nyx-description">Bonjour, je suis NYX. Tu peux me parler ou écrire une question sur ton trajet.</p>
+ <div class="nyx-controls"><button type="button" id="nyx-listen">🎙️ Parler à NYX</button><button type="button" class="ghost-button" id="nyx-speak">🔊 Répéter ma réponse</button></div>
+ <div class="nyx-chat" id="nyx-answer" role="status" aria-live="polite">Je suis là. Demande-moi par exemple : « Comment éviter un bus fantôme ? »</div>
+ <div class="nyx-input-row"><input id="nyx-question" type="text" maxlength="300" placeholder="Écris ta question à NYX…" aria-label="Question à NYX"><button type="button" id="nyx-send">Envoyer</button></div>
+ <p class="nyx-small">La voix utilise les fonctions vocales disponibles sur ton téléphone. Les horaires et positions en direct ne sont pas encore connectés à NYX.</p>
 </section>
 </main>
 <script>
@@ -235,4 +252,50 @@ setupGoogleSignIn();
 })();
 </script>
 
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const answer=$('nyx-answer'), status=$('nyx-status'), card=$('nyx-ai');
+ if(!answer||!status||!card)return;
+ let lastReply='Bonjour, je suis NYX, ton assistante de transport.';
+ let recognition=null;
+ function speak(text){
+   if(!('speechSynthesis' in window)){status.textContent='Synthèse vocale non disponible sur cet appareil.';return;}
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fr-FR';utterance.rate=1;utterance.pitch=1.08;
+   const voices=window.speechSynthesis.getVoices();
+   const french=voices.find(v=>/^fr(-|_)/i.test(v.lang)&&/female|femme|audrey|amelie|marie|julie|celine|lea|google français/i.test(v.name))||voices.find(v=>/^fr(-|_)/i.test(v.lang));
+   if(french)utterance.voice=french;
+   window.speechSynthesis.speak(utterance);
+ }
+ function respond(raw){
+   const q=raw.toLocaleLowerCase('fr-FR');
+   let reply;
+   if(/bonjour|salut|coucou/.test(q)) reply='Bonjour ! Je suis NYX AI. Je peux t’aider à préparer ton trajet et à comprendre les alertes de bus.';
+   else if(/fant[oô]me|ghost|dispara[iî]t|n'arrive pas|pas pass[eé]/.test(q)) reply='Pour un bus fantôme, vérifie les prochains passages et les informations de la ligne. Tu peux signaler le bus avec son numéro, la ligne, l’arrêt, l’heure et une photo. La détection automatique en temps réel reste à connecter.';
+   else if(/retard|en retard|attente/.test(q)) reply='Pour un retard, relève la ligne, le numéro du bus, l’arrêt et l’heure prévue. NYX pourra annoncer le retard automatiquement lorsque les données temps réel des réseaux seront connectées.';
+   else if(/arr[eê]t|prochain/.test(q)) reply='Donne-moi le nom de la ligne et l’arrêt recherché. Les horaires réels ne sont pas encore reliés à cette version de NYX.';
+   else if(/itin[eé]raire|trajet|route|correspondance/.test(q)) reply='Je peux t’aider à organiser ton trajet. La recherche automatique d’itinéraires et les correspondances nécessitent encore la connexion aux données de transport.';
+   else if(/aide|que peux-tu|que sais-tu|fonction/.test(q)) reply='Je suis NYX AI, l’assistante de GHOST BUS WORLD. Mon rôle est d’aider pour les retards, les arrêts, les signalements, les bus fantômes et les itinéraires. Les données en direct et le moteur IA complet restent à intégrer.';
+   else reply='J’ai bien entendu ta question. Pour le moment, je peux répondre aux demandes simples sur les retards, les arrêts, les bus fantômes et les trajets. Le moteur d’intelligence artificielle complet n’est pas encore connecté.';
+   lastReply=reply;answer.textContent=reply;status.textContent='NYX AI · réponse prête';speak(reply);
+ }
+ $('nyx-send').addEventListener('click',()=>{const q=$('nyx-question').value.trim();if(!q)return;respond(q);$('nyx-question').value='';});
+ $('nyx-question').addEventListener('keydown',e=>{if(e.key==='Enter')$('nyx-send').click();});
+ $('nyx-speak').addEventListener('click',()=>speak(lastReply));
+ $('nyx-listen').addEventListener('click',()=>{
+   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!SR){status.textContent='Reconnaissance vocale indisponible. Utilise le champ de texte.';return;}
+   if(recognition){recognition.stop();return;}
+   recognition=new SR();recognition.lang='fr-FR';recognition.interimResults=false;recognition.maxAlternatives=1;
+   card.classList.add('nyx-listening');status.textContent='NYX AI écoute…';
+   recognition.onresult=e=>{const heard=e.results[0][0].transcript;$('nyx-question').value=heard;respond(heard);};
+   recognition.onerror=()=>{status.textContent='Micro non disponible ou autorisation refusée.';};
+   recognition.onend=()=>{card.classList.remove('nyx-listening');recognition=null;if(status.textContent==='NYX AI écoute…')status.textContent='Assistante vocale · prête';};
+   try{recognition.start();}catch(e){status.textContent='Impossible de démarrer le micro.';recognition=null;card.classList.remove('nyx-listening');}
+ });
+ if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=()=>{};
+})();
+</script>
 </body></html>
