@@ -157,3 +157,14 @@ Le module `sb13-world-services.js` ajoute six espaces dans l'application et le m
 - **Transport / GPS** : position ponctuelle ou suivi volontaire, arrêt possible à tout moment et lien cartographique OpenStreetMap. Les flux opérateurs, horaires GTFS-RT et suivi des véhicules ne sont pas encore connectés.
 
 Les brouillons, catalogues et restaurants de cette première version sont enregistrés dans le stockage local du navigateur : ils ne sont pas synchronisés entre appareils et peuvent être effacés par le navigateur. Les permissions GPS ne sont demandées qu'après une action de l'utilisateur.
+
+
+## NYX SEARCH INFINITY — centre de recherche
+
+- Ajout d'un espace de recherche documentaire et scientifique dans l'application.
+- Recherche directe parallèle via les API publiques d'OpenAlex, Crossref, Open Library et Internet Archive ; les résultats renvoient vers leurs sources.
+- Catalogue de sources mondiales, archives, bibliothèques, sciences, outils d'indexation, moteurs vectoriels et bibliothèques IA.
+- Catalogue des 10 niveaux NYX DEEP SEARCH, de 50+ programmes spécialisés, des 25 modules NYX GEO et des 12 programmes exceptionnels.
+- Les connecteurs sans API directe sont explicitement marqués « à configurer » ; les moteurs techniques et bibliothèques IA sont des composants à déployer, pas des services déjà installés.
+- Les appels directs aux API publiques dépendent de leur disponibilité, de leurs quotas et de la politique CORS. Une infrastructure serveur, des clés API et un index persistant seront nécessaires pour une recherche mondiale à grande échelle.
+- La recherche ne contourne pas les accès privés ou les protections d'accès ; les sources originales et leurs licences restent applicables.
