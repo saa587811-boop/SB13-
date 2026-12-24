@@ -158,9 +158,18 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com https://commons.wikimedia.org; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
+  const nyxCorsPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
+  if (nyxCorsPath) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Vary', 'Origin');
+  }
+  if (req.method === 'OPTIONS' && nyxCorsPath) {
+    res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' });
+    return res.end();
+  }
   const me = getSession(req);
   // Reject cross-site state-changing requests to reduce CSRF risk.
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && url.pathname !== '/api/nyx/chat') {
     const origin = req.headers.origin;
     const fetchSite = req.headers['sec-fetch-site'];
     if (fetchSite === 'cross-site') return json(res, 403, { error: 'Requête externe refusée.' });
