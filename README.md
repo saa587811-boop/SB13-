@@ -134,3 +134,12 @@ Ces protections réduisent certains risques mais ne remplacent pas un audit de s
 Le fichier `world-programs.js` ajoute un catalogue central filtrable qui rassemble les fonctions identifiées dans l'inventaire SB13 + NYX, les programmes récents et les nouveaux modules demandés. Il distingue les éléments présents dans le code, ceux partiels à valider et ceux à développer. Le catalogue ne présente pas les modules planifiés comme opérationnels.
 
 Un espace **GHOST BUS WORLD INFINIT** est ajouté avec les familles de fonctions prévues : détection d'anomalies, identification de flotte, historique GPS reçu, lignes et arrêts, analyse, rapports, coffre d'archives, chronologie, recherche, couverture France/Europe/Monde, comparaison des villes, carte et alertes. Les connexions aux flux des opérateurs et le stockage historique durable restent à réaliser avant l'exploitation réelle.
+
+
+## SB13 CryptoVault — première version
+
+- Chiffrement et déchiffrement de texte directement dans le navigateur avec Web Crypto (AES-256-GCM).
+- Dérivation de clé PBKDF2-SHA-256 avec 310 000 itérations et sel aléatoire ; nonce aléatoire par chiffrement.
+- Export/import d'un paquet JSON chiffré portable.
+- Le mot de passe n'est ni stocké ni envoyé au serveur ; la perte du mot de passe rend le contenu irrécupérable.
+- Limites : cette version protège du texte saisi dans l'interface ; elle ne chiffre pas encore les pièces jointes, les e-mails ni les données déjà stockées ailleurs. Éviter les appareils compromis et conserver une sauvegarde du paquet chiffré.
