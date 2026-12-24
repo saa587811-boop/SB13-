@@ -6,6 +6,9 @@ on:
     paths:
       - "android/**"
       - "index.html"
+      - "nyx-office.html"
+      - "nyx-office.css"
+      - "nyx-office.js"
       - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
   push:
@@ -30,6 +33,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Check NYX virtual office JavaScript
+        run: node --check nyx-office.js
       - name: Build APK
         run: gradle --no-daemon assembleDebug
         working-directory: android
