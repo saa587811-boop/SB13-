@@ -385,6 +385,19 @@ class MainActivity : Activity() {
                 val uri = request.url
                 if (isTrustedOrigin(uri)) return false
 
+                // Never hand javascript:, file:, intent:, content: or cleartext
+                // URLs to another application from a WebView navigation.
+                if (!request.isForMainFrame || uri.scheme != "https" ||
+                    uri.userInfo != null || uri.host.isNullOrBlank()
+                ) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Lien bloqué : seuls les liens HTTPS externes peuvent être ouverts.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return true
+                }
+
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     true
