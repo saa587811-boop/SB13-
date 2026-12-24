@@ -1,8 +1,8 @@
 {
-  "name": "sb13",
+  "name": "ghost-bus-nyx-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "Mini réseau social SB13",
+  "description": "Mini réseau social Ghost Bus NYX AI",
   "main": "server.js",
   "scripts": {
     "test": "node --test tests/*.test.js",
