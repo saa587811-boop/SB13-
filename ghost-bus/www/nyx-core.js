@@ -30,16 +30,17 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
-  const getEndpoint = () => (localStorage.getItem('ghostbus.nyx.apiBase') || '').trim().replace(/\/$/, '');
-  async function askNYX(message) {
-    const base = getEndpoint();
-    if (!base) return { status:'NOT_CONNECTED', text:'Le moteur NYX distant n’est pas encore connecté. Cette réponse locale ne consulte pas Internet.' };
-    const response = await fetch(base + '/v1/chat/completions', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ message:String(message).slice(0,4000), app:'ghost-bus-nyx-ai' })
+  async function askNYX(message, history = []) {
+    const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
+    const response = await fetch('/api/nyx/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ messages })
     });
-    if (!response.ok) throw new Error('Service NYX indisponible (' + response.status + ')');
-    return { status:'CONNECTED', data:await response.json() };
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Le moteur NYX est indisponible (' + response.status + ').');
+    return { status: 'CONNECTED', text: data.text, model: data.model };
   }
 
   function mount() {
@@ -49,23 +50,17 @@
     const panel = document.createElement('section');
     panel.className = 'panel'; panel.id = 'nyx-core-panel';
     panel.innerHTML = '<div class="eyebrow">NYX CORE · INTÉGRATION</div><h2>État des services</h2>' +
-      '<p id="nyx-core-state" class="notice">IA distante : non connectée · GPS opérateur : non connecté · Archives : locales sur cet appareil.</p>' +
-      '<label for="nyx-api-endpoint">Adresse du serveur NYX (facultatif)</label>' +
-      '<input id="nyx-api-endpoint" inputmode="url" placeholder="https://votre-serveur-nyx.example">' +
-      '<div class="row"><button id="nyx-api-save" class="secondary">Enregistrer l’adresse</button><button id="nyx-archive-export" class="secondary">Exporter mes archives</button></div>' +
-      '<p class="notice">Ne saisis jamais de mot de passe ni de clé secrète ici. Les clés API doivent rester côté serveur.</p>';
+      '<p id="nyx-core-state" class="notice">Vérification du moteur IA distant… Les archives restent locales sur cet appareil.</p>' +
+      '<div class="row"><button id="nyx-archive-export" class="secondary">Exporter mes archives</button></div>' +
+      '<p class="notice">La connexion OpenAI est sécurisée côté serveur. Aucune clé secrète ne doit être saisie dans l’application.</p>';
     const selfie = document.getElementById('selfie-panel');
     main.insertBefore(panel, selfie || null);
-    const input = document.getElementById('nyx-api-endpoint');
-    input.value = getEndpoint();
-    document.getElementById('nyx-api-save').addEventListener('click', () => {
-      const value = input.value.trim();
-      if (value && !/^https:\/\//i.test(value)) { input.setCustomValidity('Utilise une adresse HTTPS.'); input.reportValidity(); return; }
-      input.setCustomValidity('');
-      localStorage.setItem('ghostbus.nyx.apiBase', value);
-      document.getElementById('nyx-core-state').textContent = value
-        ? 'Adresse enregistrée. Le serveur doit encore être déployé et répondre au contrat NYX.'
-        : 'IA distante : non connectée · GPS opérateur : non connecté · Archives locales.';
+    fetch('/api/nyx/status', { credentials: 'same-origin' }).then(r => r.json()).then(status => {
+      document.getElementById('nyx-core-state').textContent = status.configured
+        ? 'Moteur OpenAI configuré sur le serveur · ' + status.model + ' · GPS opérateur : non connecté · Archives locales.'
+        : 'Moteur IA : clé serveur non configurée · GPS opérateur : non connecté · Archives locales.';
+    }).catch(() => {
+      document.getElementById('nyx-core-state').textContent = 'Serveur NYX non joignable · Archives locales.';
     });
     document.getElementById('nyx-archive-export').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(archive.list(), null, 2)], {type:'application/json'});
