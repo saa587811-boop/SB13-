@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='sb13-shell-v21-world-programs';
+const CACHE='sb13-shell-v22-cryptovault';
 const SHELL=[
   '/',
   '/index.html',
@@ -14,7 +14,8 @@ const SHELL=[
   '/security-shield.js?v=3',
   '/nyx-engine.js?v=1',
   '/sb13-suite.js?v=2',
-  '/world-programs.js?v=1'
+  '/world-programs.js?v=1',
+  '/cryptovault.js?v=1'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil(
