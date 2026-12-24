@@ -1,7 +1,7 @@
-# Inventaire des modules SB13 + NYX
+# Inventaire des modules Ghost Bus NYX AI + NYX
 
 Date de vérification : 23 décembre 2026  
-Dépôt : `saa587811-boop/SB13-`  
+Dépôt : `saa587811-boop/Ghost Bus NYX AI-`  
 Branche examinée : `feature/nyx-security-audit`  
 Base de l'inventaire : fichiers réellement présents dans le dépôt (interface, scripts, serveur, Android, tests et workflows). Un élément documenté mais non implémenté n'est pas marqué comme terminé.
 
@@ -11,7 +11,7 @@ Base de l'inventaire : fichiers réellement présents dans le dépôt (interface
 - **Partiel / à valider** : une base existe, mais il manque des contrôles, une validation opérationnelle ou une persistance robuste.
 - **À développer** : aucune implémentation fonctionnelle suffisante identifiée dans cette branche.
 
-## A. Modules SB13 existants
+## A. Modules Ghost Bus NYX AI existants
 
 | # | Module | État vérifié | Éléments / travail restant |
 |---:|---|---|---|
@@ -56,7 +56,7 @@ Base de l'inventaire : fichiers réellement présents dans le dépôt (interface
 
 | Module | État |
 |---|---|
-| SB13 Mail | À développer |
+| Ghost Bus NYX AI Mail | À développer |
 | CryptoVault / coffre chiffré | À développer |
 | Commerce, boutiques et paiements | À développer |
 | Restaurants et réservations | À développer |
