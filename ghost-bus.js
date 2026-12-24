@@ -14,9 +14,9 @@
  $('routeForm').addEventListener('submit',e=>{
   e.preventDefault();const from=$('origin').value.trim(),to=$('destination').value.trim(),mode=$('travelMode').value;
   if(!from||!to)return;
-  const engine=mode==='pt'?'fossgis_osrm_car':mode==='walk'?'fossgis_osrm_foot':mode==='bike'?'fossgis_osrm_bike':'fossgis_osrm_car';
-  const url='https://www.openstreetmap.org/directions?engine='+encodeURIComponent(engine)+'&route='+encodeURIComponent(from)+';'+encodeURIComponent(to);
-  $('routeStatus').textContent='Ouverture du calculateur OpenStreetMap. Les résultats dépendent du service externe.';
+  const travelMode=mode==='pt'?'transit':mode;
+  const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+encodeURIComponent(travelMode);
+  $('routeStatus').textContent='Ouverture du calculateur d’itinéraire. Les horaires et disponibilités dépendent des opérateurs et du service externe.';
   window.open(url,'_blank','noopener');
  });
  function renderReports(){
