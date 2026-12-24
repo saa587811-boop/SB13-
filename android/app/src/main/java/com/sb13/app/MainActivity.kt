@@ -57,7 +57,7 @@ class MainActivity : Activity() {
     private val loadTimeout = Runnable {
         if (!isFinishing && !isDestroyed && !mainFrameLoadFailed) {
             progressBar.visibility = View.GONE
-            errorMessageText.text = "SB13 met trop de temps à répondre. Vérifie ta connexion puis réessaie."
+            errorMessageText.text = "Ghost Bus NYX AI met trop de temps à répondre. Vérifie ta connexion puis réessaie."
             errorOverlay.visibility = View.VISIBLE
         }
     }
@@ -67,7 +67,8 @@ class MainActivity : Activity() {
     private val locationPermissionRequest = 1003
 
     private val appHost = "sb13-app.onrender.com"
-    private val startUrl = "https://$appHost"
+    private val trustedOrigin = "https://$appHost"
+    private val startUrl = "$trustedOrigin/ghost-bus.html"
 
     private fun isTrustedOrigin(uri: Uri?): Boolean {
         return uri?.scheme == "https" && uri.host == appHost && (uri.port == -1 || uri.port == 443)
@@ -199,7 +200,7 @@ class MainActivity : Activity() {
             WebViewCompat.addWebMessageListener(
                 webView,
                 "SB13Security",
-                setOf(startUrl)
+                setOf(trustedOrigin)
             ) { _, message, sourceOrigin, isMainFrame, replyProxy ->
                 if (!isMainFrame || !isTrustedOrigin(sourceOrigin)) {
                     return@addWebMessageListener
@@ -217,7 +218,7 @@ class MainActivity : Activity() {
 
         // Show a real startup state instead of leaving a blank screen while the
         // hosted service wakes up or the phone establishes its network connection.
-        errorMessageText.text = "Connexion à SB13…"
+        errorMessageText.text = "Connexion à Ghost Bus NYX AI…"
         errorOverlay.visibility = View.VISIBLE
         progressBar.visibility = View.VISIBLE
 
