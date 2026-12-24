@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d"><title>NYX AI — Bureau virtuel · SB13</title>
+<link rel="stylesheet" href="/nyx-office.css?v=1">
+</head>
+<body>
+<main class="office-shell">
+<header class="office-top"><a class="back" href="/#sb13-menu-grid">← SB13</a><div><span class="eyebrow">SB13 · ASSISTANTE VIRTUELLE</span><h1>NYX <span>AI</span></h1></div><span class="live"><i></i> BUREAU</span></header>
+<section class="scene" aria-label="Bureau virtuel de NYX">
+ <div class="glass-wall" aria-label="Grand écran transparent de navigation">
+  <div class="glass-head"><span>NYX NAVIGATION · ÉCRAN HOLOGRAPHIQUE</span><span class="glass-live">SYSTÈME PRÊT</span></div>
+  <div class="hud-grid">
+   <div class="hud-card map-card"><div class="hud-label">CARTE & DIRECTIONS</div><div class="map-art"><svg viewBox="0 0 520 230" role="img" aria-label="Carte schématique avec itinéraire"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#77d9d2" stroke-opacity=".18"/></pattern></defs><rect width="520" height="230" fill="url(#grid)"/><g fill="none" stroke="#5d9c9b" stroke-opacity=".55" stroke-width="4"><path d="M0 55L120 80 210 30 330 65 520 20M0 175L115 145 210 190 350 140 520 180M80 0L105 230M250 0L270 230M420 0L395 230"/></g><path d="M80 185 C130 150 140 115 220 120 S320 65 445 45" fill="none" stroke="#ffcc72" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/><circle cx="80" cy="185" r="9" fill="#70f0d0"/><circle cx="445" cy="45" r="10" fill="#ff6479"/><path d="M438 45l7-13 7 13" fill="none" stroke="#ff6479" stroke-width="3"/></svg></div><p class="hud-foot">Carte illustrative · entre un départ et une destination pour ouvrir l’itinéraire.</p></div>
+   <div class="hud-card data-card"><div class="hud-label">CENTRE DE DONNÉES</div><div class="metric"><strong>GPS</strong><span>Selon autorisation</span></div><div class="metric"><strong>ROUTES</strong><span>Calcul externe</span></div><div class="metric"><strong>BUS</strong><span>Flux opérateurs à connecter</span></div><div class="metric"><strong>ALERTES</strong><span>Sources à vérifier</span></div></div>
+  </div>
+ </div>
+ <div class="avatar-stage" aria-label="Avatar de NYX debout face à l’utilisateur">
+  <div class="avatar-glow"></div><div class="avatar">
+   <div class="hair-back"></div><div class="torso"><div class="neck"></div><div class="head"><div class="hair-cap"></div><div class="hair-side left"></div><div class="hair-side right"></div><div class="brow left"></div><div class="brow right"></div><div class="eye left"></div><div class="eye right"></div><div class="nose"></div><div class="mouth" id="nyx-mouth"></div></div><div class="jacket left"></div><div class="jacket right"></div><div class="shirt"></div><div class="arm left"></div><div class="arm right"></div><div class="hand left"></div><div class="hand right"></div></div><div class="legs"><div></div><div></div></div>
+  </div><div class="avatar-caption"><strong>NYX</strong><span>Assistante · face à face</span></div>
+ </div>
+ <div class="user-perspective"><div class="user-silhouette"><i></i></div><span>VOTRE ESPACE · VOUS ÊTES EN FACE DE NYX</span></div>
+ <div class="scene-bottom"><span>ÉCRAN TRANSPARENT EN ARRIÈRE-PLAN</span><span>AVATAR VISUEL · VERSION INITIALE</span></div>
+</section>
+<section class="controls">
+ <div class="panel conversation"><div class="panel-title"><div><span class="eyebrow">CONVERSATION</span><h2>Parler avec NYX</h2></div><span class="state" id="voice-state">En attente</span></div>
+ <div class="chat-log" id="chat-log" role="log" aria-live="polite"><p class="nyx-line"><b>NYX</b> Bonjour. Je suis là. Dis-moi où tu souhaites aller ou ce que tu veux savoir.</p></div>
+ <label class="sr-only" for="nyx-message">Votre message à NYX</label><textarea id="nyx-message" rows="2" placeholder="Écris à NYX…"></textarea>
+ <div class="button-row"><button id="send-message">Envoyer</button><button id="talk-button" class="secondary">🎙 Parler</button><button id="stop-voice" class="secondary">■ Arrêter la voix</button></div><p class="hint" id="voice-hint">La voix utilise les fonctions vocales disponibles dans ton navigateur. L’IA conversationnelle complète devra être reliée au serveur NYX.</p>
+ </div>
+ <div class="panel route-panel"><span class="eyebrow">DÉPLACEMENTS</span><h2>Préparer un itinéraire</h2><label for="route-from">Départ</label><input id="route-from" placeholder="Adresse ou ville de départ"><label for="route-to">Destination</label><input id="route-to" placeholder="Où veux-tu aller ?"><div class="button-row"><button id="route-button">Afficher les directions</button><button id="gps-button" class="secondary">◎ Ma position</button></div><p class="hint" id="route-status" role="status">Aucune position n’est demandée sans ton action.</p><a id="route-link" class="route-link" hidden target="_blank" rel="noopener noreferrer">Ouvrir l’itinéraire sur la carte ↗</a></div>
+</section>
+<footer>SB13 · NYX AI · Les données GPS sont demandées uniquement avec ton autorisation.</footer>
+</main><script src="/nyx-office.js?v=1" defer></script>
+</body></html>
