@@ -6,6 +6,9 @@
   const anchor=document.querySelector('.sb13-menu');
   if(!anchor || document.getElementById('sb13-world-programs')) return;
   const programs=[
+    ['SB13 Music — catalogue audio et licences','Médias','present','sb13-music'],
+    ['SB13 Video — recherche de vidéos libres','Médias','present','sb13-video'],
+    ['SB13 System — diagnostic de service','Système','present','sb13-system'],
     ['Comptes, inscription et connexion','Social','partiel','auth-card'],
     ['Profils et confidentialité','Social','present','member-area'],
     ['Amis et demandes','Social','present','member-area'],
