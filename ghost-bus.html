@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b10"><meta name="description" content="Ghost Bus NYX AI — assistant transports, itinéraires et signalements citoyens.">
+<title>Ghost Bus NYX AI — Transports</title>
+<link rel="stylesheet" href="/ghost-bus.css">
+</head>
+<body>
+<main class="shell">
+<header class="topbar"><a class="back" href="/nyx-hub.html">← Centre NYX</a><span class="live-pill"><i></i> MODULE TRANSPORT</span></header>
+<section class="hero">
+<div class="hero-copy"><p class="eyebrow">GHOST BUS · NYX AI</p><h1>Le transport<br><em>en mouvement.</em></h1><p>Prépare tes trajets, vérifie les horaires officiels disponibles et signale les anomalies de service.</p>
+<div class="hero-actions"><button id="locateBtn" class="primary">⌖ Me localiser</button><a class="secondary" href="https://www.openstreetmap.org" target="_blank" rel="noopener">Ouvrir la carte ↗</a></div>
+<p id="locationStatus" class="status" role="status">La localisation reste désactivée tant que tu ne l'autorises pas.</p></div>
+<div class="bus-art" aria-label="Illustration d'un bus futuriste"><div class="bus-glow"></div><div class="bus"><div class="destination">GHOST BUS · NYX</div><div class="windows"><span></span><span></span><span></span></div><div class="bus-front"></div><div class="wheel w1"></div><div class="wheel w2"></div></div><div class="road"></div></div>
+</section>
+<nav class="quick-nav" aria-label="Modules transport"><a href="#route">Itinéraire</a><a href="#network">Réseaux</a><a href="#ghost">Bus fantôme</a><a href="#reports">Signalements</a><a href="#safety">Sécurité</a></nav>
+<section id="route" class="panel">
+<div class="section-head"><div><p class="eyebrow">01 · NAVIGATION</p><h2>Calculer un trajet</h2></div><span class="tag">OpenStreetMap</span></div>
+<form id="routeForm" class="route-form">
+<label>Départ<input id="origin" autocomplete="street-address" placeholder="Adresse ou arrêt de départ" required></label>
+<label>Arrivée<input id="destination" autocomplete="street-address" placeholder="Adresse ou arrêt d'arrivée" required></label>
+<div class="form-row"><label>Mode<select id="travelMode"><option value="pt">Transports en commun</option><option value="walk">À pied</option><option value="bike">Vélo</option><option value="car">Voiture</option></select></label><button class="primary" type="submit">Préparer le trajet ↗</button></div>
+</form>
+<p class="hint">Le calcul ouvre un service cartographique externe. Les horaires et correspondances en temps réel ne sont affichés que lorsqu'un flux officiel est raccordé.</p>
+<div id="routeStatus" class="status" role="status"></div>
+</section>
+<section id="network" class="panel">
+<div class="section-head"><div><p class="eyebrow">02 · RÉSEAUX</p><h2>Tous les transports</h2></div><span class="tag">France d'abord</span></div>
+<div class="transport-grid">
+<article><b>🚌</b><strong>Bus & cars</strong><small>urbain, interurbain, scolaire</small></article>
+<article><b>🚇</b><strong>Métro</strong><small>lignes, stations, correspondances</small></article>
+<article><b>🚊</b><strong>Tramway</strong><small>arrêts, horaires, perturbations</small></article>
+<article><b>🚆</b><strong>Train & TER</strong><small>gares, départs, retards</small></article>
+<article><b>⛴️</b><strong>Bateau</strong><small>navettes et liaisons maritimes</small></article>
+<article><b>♿</b><strong>Accessibilité</strong><small>accès PMR et cheminements</small></article>
+</div>
+<div class="operator-box"><strong>Sources de données à raccorder</strong><p>Les données fiables proviennent des autorités organisatrices et opérateurs : GTFS, GTFS-Realtime, SIRI, NeTEx ou API officielles. Aucune position de véhicule n'est inventée dans cette version.</p><div class="source-links"><a href="https://transport.data.gouv.fr/" target="_blank" rel="noopener">Transport.data.gouv.fr ↗</a><a href="https://www.data.gouv.fr/" target="_blank" rel="noopener">data.gouv.fr ↗</a><a href="https://www.tcl.fr/" target="_blank" rel="noopener">TCL Lyon ↗</a></div></div>
+</section>
+<section id="ghost" class="panel ghost-panel">
+<div class="section-head"><div><p class="eyebrow">03 · DÉTECTION GHOST</p><h2>Repérer un bus fantôme</h2></div><span class="tag warning">Signalement citoyen</span></div>
+<p class="intro">Compare l'heure annoncée à l'arrêt avec ce qui s'est réellement passé. Un signalement isolé est une observation, pas une preuve de disparition du véhicule.</p>
+<form id="ghostForm" class="ghost-form">
+<label>Réseau / ville<input id="networkName" placeholder="Ex. TCL · Lyon" maxlength="70" required></label>
+<div class="form-row"><label>Ligne<input id="lineName" placeholder="Ex. C25" maxlength="20" required></label><label>Arrêt<input id="stopName" placeholder="Nom de l'arrêt" maxlength="100" required></label></div>
+<div class="form-row"><label>Heure prévue<input id="plannedTime" type="time" required></label><label>Observation<select id="observation"><option value="absent">Véhicule non arrivé</option><option value="passed">Véhicule passé</option><option value="cancelled">Course annoncée supprimée</option><option value="display_mismatch">Affichage incohérent</option></select></label></div>
+<label>Précision facultative<textarea id="ghostDetails" rows="2" maxlength="300" placeholder="Ex. panneau : 3 min, puis le bus n'est jamais arrivé."></textarea></label>
+<label class="consent"><input id="shareLocation" type="checkbox"> Joindre ma position approximative (facultatif)</label>
+<button class="primary" type="submit">Enregistrer le signalement</button><p class="hint">Le signalement est enregistré sur cet appareil uniquement. N'ajoute pas de données personnelles ni de photo de passagers.</p>
+</form>
+<div id="ghostStatus" class="status" role="status"></div>
+</section>
+<section id="reports" class="panel">
+<div class="section-head"><div><p class="eyebrow">04 · JOURNAL</p><h2>Mes signalements</h2></div><button id="exportReports" class="secondary small">Exporter JSON</button></div>
+<div id="reportList" class="report-list"><p class="empty">Aucun signalement enregistré.</p></div>
+</section>
+<section id="safety" class="panel safety-panel">
+<div class="section-head"><div><p class="eyebrow">05 · CONNEXION SÉCURISÉE</p><h2>SB13 · Graphene Shield</h2></div><span class="tag">Accès volontaire</span></div>
+<p>Ghost Bus peut ouvrir SB13 pour consulter ses protections. Cette version ne lit pas les données privées de SB13 et ne contourne aucune permission Android.</p>
+<a class="primary link-button" href="https://sb13-app.onrender.com" target="_blank" rel="noopener">Ouvrir SB13 ↗</a>
+<p class="hint">La liaison applicative directe (authentification mutuelle, autorisations et API dédiée) reste à intégrer côté SB13 et Ghost Bus.</p>
+</section>
+<footer>Ghost Bus NYX AI · Module transports · Les données en direct dépendent des opérateurs et des API autorisées.</footer>
+</main>
+<script src="/ghost-bus.js" defer></script>
+</body></html>
