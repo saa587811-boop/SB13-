@@ -102,6 +102,15 @@
       permissionButton.disabled = false;
     });
     clearButton.addEventListener('click', () => { alerts.clear(); renderAlerts(); });
+    window.addEventListener('sb13:nyx-report', event => {
+      const findings = Array.isArray(event.detail?.findings) ? event.detail.findings : [];
+      for (const finding of findings) {
+        if (finding.severity === 'critical' || finding.severity === 'high') {
+          alerts.add('NYX', finding.title + ' — ' + finding.detail, finding.severity === 'critical' ? 'critical' : 'warning');
+        }
+      }
+      renderAlerts();
+    });
     renderAlerts();
     panel.append(card);
   };
