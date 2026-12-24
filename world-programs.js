@@ -69,7 +69,12 @@
     ['WORLD BUS 360','GHOST BUS WORLD INFINIT','planned','ghost-bus-world'],
     ['CITY COMPARISON — comparaison des villes','GHOST BUS WORLD INFINIT','planned','ghost-bus-world'],
     ['LIVE WORLD MAP — carte mondiale','GHOST BUS WORLD INFINIT','planned','ghost-bus-world'],
-    ['GLOBAL ALERT — alertes mondiales','GHOST BUS WORLD INFINIT','planned','ghost-bus-world']
+    ['GLOBAL ALERT — alertes mondiales','GHOST BUS WORLD INFINIT','planned','ghost-bus-world'],
+    ['NYX SEARCH INFINITY — recherche documentaire multi-sources','Recherche & intelligence','partiel','nyx-search-infinity'],
+    ['NYX GEO INTELLIGENCE — 25 modules géographiques','Géographie','planned','nyx-search-infinity'],
+    ['NYX DEEP SEARCH — 10 niveaux de recherche','Recherche & intelligence','planned','nyx-search-infinity'],
+    ['NYX SEARCH — 50+ programmes spécialisés','Recherche & intelligence','planned','nyx-search-infinity'],
+    ['NYX recherche — moteurs techniques et IA','Recherche & intelligence','planned','nyx-search-infinity']
   ];
   const section=document.createElement('section');
   section.id='sb13-world-programs';section.className='card sb13-program-hub';
