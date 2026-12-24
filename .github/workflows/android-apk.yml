@@ -1,10 +1,12 @@
-name: Build SB13 APK
+name: Build GHOST BUS APK
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - "android/**"
+      - "capacitor.config.json"
+      - "manifest.webmanifest"
       - "index.html"
       - "nyx-search-infinity.js"
       - "world-programs.js"
@@ -14,6 +16,8 @@ on:
   push:
     paths:
       - "android/**"
+      - "capacitor.config.json"
+      - "manifest.webmanifest"
       - "index.html"
       - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
@@ -39,13 +43,13 @@ jobs:
         run: node --check nyx-search-infinity.js
       - name: Check program catalogue syntax
         run: node --check world-programs.js
-      - name: Build APK
+      - name: Build GHOST BUS APK
         run: gradle --no-daemon assembleDebug
         working-directory: android
-      - name: Upload APK
+      - name: Upload GHOST BUS APK
         uses: actions/upload-artifact@v4
         with:
-          name: SB13-Android-APK
+          name: GHOST-BUS-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
