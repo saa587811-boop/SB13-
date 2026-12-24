@@ -24,7 +24,7 @@
     }
     if (host.startsWith('xn--') || /[^\x00-\x7F]/.test(host)) reasons.push('Le nom de domaine contient des caractères internationaux : vérifie chaque caractère.');
     if (SHORTENERS.has(host)) reasons.push('Un raccourcisseur masque la destination finale.');
-    if (url.protocol === 'https:' && host === TRUSTED_HOST && !url.username && !url.password) {
+    if (url.protocol === 'https:' && host === TRUSTED_HOST && (!url.port || url.port === '443') && !url.username && !url.password) {
       return { status: 'trusted', safe: true, title: 'Domaine officiel de l’application', host, reasons: [] };
     }
     if (reasons.some(x => x.startsWith('Seules') || x.startsWith('L’adresse contient'))) {
