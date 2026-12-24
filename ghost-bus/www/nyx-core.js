@@ -30,9 +30,10 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
+  const NYX_API_BASE = 'https://sb13-app.onrender.com';
   async function askNYX(message, history = []) {
     const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
-    const response = await fetch('/api/nyx/chat', {
+    const response = await fetch(NYX_API_BASE + '/api/nyx/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
@@ -55,7 +56,7 @@
       '<p class="notice">La connexion OpenAI est sécurisée côté serveur. Aucune clé secrète ne doit être saisie dans l’application.</p>';
     const selfie = document.getElementById('selfie-panel');
     main.insertBefore(panel, selfie || null);
-    fetch('/api/nyx/status', { credentials: 'same-origin' }).then(r => r.json()).then(status => {
+    fetch(NYX_API_BASE + '/api/nyx/status', { credentials: 'same-origin' }).then(r => r.json()).then(status => {
       document.getElementById('nyx-core-state').textContent = status.configured
         ? 'Moteur OpenAI configuré sur le serveur · ' + status.model + ' · GPS opérateur : non connecté · Archives locales.'
         : 'Moteur IA : clé serveur non configurée · GPS opérateur : non connecté · Archives locales.';
