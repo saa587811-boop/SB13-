@@ -9,6 +9,9 @@ on:
       - "nyx-office.html"
       - "nyx-office.css"
       - "nyx-office.js"
+      - "ghost-bus.html"
+      - "ghost-bus.css"
+      - "ghost-bus.js"
       - "NOTICE.md"
       - ".github/workflows/android-apk.yml"
   push:
@@ -40,7 +43,9 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Check NYX virtual office JavaScript
-        run: node --check nyx-office.js
+        run: |
+          node --check nyx-office.js
+          node --check ghost-bus.js
       - name: Build APK
         run: gradle --no-daemon assembleDebug
         working-directory: android
