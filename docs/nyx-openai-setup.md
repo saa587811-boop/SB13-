@@ -13,6 +13,8 @@ Configurer sur l’hébergeur, dans les variables secrètes du service qui exéc
 
 Ne jamais mettre la clé dans GitHub, dans un fichier du dépôt, dans le navigateur ou dans l’APK. Ne pas la transmettre dans une conversation.
 
+L’APK charge désormais ses fichiers HTML/JS depuis ses propres assets Android et appelle le backend hébergé à l’adresse configurée dans `ghost-bus/www/nyx-core.js`. Les routes NYX autorisent uniquement les appels CORS nécessaires à cette API sans cookie ; l’endpoint de chat reste limité en débit.
+
 Après configuration, redémarrer/redéployer le service puis vérifier `GET /api/nyx/status`. La réponse doit indiquer `configured: true`. Un appel de chat réel reste nécessaire pour valider l’accès, les crédits et les permissions du projet API.
 
 ## Protection intégrée
