@@ -10,6 +10,9 @@ Créer un espace de découverte musicale international visant les 195 pays (193 
 - Couverture visée des nouveautés 2025–2026 et des archives musicales anciennes.
 - Exemples de scènes à couvrir : Algérie (raï, chaâbi, kabyle, staïfi, gnawa, rap), Maroc (chaâbi, amazigh, gnawa, aïta, andalou, rap), Tunisie (mezoued, malouf, stambeli, rap, pop), ainsi que Chine, Thaïlande, Russie et Tchétchénie.
 
+## Ambition de catalogue
+Viser à terme un catalogue très vaste pouvant atteindre plusieurs millions de titres si les fournisseurs sous licence et les droits territoriaux le permettent. Ce volume est un objectif, pas un nombre de morceaux actuellement disponibles ou garanti.
+
 ## État de cette phase
 - Interface de découverte et filtres région/pays/style : intégrés dans la branche.
 - Catalogue réel, recherche de titres, lecture audio et nombre de morceaux disponibles : non connectés.
