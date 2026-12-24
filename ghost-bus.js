@@ -37,5 +37,19 @@
  $('exportReports').addEventListener('click',()=>{
   const blob=new Blob([JSON.stringify(readReports(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ghost-bus-signalements.json';a.click();URL.revokeObjectURL(url);
  });
+
+ const sb13Button=$('sb13Check');
+ if(sb13Button)sb13Button.addEventListener('click',()=>{
+  const status=$('sb13Status'),bridge=window.SB13Security;
+  if(!bridge||typeof bridge.postMessage!=='function'){status.textContent='Liaison native indisponible dans cette version. Ouvre Ghost Bus depuis l’APK compatible.';return}
+  status.textContent='Demande de diagnostic local à SB13…';sb13Button.disabled=true;
+  let settled=false;
+  const previous=bridge.onmessage;
+  const finish=message=>{if(settled)return;settled=true;clearTimeout(timer);if(typeof bridge.removeEventListener==='function')bridge.removeEventListener('message',onMessage);else if(bridge.onmessage===onMessage)bridge.onmessage=previous;status.textContent=message;sb13Button.disabled=false};
+  const onMessage=event=>{try{const raw=typeof event.data==='string'?event.data:event.data?.data;const report=JSON.parse(raw);finish(report.available?'SB13 répond : Android '+(report.androidRelease||'inconnu')+', correctif '+(report.securityPatch||'non communiqué')+'. Diagnostic local uniquement.':'Réponse SB13 reçue, état incomplet.')}catch{finish('Réponse SB13 invalide.')}};
+  const timer=setTimeout(()=>finish('SB13 ne répond pas. Vérifie que l’APK et la liaison native sont à jour.'),7000);
+  if(typeof bridge.addEventListener==='function')bridge.addEventListener('message',onMessage);else bridge.onmessage=onMessage;
+  try{bridge.postMessage('getDeviceSecurityReport')}catch{finish('Impossible de contacter SB13.')}
+ });
  renderReports();
 })();
