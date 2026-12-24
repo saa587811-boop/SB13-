@@ -4,41 +4,52 @@ import android.app.Activity
 import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.webkit.WebChromeClient
 import android.webkit.ValueCallback
 import android.content.Intent
 import android.net.Uri
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
 
 /**
  * Standalone Ghost Bus NYX AI shell.
- * The interface is packaged in the APK and never loads the SB13 server.
+ * Local pages use a secure HTTPS asset origin so remote map/data requests
+ * follow the normal browser same-origin and CORS rules.
  */
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
     private var uploadCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequest = 7401
+    private val assetHost = "appassets.androidplatform.net"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(8, 8, 8)
         window.navigationBarColor = android.graphics.Color.rgb(8, 8, 8)
 
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
         webView = WebView(this).apply {
             setBackgroundColor(android.graphics.Color.rgb(8, 8, 8))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.allowFileAccess = true
+            settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.allowFileAccessFromFileURLs = false
             settings.allowUniversalAccessFromFileURLs = false
             settings.setSupportMultipleWindows(false)
-            webViewClient = object : WebViewClient() {
+            webViewClient = object : WebViewClientCompat() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
+                    assetLoader.shouldInterceptRequest(request.url)
+
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
-                    if (uri.scheme == "file" && uri.path?.startsWith("/android_asset/") == true) return false
+                    if (uri.scheme == "https" && uri.host == assetHost) return false
                     return try {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
                         true
@@ -63,7 +74,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            loadUrl("file:///android_asset/index.html")
+            loadUrl("https://$assetHost/assets/index.html")
         }
 
         setContentView(FrameLayout(this).apply {
