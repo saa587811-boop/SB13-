@@ -48,6 +48,7 @@
     ['GPS live avec consentement','Carte & mobilité','partiel','sws-gps'],
     ['Assistant IA avancé NYX','Intelligence artificielle','planned','sb13-world-programs'],
     ['NYX IA — analyse heuristique locale','Intelligence artificielle','partiel','sws-nyx'],
+    ['NYX AI — enquête, questions et recherche de preuves publiques','Intelligence artificielle','partiel','sws-nyx-investigation'],
     ['Anti-spam et filtrage des appels','Sécurité','planned','sb13-world-programs'],
     ['Ghost Bus — détection d’anomalies','GHOST BUS WORLD INFINIT','planned','ghost-bus-world'],
     ['Bus ID WORLD — identification flotte','GHOST BUS WORLD INFINIT','planned','ghost-bus-world'],
