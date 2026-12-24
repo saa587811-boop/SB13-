@@ -255,6 +255,12 @@
         addResult('Connexion réseau', report.networkValidated ? 'connectivité validée' :
           report.networkConnected ? 'réseau présent, validation indisponible' : 'pas de réseau validé',
           report.networkValidated ? 'ok' : 'warning');
+        addResult('Permission caméra', report.cameraPermission ? 'accordée' : 'non accordée', report.cameraPermission ? 'ok' : 'unknown');
+        addResult('Permission microphone', report.microphonePermission ? 'accordée' : 'non accordée', report.microphonePermission ? 'ok' : 'unknown');
+        addResult('Permission localisation', report.locationPermission ? 'accordée' : 'non accordée', report.locationPermission ? 'ok' : 'unknown');
+        addResult('Permission notifications', report.notificationsPermission ? 'accordée ou non requise' : 'non accordée', report.notificationsPermission ? 'ok' : 'unknown');
+        addResult('VPN', report.vpnActive ? 'connexion VPN détectée' : 'aucun VPN détecté', 'unknown');
+
         addResult('Version de l’application', report.appDebuggable ?
           'build de débogage détecté' : 'build non marqué débogable',
           report.appDebuggable ? 'warning' : 'ok');
