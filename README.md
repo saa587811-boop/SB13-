@@ -143,3 +143,17 @@ Un espace **GHOST BUS WORLD INFINIT** est ajouté avec les familles de fonctions
 - Export/import d'un paquet JSON chiffré portable.
 - Le mot de passe n'est ni stocké ni envoyé au serveur ; la perte du mot de passe rend le contenu irrécupérable.
 - Limites : cette version protège du texte saisi dans l'interface ; elle ne chiffre pas encore les pièces jointes, les e-mails ni les données déjà stockées ailleurs. Éviter les appareils compromis et conserver une sauvegarde du paquet chiffré.
+
+
+## Six nouveaux programmes SB13 — première livraison locale
+
+Le module `sb13-world-services.js` ajoute six espaces dans l'application et le menu :
+
+- **SB13 Mail** : rédaction, sauvegarde locale et export de brouillons. L'envoi/réception exige encore un serveur mail et une configuration de comptes.
+- **CryptoVault fichiers** : chiffrement/déchiffrement local de fichiers jusqu'à 20 Mo avec AES-256-GCM et PBKDF2-SHA-256 (310 000 itérations). Le paquet et le mot de passe doivent être conservés séparément.
+- **NYX IA (expérimental)** : repérage local de signaux de risque par règles heuristiques. Ce n'est pas une IA générative ni un antivirus.
+- **SB13 Commerce** : catalogue de démonstration stocké dans le navigateur. Les comptes vendeurs, commandes, paiements et remboursements ne sont pas activés.
+- **SB13 Restaurants** : carnet local de restaurants et liens HTTPS saisis par l'utilisateur. Aucune disponibilité ni réservation n'est confirmée.
+- **Transport / GPS** : position ponctuelle ou suivi volontaire, arrêt possible à tout moment et lien cartographique OpenStreetMap. Les flux opérateurs, horaires GTFS-RT et suivi des véhicules ne sont pas encore connectés.
+
+Les brouillons, catalogues et restaurants de cette première version sont enregistrés dans le stockage local du navigateur : ils ne sont pas synchronisés entre appareils et peuvent être effacés par le navigateur. Les permissions GPS ne sont demandées qu'après une action de l'utilisateur.
