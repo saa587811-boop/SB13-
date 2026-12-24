@@ -17,6 +17,8 @@ on:
       - "android/**"
       - "capacitor.config.json"
       - "security-shield.js"
+      - "sb13-world-services.js"
+      - "world-programs.js"
       - ".github/workflows/android.yml"
 
 permissions:
