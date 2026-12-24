@@ -34,9 +34,12 @@ jobs:
       - name: Stage standalone Ghost Bus interface
         run: |
           mkdir -p android/app/src/main/assets
-          cp ghost-bus/www/index.html android/app/src/main/assets/index.html
+          cp -R ghost-bus/www/. android/app/src/main/assets/
           test -s android/app/src/main/assets/index.html
           grep -q "GHOST BUS" android/app/src/main/assets/index.html
+          test -s android/app/src/main/assets/nyx-3d-map.html
+          test -s android/app/src/main/assets/nyx-3d-map.js
+          node --check ghost-bus/www/nyx-3d-map.js
           ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
       - name: Build standalone Android APK
         run: gradle --no-daemon assembleDebug
