@@ -1,4 +1,4 @@
-name: NYX AI dependency audit
+name: GHOST BUS NYX AI – Dependency Audit
 
 on:
   push:
