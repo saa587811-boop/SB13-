@@ -86,4 +86,4 @@
 })();
 
 /* SB13 Transports module loader */
-(()=>{const s=document.createElement('script');s.src='/sb13-transports.js?v=1';s.defer=true;document.head.append(s);})();
+(()=>{const s=document.createElement('script');s.src='/ghost-bus-nyx-ai-transports.js?v=1';s.defer=true;document.head.append(s);})();
