@@ -64,3 +64,13 @@ Ajouter les variables JWT et les clés/modèles des moteurs dans les variables d
 ## Tests locaux
 
 `npm test` exécute les tests unitaires sans appeler de fournisseur externe.
+
+
+## Signalements Ghost Bus et configuration Supabase
+
+- `POST /api/ghost/reports` : crée un signalement après authentification Supabase, validation des champs et limitation de débit.
+- Les signalements sont enregistrés par le backend Render avec la clé `SUPABASE_SERVICE_ROLE_KEY`, jamais depuis le navigateur.
+- La clé publique Supabase et l'URL de l'API Render sont configurées dans `ghost-bus/www/supabase-config.js`.
+- La procédure détaillée est décrite dans `SUPABASE_SETUP.md`.
+
+La configuration d'un projet Supabase réel, les secrets Render et les essais sur un compte utilisateur restent des étapes opérateur avant la mise en service.
