@@ -1,36 +1,49 @@
-# GHOST BUS STORIES API — authentication boundary (PR #71)
+# GHOST BUS STORIES — Supabase Auth + PostgreSQL API
 
-This module establishes the first server-side authentication and database authorization boundary for the separate Stories service. It is not a deployed API and does not connect the legacy social server to the Stories database.
+This PR adds a runnable standalone API skeleton and a Supabase Auth client helper. It does not claim that a Supabase project or production database has already been provisioned.
 
-## Security behavior
+## Authentication
 
-- Access tokens are verified server-side with the identity issuer's JWKS endpoint using jose.
-- Issuer, audience, signature, expiry, and allowed signing algorithm are checked.
-- The JWT subject must be a UUID. A client-supplied user ID is never accepted as an authorization input.
-- Only the verified UUID is propagated as the request principal.
-- Each database operation must use withUserTransaction. It starts a transaction and binds app.user_id using transaction-local set_config(..., true) before any query.
-- The PostgreSQL pool must use the dedicated stories_runtime role from PR #70: not table owner, not superuser, and NOBYPASSRLS.
-- Transactions commit or roll back and always release their connection.
+Create a Supabase project and enable email/password authentication with email confirmation. The browser or Capacitor client uses the public project URL and **anon/publishable key** with `client.js`. Example:
 
-## Required environment
+```js
+const { createStoriesAuthClient, register, login, storiesFetch } = require('./stories/api/client');
+const auth = createStoriesAuthClient({
+  url: 'https://YOUR_PROJECT_REF.supabase.co',
+  anonKey: 'YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY'
+});
+await register(auth, email, password, 'https://YOUR_APP_HOST/auth/callback');
+await login(auth, email, password);
+const profile = await storiesFetch(auth, 'https://YOUR_STORIES_API_HOST', '/v1/me/profile');
+```
 
-Configure these secrets in the Stories API service:
+The public key may be in the app. NEVER put a Supabase `service_role` key, database password, or signing private key in a browser/mobile bundle. Supabase Auth handles passwords; Stories does not store them. The helper requires passwords of at least 12 characters.
 
-- STORIES_JWT_ISSUER: exact trusted issuer URL.
-- STORIES_JWT_AUDIENCE: audience expected by the Stories API.
-- STORIES_JWKS_URL: HTTPS JWKS endpoint published by that issuer.
-- STORIES_DATABASE_URL: connection string for the least-privilege stories_runtime role.
+For the project's asymmetric JWT signing key, configure:
+- `STORIES_JWT_ISSUER=https://YOUR_PROJECT_REF.supabase.co/auth/v1`
+- `STORIES_JWT_AUDIENCE=authenticated`
+- `STORIES_JWKS_URL=https://YOUR_PROJECT_REF.supabase.co/auth/v1/.well-known/jwks.json`
 
-Do not guess issuer, audience, JWKS URL, or database credentials. Do not reuse the legacy application's local session cookie as a Stories JWT.
+Use an asymmetric signing key (ES256 recommended). Legacy HS256 tokens are not accepted by this JWKS verifier. The API validates signature, issuer, audience, expiry and UUID subject.
 
-## Usage
+## PostgreSQL and deployment
 
-The service creates a pg Pool using STORIES_DATABASE_URL, creates a verifier with createJwtVerifier({ issuer, audience, jwksUrl }), then creates the request authenticator with createAuthenticator({ verifyAccessToken }). In each protected route, call authenticate(req, res). If it returns null, stop processing. Otherwise pass principal.userId to withUserTransaction(pool, principal.userId, callback). Never accept userId from a request body, query parameter, or client-controlled header.
+Create a dedicated Stories database and apply migrations in order: `0001_stories_foundation.sql`, `0002_stories_rls.sql`, then `0003_stories_social_reads.sql`. Apply them with a separate migration owner. The API connection must use `stories_runtime`: non-owner, non-superuser, `NOBYPASSRLS`, with only required DML/function grants. Never use a database owner connection as runtime. SSL certificate verification stays enabled.
 
-## Validation
+Required environment: `STORIES_DATABASE_URL`, `STORIES_JWT_ISSUER`, `STORIES_JWT_AUDIENCE`, `STORIES_JWKS_URL`. Optional: `STORIES_API_PORT` (3100), `STORIES_DATABASE_POOL_MAX` (10). Start using `npm run start:stories-api`; health check is `GET /health`.
 
-Run npm run test:stories-api. Tests cover missing and malformed bearer tokens, strict principal shape, transaction-local identity binding, rollback, and connection release.
+## Routes
 
-## Not included yet
+Except `GET /health`, all routes require `Authorization: Bearer <Supabase access token>`.
+- `GET /v1/me/profile`; `PUT /v1/me/profile` — read/create/update own profile.
+- `GET /v1/profiles?handle=...` — visibility-filtered profile lookup.
+- `GET /v1/posts?limit=20`; `POST /v1/posts`; `DELETE /v1/posts/:uuid`.
+- `GET|POST /v1/posts/:uuid/comments`.
+- `PUT|DELETE /v1/posts/:uuid/reaction`.
+- `POST|DELETE /v1/follows/:userUuid` — follow/unfollow public profiles.
 
-No identity provider has been selected/configured, so issuer settings remain explicit deployment inputs. This PR does not create login/signup endpoints, profile/post CRUD routes, feed visibility policies, media upload, or production infrastructure. Public/follower/moderation reads remain closed under the owner-only RLS baseline. Do not expose the API until the identity provider, database roles/grants, migration execution, RLS smoke test, and API integration tests have been validated.
+The verified JWT subject is bound to `app.user_id` inside every DB transaction. Client-provided user IDs are ignored for authorization. RLS controls public/follower visibility and mutual blocks. Private-profile follow requests, media storage/scanning, expiring stories, DMs, live video, calls, creator monetization, moderation queues and push notifications are not yet implemented.
+
+## Release gate
+
+Run `npm run test:stories-api`. Before production, create the Supabase project and database, configure secrets, apply migrations, provision least-privilege grants, execute the RLS smoke test and cross-user visibility/block tests against real PostgreSQL, then perform a live sign-up/email-confirmation/login/API test with real Supabase-signed tokens. CI unit tests cannot prove the live provider or database is configured.

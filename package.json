@@ -1,28 +1,26 @@
 {
-  "name": "sb13",
+  "name": "ghost-bus-nyx-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "Mini réseau social SB13",
+  "description": "GHOST BUS NYX AI — services sociaux GHOST BUS STORIES",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "android:sync": "cap sync android",
-    "test:stories-api": "node --test stories/api/*.test.js"
+    "test:stories-api": "node --test stories/api/*.test.js",
+    "start:stories-api": "node stories/api/server.js"
   },
-  "engines": {
-    "node": ">=18"
-  },
+  "engines": { "node": ">=22" },
   "dependencies": {
-    "google-auth-library": "^10.9.1",
     "@capacitor/core": "^7.4.3",
+    "@supabase/supabase-js": "^2.57.4",
+    "google-auth-library": "^10.9.1",
     "jose": "^6.1.0",
     "pg": "^8.16.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3"
   },
-  "overrides": {
-    "tar": "^8.1.9"
-  }
+  "overrides": { "tar": "^8.1.9" }
 }
