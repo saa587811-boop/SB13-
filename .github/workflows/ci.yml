@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, sb13-v1-improvements]
   pull_request:
-    branches: [main]
+    branches: [main, feature/ghost-bus-independent-api]
 
 jobs:
   syntax:
