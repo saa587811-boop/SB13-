@@ -1,4 +1,4 @@
-name: SB13 dependency audit
+name: NYX AI dependency audit
 
 on:
   push:
