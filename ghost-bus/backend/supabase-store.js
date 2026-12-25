@@ -32,4 +32,18 @@ async function createGhostReport(report) {
   return data;
 }
 
-module.exports = { getSupabaseAdmin, createGhostReport };
+async function createGhostObservation(observation) {
+  const { data, error } = await getSupabaseAdmin()
+    .from('ghost_observations')
+    .insert(observation)
+    .select('id, report_id, transport_mode, network, operator, city, region, line, vehicle_id, trip_id, stop_id, observed_at, latitude, longitude, accuracy_m, scheduled_at, announced_at, delay_seconds, observation_status, source, created_at')
+    .single();
+  if (error) {
+    const unavailable = new Error('Impossible d’enregistrer l’observation GPS dans Supabase.');
+    unavailable.status = 503;
+    throw unavailable;
+  }
+  return data;
+}
+
+module.exports = { getSupabaseAdmin, createGhostReport, createGhostObservation };
