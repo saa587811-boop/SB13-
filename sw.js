@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='sb13-shell-v18-unified';
+const CACHE='ghost-bus-nyx-ai-shell-v1';
 const SHELL=[
   '/',
   '/index.html',
