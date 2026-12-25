@@ -30,7 +30,13 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
-  const NYX_API_BASE = location.protocol === 'capacitor:' ? 'https://sb13-app.onrender.com' : '';
+  // Render service slug to create/rename in the Render dashboard.
+  // Can be overridden at build/runtime with window.GHOST_BUS_NYX_API_BASE.
+  const DEFAULT_NYX_API_BASE = 'https://ghost-bus-nyx-ai.onrender.com';
+  const NYX_API_BASE = String(window.GHOST_BUS_NYX_API_BASE || (
+    location.protocol === 'capacitor:' ? DEFAULT_NYX_API_BASE : ''
+  )).replace(/\/$/, '');
+
   async function askNYX(message, history = []) {
     const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
     const response = await fetch(NYX_API_BASE + '/api/nyx/chat', {
@@ -53,13 +59,13 @@
     panel.innerHTML = '<div class="eyebrow">NYX CORE · INTÉGRATION</div><h2>État des services</h2>' +
       '<p id="nyx-core-state" class="notice">Vérification du moteur IA distant… Les archives restent locales sur cet appareil.</p>' +
       '<div class="row"><button id="nyx-archive-export" class="secondary">Exporter mes archives</button></div>' +
-      '<p class="notice">La connexion OpenAI est sécurisée côté serveur. Aucune clé secrète ne doit être saisie dans l’application.</p>';
+      '<p class="notice">La connexion NYX est sécurisée côté serveur. Aucune clé secrète ne doit être saisie dans l’application.</p>';
     const selfie = document.getElementById('selfie-panel');
     main.insertBefore(panel, selfie || null);
     fetch(NYX_API_BASE + '/api/nyx/status', { credentials: 'same-origin' }).then(r => r.json()).then(status => {
       document.getElementById('nyx-core-state').textContent = status.configured
-        ? 'Moteur OpenAI configuré sur le serveur · ' + status.model + ' · GPS opérateur : non connecté · Archives locales.'
-        : 'Moteur IA : clé serveur non configurée · GPS opérateur : non connecté · Archives locales.';
+        ? 'Moteur NYX configuré sur le serveur · GPS opérateur : non connecté · Archives locales.'
+        : 'Moteur IA : configuration serveur incomplète · GPS opérateur : non connecté · Archives locales.';
     }).catch(() => {
       document.getElementById('nyx-core-state').textContent = 'Serveur NYX non joignable · Archives locales.';
     });
