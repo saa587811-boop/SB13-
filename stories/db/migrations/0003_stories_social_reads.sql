@@ -1,6 +1,15 @@
 -- GHOST BUS STORIES — visibility-aware social reads.
 -- Apply after 0001 and 0002. Existing owner policies remain in force for writes.
 BEGIN;
+-- Let each participant detect blocks in either direction without exposing
+-- block relationships to unrelated users.
+DROP POLICY IF EXISTS stories_blocks_participant_read ON public.stories_blocks;
+CREATE POLICY stories_blocks_participant_read ON public.stories_blocks
+  FOR SELECT USING (
+    blocker_user_id = public.stories_current_user_id()
+    OR blocked_user_id = public.stories_current_user_id()
+  );
+
 DROP POLICY IF EXISTS stories_profiles_read ON public.stories_profiles;
 CREATE POLICY stories_profiles_read ON public.stories_profiles FOR SELECT USING (
   user_id = public.stories_current_user_id()
