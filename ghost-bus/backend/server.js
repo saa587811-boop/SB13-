@@ -6,7 +6,10 @@ const { generate, configuredEngines } = require('./nyx-engine-manager');
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
 const WINDOW_MS = 5 * 60 * 1000;
-const configuredRateLimit = Number.parseInt(process.env.NYX_RATE_LIMIT || '20', 10);\nconst RATE_LIMIT = Number.isFinite(configuredRateLimit) && configuredRateLimit > 0\n  ? Math.min(configuredRateLimit, 1000)\n  : 20;
+const configuredRateLimit = Number.parseInt(process.env.NYX_RATE_LIMIT || '20', 10);
+const RATE_LIMIT = Number.isFinite(configuredRateLimit) && configuredRateLimit > 0
+  ? Math.min(configuredRateLimit, 1000)
+  : 20;
 const attempts = new Map();
 
 const allowedOrigins = new Set(
