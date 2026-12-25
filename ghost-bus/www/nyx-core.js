@@ -30,7 +30,14 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
-  const NYX_API_BASE = 'https://sb13-app.onrender.com';
+  // The legacy Render host remains the safe fallback until the replacement backend is deployed and verified.
+  // A future host can be selected at runtime without rebuilding the APK.
+  const configuredApiBase = window.GHOSTBUS_NYX_API_BASE;
+  const validConfiguredApiBase = typeof configuredApiBase === 'string' &&
+    /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(configuredApiBase.trim());
+  const NYX_API_BASE = validConfiguredApiBase
+    ? configuredApiBase.trim().replace(/\/$/, '')
+    : (location.protocol === 'capacitor:' ? 'https://sb13-app.onrender.com' : '');
   async function askNYX(message, history = []) {
     const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
     const response = await fetch(NYX_API_BASE + '/api/nyx/chat', {
