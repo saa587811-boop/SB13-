@@ -46,9 +46,7 @@
   // Render service slug to create/rename in the Render dashboard.
   // Can be overridden at build/runtime with window.GHOST_BUS_NYX_API_BASE.
   const DEFAULT_NYX_API_BASE = 'https://ghost-bus-nyx-ai.onrender.com';
-  const NYX_API_BASE = String(window.GHOST_BUS_NYX_API_BASE || (
-    location.protocol === 'capacitor:' ? DEFAULT_NYX_API_BASE : ''
-  )).replace(/\/$/, '');
+  const NYX_API_BASE = String(window.GHOST_BUS_NYX_API_BASE || DEFAULT_NYX_API_BASE).replace(/\/$/, '');
 
   async function apiFetch(path, options = {}) {
     const token = await getAccessToken();
