@@ -18,6 +18,12 @@ Variables :
 
 **Important :** l'application mobile/web doit obtenir son jeton auprès du fournisseur d'identité choisi et l'envoyer à l'API. Ne jamais intégrer le secret JWT ni les clés des moteurs dans l'APK ou le navigateur. Sans secret serveur valide, les routes NYX refusent les requêtes.
 
+### Contrat de raccordement de l'application
+
+Avant d'appeler l'API, le bootstrap de l'application doit installer un fournisseur d'identité dans `window.GHOST_BUS_NYX_AUTH` avec une méthode asynchrone `getAccessToken()` qui retourne un JWT utilisateur signé par le système d'identité configuré pour le backend. Le noyau `nyx-core.js` ajoute ensuite automatiquement l'en-tête Bearer aux appels de statut et de conversation. En l'absence de fournisseur ou de session valide, l'application affiche une erreur explicite et ne tente pas d'appeler une route protégée.
+
+Ce contrat est volontairement une interface : aucun secret serveur, jeton statique ou clé fournisseur ne doit être embarqué dans le code web ou l'APK. Il reste nécessaire de choisir et configurer le fournisseur d'identité réel avant les tests de bout en bout.
+
 ## Moteurs et variables Render
 
 Configurer uniquement les secrets nécessaires dans Render. Ne jamais placer de clé dans le navigateur ou l'APK.
