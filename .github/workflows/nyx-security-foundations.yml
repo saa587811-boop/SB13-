@@ -1,0 +1,29 @@
+name: NYX Security Foundations
+on:
+  pull_request:
+    paths:
+      - 'security/**'
+      - 'test/security-foundations.test.js'
+      - 'docs/security/**'
+      - '.github/workflows/nyx-security-foundations.yml'
+      - 'package.json'
+  push:
+    branches:
+      - 'feature/nyx-security-shield-foundations'
+    paths:
+      - 'security/**'
+      - 'test/security-foundations.test.js'
+      - 'docs/security/**'
+      - '.github/workflows/nyx-security-foundations.yml'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  security-foundations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm run test:security
