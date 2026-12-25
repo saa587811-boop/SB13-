@@ -101,7 +101,8 @@ function isRateLimited(key) {
   return item.count > RATE_LIMIT;
 }
 
-function authenticate(req) {
+async function authenticate(req) {
+  if (process.env.SUPABASE_URL) return verifySupabaseBearerToken(req.headers.authorization);
   return verifyBearerToken(req.headers.authorization);
 }
 
@@ -168,7 +169,9 @@ const server = http.createServer(async (req, res) => {
     let identity;
     try {
       identity = await authenticate(req);
+      if (isRateLimited(clientKey(req, identity.sub))) return send(res, 429, { error: 'Trop de signalements. Réessaie plus tard.' }, cors.headers);
       const body = await readJson(req);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'Contenu du signalement invalide.' }, cors.headers);
       const report = {
         line: typeof body.line === 'string' ? body.line.trim().slice(0, 40) : '',
         vehicle_id: typeof body.vehicleId === 'string' ? body.vehicleId.trim().slice(0, 80) : null,
