@@ -1,4 +1,4 @@
-name: SB13 dependency audit
+name: Ghost Bus NYX AI dependency audit
 
 on:
   push:
