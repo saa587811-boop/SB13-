@@ -1,10 +1,10 @@
 'use strict';
-const { createRemoteJWKSet, jwtVerify } = require('jose');
 const { randomUUID } = require('node:crypto');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function createJwtVerifier({ issuer, audience, jwksUrl, algorithms = ['RS256', 'ES256'] }) {
   if (!issuer || !audience || !jwksUrl) throw new Error('STORIES_JWT_ISSUER, STORIES_JWT_AUDIENCE and STORIES_JWKS_URL are required.');
+  const { createRemoteJWKSet, jwtVerify } = require('jose');
   const url = new URL(jwksUrl);
   if (url.protocol !== 'https:' && process.env.NODE_ENV === 'production') throw new Error('The JWKS endpoint must use HTTPS in production.');
   const jwks = createRemoteJWKSet(url);
