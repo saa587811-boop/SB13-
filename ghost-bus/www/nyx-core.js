@@ -35,9 +35,14 @@
   const configuredApiBase = window.GHOSTBUS_NYX_API_BASE;
   const validConfiguredApiBase = typeof configuredApiBase === 'string' &&
     /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(configuredApiBase.trim());
+  // Capacitor Android normally serves local assets from https://localhost,
+  // not capacitor://localhost. Detect both native origins so the APK never
+  // sends API requests to its own local WebView origin.
+  const isNativeCapacitor = location.protocol === 'capacitor:' ||
+    (location.hostname === 'localhost' && !!window.Capacitor);
   const NYX_API_BASE = validConfiguredApiBase
     ? configuredApiBase.trim().replace(/\/$/, '')
-    : (location.protocol === 'capacitor:' ? 'https://sb13-app.onrender.com' : '');
+    : (isNativeCapacitor ? 'https://sb13-app.onrender.com' : '');
   async function askNYX(message, history = []) {
     const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
     const response = await fetch(NYX_API_BASE + '/api/nyx/chat', {
