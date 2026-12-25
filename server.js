@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const security = require('./security');
 const { OAuth2Client } = require('google-auth-library');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -15,7 +16,7 @@ const MAX_BODY = 20 * 1024;
 const MAX_MEDIA = 30 * 1024 * 1024;
 const MEDIA_DIR = path.join(DATA_DIR, 'media');
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
-const sessions = new Map();
+const sessions = new security.sessions.SessionGuard({ ttlMs: SESSION_MS });
 const authAttempts = new Map();
 const newsCache = new Map();
 const nyxAttempts = new Map();
@@ -83,23 +84,16 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 function getSession(req) {
-  const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(v => v.trim().split('=').map(decodeURIComponent)).filter(v => v.length === 2));
-  const sid = cookies.sb13_session;
-  const session = sid && sessions.get(sid);
-  if (!session || session.expires < Date.now()) {
-    if (sid) sessions.delete(sid);
-    return null;
-  }
-  session.expires = Date.now() + SESSION_MS;
-  return db.users.find(u => u.id === session.userId) || null;
+  const sid = security.sessions.parseCookies(req.headers.cookie || '').sb13_session;
+  const session = sessions.verify(sid);
+  return session ? (db.users.find(u => u.id === session.userId) || null) : null;
 }
 function sessionCookie(sid, maxAge) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   return 'sb13_session=' + encodeURIComponent(sid) + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + maxAge + secure;
 }
 function issueSession(user, res) {
-  const sid = crypto.randomBytes(32).toString('hex');
-  sessions.set(sid, { userId: user.id, expires: Date.now() + SESSION_MS });
+  const sid = sessions.issue(user.id);
   res.setHeader('Set-Cookie', sessionCookie(sid, SESSION_MS / 1000));
 }
 function passwordHash(password, salt) {
@@ -114,9 +108,8 @@ function limited(ip) {
 }
 
 const server = http.createServer(async (req, res) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
+  for (const [name, value] of Object.entries(security.server.securityHeaders())) res.setHeader(name, value);
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com https://commons.wikimedia.org; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
@@ -278,7 +271,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/logout') {
       const sid = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('sb13_session='));
-      if (sid) sessions.delete(decodeURIComponent(sid.slice('sb13_session='.length)));
+      if (sid) sessions.revoke(decodeURIComponent(sid.slice('sb13_session='.length)));
       return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
     }
     if (req.method === 'GET' && url.pathname === '/api/me') {

@@ -1,4 +1,4 @@
-package com.sb13.app
+package com.ghostbus.nyxai
 
 import android.Manifest
 import android.app.Activity
@@ -7,6 +7,7 @@ import android.app.admin.DevicePolicyManager
 import android.provider.Settings
 import org.json.JSONObject
 import java.io.File
+import androidx.webkit.WebViewAssetLoader
 import android.webkit.JavascriptInterface
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
@@ -40,6 +41,7 @@ class MainActivity : Activity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var errorOverlay: LinearLayout
     private lateinit var errorMessageText: TextView
+    private lateinit var assetLoader: WebViewAssetLoader
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingGeoOrigin: String? = null
@@ -55,8 +57,8 @@ class MainActivity : Activity() {
     private val mediaPermissionRequest = 1002
     private val locationPermissionRequest = 1003
 
-    private val appHost = "sb13-app.onrender.com"
-    private val startUrl = "https://$appHost"
+    private val appHost = "appassets.androidplatform.net"
+    private val startUrl = "https://$appHost/index.html"
 
     private fun isTrustedOrigin(uri: Uri?): Boolean {
         return uri?.scheme == "https" && uri.host == appHost
@@ -64,10 +66,10 @@ class MainActivity : Activity() {
 
 
     /**
-     * Read-only device diagnostics exposed to the trusted SB13 WebView.
+     * Read-only device diagnostics exposed to the trusted Ghost Bus WebView.
      * This does not inspect other apps' private data or upload device information.
      */
-    private inner class Sb13SecurityBridge {
+    private inner class NYXSecurityBridge {
         @JavascriptInterface
         fun getDeviceSecurityReport(): String {
             if (!isTrustedOrigin(Uri.parse(webView.url ?: ""))) {
@@ -128,6 +130,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
 
         rootLayout = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -190,7 +196,7 @@ class MainActivity : Activity() {
 
         setContentView(rootLayout)
 
-        webView.addJavascriptInterface(Sb13SecurityBridge(), "SB13Security")
+        webView.addJavascriptInterface(Sb13SecurityBridge(), "NYXSecurity")
 
         setupWebChromeClient()
         setupWebViewClient()
@@ -214,7 +220,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
 
             errorMessageText = TextView(this@MainActivity).apply {
-                text = "Connexion impossible à SB13"
+                text = "Impossible de charger Ghost Bus NYX AI"
                 setTextColor(Color.WHITE)
                 textSize = 18f
                 gravity = Gravity.CENTER
@@ -352,6 +358,10 @@ class MainActivity : Activity() {
     private fun setupWebViewClient() {
         webView.webViewClient = object : WebViewClient() {
 
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                return request?.url?.let { assetLoader.shouldInterceptRequest(it) }
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest
@@ -384,7 +394,7 @@ class MainActivity : Activity() {
                 progressBar.visibility = View.GONE
                 if (!mainFrameLoadFailed) {
                     errorOverlay.visibility = View.GONE
-                    title = "SB13"
+                    title = "Ghost Bus NYX AI"
                 }
             }
 
@@ -399,7 +409,7 @@ class MainActivity : Activity() {
                     progressBar.visibility = View.GONE
                     errorMessageText.text =
                         error?.description?.toString()?.takeIf { it.isNotBlank() }
-                            ?: "Erreur réseau lors du chargement de SB13"
+                            ?: "Erreur lors du chargement de Ghost Bus NYX AI"
                     errorOverlay.visibility = View.VISIBLE
                 }
             }
@@ -414,7 +424,7 @@ class MainActivity : Activity() {
                     mainFrameLoadFailed = true
                     progressBar.visibility = View.GONE
                     val status = errorResponse?.statusCode ?: 0
-                    errorMessageText.text = "Le serveur SB13 a répondu avec une erreur HTTP $status."
+                    errorMessageText.text = "Erreur HTTP $status lors du chargement de Ghost Bus NYX AI."
                     errorOverlay.visibility = View.VISIBLE
                 }
             }
@@ -443,7 +453,7 @@ class MainActivity : Activity() {
                         url, contentDisposition, mimeType
                     )
                     setTitle(fileName)
-                    setDescription("Téléchargement SB13")
+                    setDescription("Téléchargement Ghost Bus NYX AI")
                     setNotificationVisibility(
                         DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                     )
