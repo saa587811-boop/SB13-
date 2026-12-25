@@ -1,4 +1,4 @@
-name: SB13 checks
+name: NYX AI checks
 
 on:
   push:
