@@ -120,6 +120,29 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com https://commons.wikimedia.org; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
+
+  const nyxApiPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
+  const nyxAllowedOrigins = new Set([
+    'https://sb13-app.onrender.com',
+    'capacitor://localhost',
+    'http://localhost',
+    'https://localhost'
+  ]);
+  const requestOrigin = req.headers.origin;
+  const nyxOriginAllowed = typeof requestOrigin === 'string' && nyxAllowedOrigins.has(requestOrigin);
+  if (nyxApiPath && nyxOriginAllowed) {
+    res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+    res.setHeader('Vary', 'Origin');
+  }
+  if (req.method === 'OPTIONS' && nyxApiPath) {
+    if (!nyxOriginAllowed) return json(res, 403, { error: 'Origine de l’application refusée.' });
+    res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' });
+    return res.end();
+  }
+  if (nyxApiPath && requestOrigin && !nyxOriginAllowed) {
+    return json(res, 403, { error: 'Origine de l’application refusée.' });
+  }
+
   const me = getSession(req);
   // Reject cross-site state-changing requests to reduce CSRF risk.
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
