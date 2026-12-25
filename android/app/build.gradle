@@ -13,7 +13,7 @@ def hasStableSigning = stableKeystorePath &&
         System.getenv('ANDROID_KEY_PASSWORD')
 
 android {
-    namespace 'com.sb13.app'
+    namespace 'com.ghostbus.nyxai'
     compileSdk 35
 
     defaultConfig {
