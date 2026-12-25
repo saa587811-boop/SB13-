@@ -1,13 +1,13 @@
-name: SB13 checks
+name: Ghost Bus NYX AI checks
 
 on:
   push:
-    branches: [main, sb13-v1-improvements]
+    branches: [main, sb13-v1-improvements, feature/nyx-security-shield-foundations]
   pull_request:
     branches: [main]
 
 jobs:
-  syntax:
+  syntax-and-security:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -24,3 +24,5 @@ jobs:
         run: node --check v3.js
       - name: Check V4 browser script syntax
         run: node --check v4.js
+      - name: Run NYX security foundation tests
+        run: node --test test/security-foundations.test.js
