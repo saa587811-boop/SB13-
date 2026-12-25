@@ -1,12 +1,6 @@
 {
-  "appId": "com.sb13.app",
-  "appName": "GHOST BUS WORLD",
-  "webDir": "www",
-  "server": {
-    "url": "https://sb13-app.onrender.com",
-    "cleartext": false
-  },
-  "android": {
-    "allowMixedContent": false
-  }
+  "appId": "com.ghostbus.nyxai",
+  "appName": "Ghost Bus NYX AI",
+  "webDir": "ghost-bus/www",
+  "android": { "allowMixedContent": false }
 }
