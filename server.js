@@ -1,4 +1,4 @@
-// SB13 — comptes, profils, amis et publications persistants (Node.js 18+)
+// Ghost Bus NYX AI — serveur applicatif (Node.js 18+)
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -248,7 +248,7 @@ const server = http.createServer(async (req, res) => {
         while (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
           username = (base.slice(0, 15) + '_' + crypto.randomBytes(3).toString('hex')).slice(0, 24);
         }
-        user = { id: crypto.randomUUID(), username, googleSub: profile.sub, email: profile.email, salt: null, passwordHash: null, bio: 'Nouveau membre SB13', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
+        user = { id: crypto.randomUUID(), username, googleSub: profile.sub, email: profile.email, salt: null, passwordHash: null, bio: 'Nouveau membre Ghost Bus NYX AI', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
         db.users.push(user); saveDb();
       }
       issueSession(user, res);
@@ -266,7 +266,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname.endsWith('/register')) {
         if (user) return json(res, 409, { error: 'Ce pseudo est déjà utilisé.' });
         const salt = crypto.randomBytes(16).toString('hex');
-        user = { id: crypto.randomUUID(), username, salt, passwordHash: passwordHash(password, salt), bio: 'Nouveau membre SB13', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
+        user = { id: crypto.randomUUID(), username, salt, passwordHash: passwordHash(password, salt), bio: 'Nouveau membre Ghost Bus NYX AI', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
         db.users.push(user); saveDb();
       } else {
         if (!user || !crypto.timingSafeEqual(Buffer.from(passwordHash(password, user.salt), 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
@@ -338,7 +338,7 @@ const server = http.createServer(async (req, res) => {
     }
 
 
-    // SB13 V4: actualités publiques via des flux RSS Google Actualités prédéfinis.
+    // Ghost Bus NYX AI: actualités publiques via des flux RSS Google Actualités prédéfinis.
     if (req.method === 'GET' && url.pathname === '/api/v4/news') {
       const categories = {
         world: 'https://news.google.com/rss/headlines/section/topic/WORLD?hl=fr&gl=FR&ceid=FR:fr',
@@ -354,7 +354,7 @@ const server = http.createServer(async (req, res) => {
       const cacheKey = category;
       const cached = newsCache.get(cacheKey);
       if (cached && cached.expiresAt > Date.now()) return json(res, 200, { category, items: cached.items, cached: true });
-      const response = await fetch(feedUrl, { headers: { 'User-Agent': 'SB13/4.0 news-reader' }, signal: AbortSignal.timeout(8000) });
+      const response = await fetch(feedUrl, { headers: { 'User-Agent': 'Ghost-Bus-NYX-AI/1.0 news-reader' }, signal: AbortSignal.timeout(8000) });
       if (!response.ok) return json(res, 502, { error: 'Le service d’actualités est temporairement indisponible.' });
       const xml = await response.text();
       const decodeXml = value => value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
@@ -415,7 +415,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { notifications: [...incoming, ...comments].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0,30) });
     }
 
-    // SB13 V3 APIs
+    // Ghost Bus NYX AI APIs
 
     if (req.method === 'GET' && url.pathname === '/api/v3/communities') {
       if (!me) return json(res,401,{error:'Connexion obligatoire.'});
@@ -621,4 +621,4 @@ const server = http.createServer(async (req, res) => {
     if (!error.status) console.error(error);
   }
 });
-server.listen(PORT, '0.0.0.0', () => console.log('SB13 prêt sur le port ' + PORT));
+server.listen(PORT, '0.0.0.0', () => console.log('Ghost Bus NYX AI prêt sur le port ' + PORT));
