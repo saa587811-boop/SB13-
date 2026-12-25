@@ -5,7 +5,7 @@ Ce service est séparé du serveur historique. **NYX AI est l'identité et l'orc
 ## Routes
 - `GET /api/health` : santé publique du service, sans détail sensible.
 - `GET /api/nyx/status` : moteurs configurés et état du circuit breaker (jeton utilisateur requis).
-- `POST /api/nyx/chat` : conversation multi-moteurs (jeton utilisateur requis).
+- `POST /api/nyx/chat` : conversation multi-moteurs (jeton utilisateur requis).\n- `GET /api/nyx/modules` : lecture du registre central (jeton utilisateur requis).\n- `PATCH /api/nyx/modules` : mise à jour des statuts (compte administrateur du registre requis).
 
 ## Authentification obligatoire
 
@@ -36,7 +36,7 @@ Configurer uniquement les secrets nécessaires dans Render. Ne jamais placer de 
 
 - `NYX_ENGINE_ORDER=openai,anthropic,google` définit l'ordre de préférence.
 - `NYX_ALLOWED_ORIGINS` contient les origines web exactes autorisées, séparées par des virgules. Les origines Capacitor locales sont prises en charge ; elles ne remplacent jamais le JWT.
-- `NYX_RATE_LIMIT` règle le nombre de demandes par fenêtre de cinq minutes et par identité/adresse source (20 par défaut).
+- `NYX_RATE_LIMIT` règle le nombre de demandes par fenêtre de cinq minutes et par identité/adresse source (20 par défaut).\n- `NYX_REGISTRY_ADMIN_SUBJECT` : UUID Supabase (`sub`) du compte autorisé à modifier les statuts du registre NYX.
 
 ## Routage intelligent et santé des moteurs
 
@@ -74,3 +74,4 @@ Ajouter les variables JWT et les clés/modèles des moteurs dans les variables d
 - La procédure détaillée est décrite dans `SUPABASE_SETUP.md`.
 
 La configuration d'un projet Supabase réel, les secrets Render et les essais sur un compte utilisateur restent des étapes opérateur avant la mise en service.
+\n\n## Registre central des modules NYX\n\nExécuter également la migration `202612250003_nyx_module_registry.sql`. Le tableau de bord `nyx-module-center.html` lit les modules depuis Supabase via Render. Les statuts sont indépendants mais soumis à l’ordre Prévu → Développé → Connecté → Testé. La modification est réservée au compte dont l’UUID est défini dans `NYX_REGISTRY_ADMIN_SUBJECT`. Le registre est paginé par lot de 500 entrées ; le schéma accepte un catalogue pouvant grandir jusqu’à 100 000 capacités. Les neuf premières fiches sont un inventaire de départ, pas le catalogue complet.\n
