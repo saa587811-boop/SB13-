@@ -21,7 +21,7 @@ test('identity: password policy and scrypt verification', async () => {
   assert.equal(await identity.verifyPassword('wrong-password', record), false);
 });
 test('identity: TOTP verifies a valid code and rejects invalid input', () => {
-  const secret = 'JBSWY3DPEHPK3PXP', now = 1_700_000_000_000;
+  const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', now = 1_700_000_000_000;
   assert.equal(identity.verifyTotp(secret, totp(secret, Math.floor(now/30000)), { now, window: 0 }), true);
   assert.equal(identity.verifyTotp(secret, 'abcdef', { now }), false);
   assert.equal(identity.verifyTotp('INVALID0SECRET', '123456', { now }), false);
