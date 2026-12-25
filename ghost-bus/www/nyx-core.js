@@ -58,6 +58,16 @@
     return fetch(NYX_API_BASE + path, { ...options, headers, credentials: 'omit' });
   }
 
+  async function submitGhostReport(report) {
+    const response = await apiFetch('/api/ghost/reports', {
+      method: 'POST',
+      body: JSON.stringify(report)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Enregistrement du signalement impossible (' + response.status + ').');
+    return data.report;
+  }
+
   async function askNYX(message, history = []) {
     const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
     const response = await apiFetch('/api/nyx/chat', {
@@ -90,6 +100,28 @@
       const state = document.getElementById('nyx-core-state');
       if (state) state.textContent = error.message || 'Serveur NYX non joignable · Archives locales.';
     });
+    const reportForm = document.getElementById('ghost-report-form');
+    if (reportForm) reportForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('ghost-report-submit');
+      const state = document.getElementById('ghost-report-state');
+      button.disabled = true;
+      state.textContent = 'Envoi du signalement sécurisé vers Supabase…';
+      try {
+        const report = await submitGhostReport({
+          line: document.getElementById('ghost-line').value.trim(),
+          vehicleId: document.getElementById('ghost-vehicle').value.trim(),
+          stopName: document.getElementById('ghost-stop').value.trim(),
+          occurredAt: new Date(document.getElementById('ghost-time').value).toISOString(),
+          reason: document.getElementById('ghost-reason').value,
+          details: document.getElementById('ghost-details').value.trim()
+        });
+        state.textContent = 'Signalement enregistré · référence ' + report.id + ' · statut ' + report.status + '.';
+        reportForm.reset();
+      } catch (error) {
+        state.textContent = error.message || 'Signalement non enregistré.';
+      } finally { button.disabled = false; }
+    });
     document.getElementById('nyx-archive-export').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(archive.list(), null, 2)], {type:'application/json'});
       const url = URL.createObjectURL(blob), a = document.createElement('a');
@@ -97,6 +129,6 @@
     });
   }
 
-  window.GhostBusNYX = { archive, detectGhost, askNYX, getAccessToken };
+  window.GhostBusNYX = { archive, detectGhost, askNYX, getAccessToken, submitGhostReport };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
