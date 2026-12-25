@@ -7,22 +7,21 @@ Ce service est séparé du serveur historique. **NYX AI est l'identité et l'orc
 - `GET /api/nyx/status` : moteurs configurés et état du circuit breaker (jeton utilisateur requis).
 - `POST /api/nyx/chat` : conversation multi-moteurs (jeton utilisateur requis).
 
-## Authentification obligatoire
+## Authentification obligatoire — Supabase Auth
 
-Les routes NYX exigent un JWT utilisateur signé en HS256 dans l'en-tête `Authorization: Bearer <token>`. Le serveur vérifie la signature, l'expiration, le sujet et, si configurés, l'émetteur et l'audience. Les jetons doivent être émis par un système d'identité de confiance ; ce backend ne fabrique pas de comptes ni de jetons.
+Les routes NYX exigent un jeton d'accès utilisateur Supabase dans l'en-tête `Authorization: Bearer <token>`. Le backend valide chaque jeton auprès de l'endpoint officiel `/auth/v1/user` du projet Supabase. Cette validation fonctionne avec les jetons HS256 historiques comme avec les clés de signature asymétriques (par exemple ES256), sans maintenir un secret de signature JWT dans Render.
 
-Variables :
-- `NYX_JWT_SECRET` : secret aléatoire d'au moins 32 caractères, conservé dans Render.
-- `NYX_JWT_ISSUER` : émetteur attendu (facultatif, recommandé).
-- `NYX_JWT_AUDIENCE` : audience attendue (facultatif, recommandé).
+Variables obligatoires dans Render :
+- `SUPABASE_URL` : URL HTTPS du projet Supabase (ex. `https://<project-ref>.supabase.co`).
+- `SUPABASE_PUBLISHABLE_KEY` : clé publique `sb_publishable_...` du projet. Pour compatibilité avec les anciens projets, `SUPABASE_ANON_KEY` est également accepté.
 
-**Important :** l'application mobile/web doit obtenir son jeton auprès du fournisseur d'identité choisi et l'envoyer à l'API. Ne jamais intégrer le secret JWT ni les clés des moteurs dans l'APK ou le navigateur. Sans secret serveur valide, les routes NYX refusent les requêtes.
+Utiliser uniquement une clé publishable/anon côté client et pour cette vérification. **Ne jamais utiliser ni exposer `service_role`, une clé secrète `sb_secret_...`, ou le secret de signature JWT.** Aucun de ces secrets ne doit être placé dans l'APK ou dans le navigateur.
+
+Le backend refuse les jetons invalides/expirés, échoue fermé si Supabase Auth est indisponible et applique un délai maximal de vérification de 8 secondes. L'identifiant utilisateur retourné par Supabase sert à isoler la limitation de débit.
 
 ### Contrat de raccordement de l'application
 
-Avant d'appeler l'API, le bootstrap de l'application doit installer un fournisseur d'identité dans `window.GHOST_BUS_NYX_AUTH` avec une méthode asynchrone `getAccessToken()` qui retourne un JWT utilisateur signé par le système d'identité configuré pour le backend. Le noyau `nyx-core.js` ajoute ensuite automatiquement l'en-tête Bearer aux appels de statut et de conversation. En l'absence de fournisseur ou de session valide, l'application affiche une erreur explicite et ne tente pas d'appeler une route protégée.
-
-Ce contrat est volontairement une interface : aucun secret serveur, jeton statique ou clé fournisseur ne doit être embarqué dans le code web ou l'APK. Il reste nécessaire de choisir et configurer le fournisseur d'identité réel avant les tests de bout en bout.
+Le bootstrap de l'application doit installer `window.GHOST_BUS_NYX_AUTH` avec une méthode asynchrone `getAccessToken()` qui retourne le jeton d'accès de la session Supabase active (et non le refresh token). Le noyau `nyx-core.js` ajoute automatiquement l'en-tête Bearer aux appels de statut et de conversation. Le fournisseur d'identité côté application doit gérer le renouvellement de session avec Supabase Auth. En l'absence de session valide, l'API refuse l'accès.
 
 ## Moteurs et variables Render
 
@@ -56,7 +55,7 @@ Ajouter les variables JWT et les clés/modèles des moteurs dans les variables d
 ## Limites et prochaines intégrations
 
 - La limitation de débit et l'état des circuits sont en mémoire et propres à chaque instance. Pour plusieurs instances, connecter un stockage partagé Redis/Valkey avant d'augmenter la capacité.
-- L'émetteur de JWT doit être configuré et testé avec l'application ; la vérification HS256 ne remplace pas un fournisseur d'identité.
+- Le raccordement du client Supabase Auth au bootstrap de l'application et les tests de bout en bout restent à effectuer.
 - Les conversations ne sont pas persistées volontairement par ce backend. `store: false` est utilisé pour OpenAI.
 - Les horaires, positions et perturbations de transport ne sont pas fournis par ce backend : ne pas les présenter comme des données temps réel tant que les sources opérateurs officielles ne sont pas intégrées.
 - Effectuer des tests d'intégration avec des clés autorisées, vérifier les quotas/coûts de chaque fournisseur et tester la bascule avant toute mise en production.
