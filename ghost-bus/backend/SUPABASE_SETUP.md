@@ -6,7 +6,7 @@ Cette intégration conserve Render comme serveur/API et ajoute Supabase pour Aut
 
 1. Créer un projet dans le tableau de bord Supabase.
 2. Copier l'URL HTTPS du projet et sa clé publique (publishable ou anon).
-3. Dans SQL Editor, exécuter le fichier de migration situé dans `supabase/migrations/202612250001_ghost_reports.sql`.
+3. Dans SQL Editor, exécuter les migrations dans l’ordre : `supabase/migrations/202612250001_ghost_reports.sql`, puis `supabase/migrations/202612250002_ghost_gps_history.sql`.
 
 ## 2. Configurer l'application
 
@@ -33,9 +33,11 @@ Le projet Supabase doit utiliser une signature JWT asymétrique compatible avec 
 - Créer un compte de test, confirmer l'e-mail si demandé, se connecter puis se déconnecter.
 - Tester l'accès NYX avec une session valide et le refus sans jeton.
 - Envoyer un signalement test et vérifier la ligne dans `public.ghost_reports`.
+- Envoyer une observation test à `POST /api/ghost/observations` avec un jeton utilisateur ; vérifier sa présence dans `public.ghost_observations`.
+- Vérifier les coordonnées, l'horodatage, la ligne, le réseau et le statut d'observation dans l'historique.
 - Vérifier qu'un utilisateur ne peut lire que ses propres signalements.
 - Lancer tous les contrôles GitHub Actions et tester l'APK sur un appareil Android.
 
 ## Limites connues
 
-Les positions GPS opérateur, horaires temps réel, alertes réseau et conversations NYX persistées ne sont pas activées par cette PR. Ne pas les annoncer comme opérationnels avant intégration des flux officiels et tests dédiés.
+Les observations GPS soumises par les utilisateurs et leur historique sont pris en charge après exécution de la seconde migration. Cela ne constitue pas un suivi GPS automatique des véhicules. Les flux opérateurs GTFS-RT/SAEIV, les horaires temps réel, les alertes réseau et les conversations NYX persistées ne sont pas activés par cette PR. Les sources opérateurs devront être connectées côté serveur et validées avant de pouvoir être considérées comme officielles.
