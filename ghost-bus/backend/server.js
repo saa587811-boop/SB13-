@@ -2,7 +2,8 @@
 
 const http = require('node:http');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
-const { verifyBearerToken } = require('./auth');
+const { verifyBearerToken, verifySupabaseBearerToken } = require('./auth');
+const { createGhostReport } = require('./supabase-store');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -132,7 +133,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, 400, { error: 'URL invalide.' });
   }
 
-  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat'];
+  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat', '/api/ghost/reports'];
   if (!routes.includes(url.pathname)) return send(res, 404, { error: 'Route introuvable.' });
 
   const cors = originHeaders(req);
@@ -147,7 +148,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
     try {
-      authenticate(req);
+      await authenticate(req);
       const engines = configuredEngines();
       return send(res, 200, {
         configured: engines.length > 0,
@@ -161,13 +162,40 @@ const server = http.createServer(async (req, res) => {
       return send(res, error.status || 401, { error: error.message }, cors.headers);
     }
   }
+
+  if (url.pathname === '/api/ghost/reports') {
+    if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
+    let identity;
+    try {
+      identity = await authenticate(req);
+      const body = await readJson(req);
+      const report = {
+        line: typeof body.line === 'string' ? body.line.trim().slice(0, 40) : '',
+        vehicle_id: typeof body.vehicleId === 'string' ? body.vehicleId.trim().slice(0, 80) : null,
+        stop_name: typeof body.stopName === 'string' ? body.stopName.trim().slice(0, 120) : '',
+        occurred_at: typeof body.occurredAt === 'string' ? body.occurredAt : '',
+        reason: typeof body.reason === 'string' ? body.reason.trim().slice(0, 80) : 'non_precise',
+        details: typeof body.details === 'string' ? body.details.trim().slice(0, 1000) : ''
+      };
+      if (!report.line || !report.stop_name || !Number.isFinite(Date.parse(report.occurred_at)) ||
+          Date.parse(report.occurred_at) > Date.now() + 5 * 60 * 1000) {
+        return send(res, 400, { error: 'Ligne, arrêt et date valide sont obligatoires.' }, cors.headers);
+      }
+      const saved = await createGhostReport({ ...report, user_id: identity.sub });
+      return send(res, 201, { ok: true, report: saved }, cors.headers);
+    } catch (error) {
+      const status = error.status || 503;
+      return send(res, status, { error: status >= 500 ? 'Enregistrement indisponible : vérifie la configuration Supabase.' : error.message }, cors.headers);
+    }
+  }
+
   if (req.method !== 'POST' || url.pathname !== '/api/nyx/chat') {
     return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
   }
 
   let identity;
   try {
-    identity = authenticate(req);
+    identity = await authenticate(req);
   } catch (error) {
     return send(res, error.status || 401, { error: error.message }, cors.headers);
   }
