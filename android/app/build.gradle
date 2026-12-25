@@ -12,8 +12,12 @@ def hasStableSigning = stableKeystorePath &&
         System.getenv('ANDROID_KEY_ALIAS') &&
         System.getenv('ANDROID_KEY_PASSWORD')
 
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
 android {
-    namespace 'com.sb13.app'
+    namespace 'com.ghostbus.nyxai'
     compileSdk 35
 
     defaultConfig {

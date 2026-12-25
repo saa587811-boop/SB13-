@@ -2,6 +2,8 @@ name: Build GHOST BUS APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -10,6 +12,7 @@ on:
       - "package.json"
       - "index.html"
       - "www/**"
+      - "ghost-bus/www/**"
       - "manifest.webmanifest"
       - "icons/**"
       - ".github/workflows/android.yml"
