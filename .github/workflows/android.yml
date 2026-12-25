@@ -10,6 +10,7 @@ on:
       - "package.json"
       - "index.html"
       - "www/**"
+      - "ghost-bus/www/**"
       - "manifest.webmanifest"
       - "icons/**"
       - ".github/workflows/android.yml"
