@@ -94,6 +94,7 @@ async function runEngine(engine, messages, timeoutMs = 45000) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error('Moteur ' + engine.name + ' indisponible (' + response.status + ').');
+      error.status = response.status;
       error.retryable = response.status === 429 || response.status >= 500;
       throw error;
     }
@@ -104,6 +105,14 @@ async function runEngine(engine, messages, timeoutMs = 45000) {
       throw error;
     }
     return { text, engine: engine.name, model: engine.model };
+  } catch (error) {
+    if (error && error.name === 'AbortError') {
+      const timeoutError = new Error('Délai dépassé pour le moteur ' + engine.name + '.');
+      timeoutError.status = 504;
+      timeoutError.retryable = true;
+      throw timeoutError;
+    }
+    throw error;
   } finally {
     clearTimeout(timeout);
   }
@@ -122,8 +131,8 @@ async function generate(messages, env = process.env) {
       return await runEngine(engine, messages);
     } catch (error) {
       failures.push({ engine: engine.name, message: error.message });
-      // Fail over on provider/network errors. Invalid requests are not retried.
-      if (error.status && error.status < 500) break;
+      // Each provider has its own credentials, model and API contract.
+      // Continue to the next configured provider even after a provider-specific 4xx error.
     }
   }
   const error = new Error('Tous les moteurs NYX configurés sont momentanément indisponibles.');
