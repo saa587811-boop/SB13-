@@ -1,4 +1,4 @@
-package com.sb13.app
+package com.ghostbus.nyxai
 
 import android.app.Activity
 import android.os.Bundle

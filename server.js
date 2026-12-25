@@ -18,6 +18,7 @@ const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const sessions = new Map();
 const authAttempts = new Map();
 const newsCache = new Map();
+const nyxAttempts = new Map();
 let db = { users: [], posts: [], requests: [], media: [], stories: [], comments: [], groups: [], groupMessages: [], voiceMessages: [], callSignals: [], albums: [] };
 
 try {
@@ -154,12 +155,50 @@ const server = http.createServer(async (req, res) => {
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   }
-  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com https://commons.wikimedia.org; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+  // Keep the API host allowlist in sync with CORS so browser CSP does not block NYX calls.
+  const configuredNyxOrigins = (process.env.NYX_ALLOWED_ORIGINS || '')
+    .split(',').map(value => value.trim()).filter(value => {
+      try {
+        const parsed = new URL(value);
+        return parsed.origin === value &&
+          ['https:', 'capacitor:', 'http:'].includes(parsed.protocol) &&
+          (parsed.protocol !== 'http:' || parsed.hostname === 'localhost');
+      } catch {
+        return false;
+      }
+    });
+  const connectSources = [
+    "'self'", 'https://accounts.google.com', 'https://commons.wikimedia.org',
+    'https://sb13-app.onrender.com', ...configuredNyxOrigins
+  ].join(' ');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src " + connectSources + "; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
+  const nyxCorsPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
+  const nyxAllowedOrigins = new Set([
+    'https://sb13-app.onrender.com', // legacy host retained during migration
+    'capacitor://localhost',
+    'http://localhost',
+    'https://localhost',
+    ...configuredNyxOrigins
+  ]);
+  const requestOrigin = req.headers.origin;
+  const nyxOriginAllowed = typeof requestOrigin === 'string' && nyxAllowedOrigins.has(requestOrigin);
+  if (nyxCorsPath && nyxOriginAllowed) {
+    res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+    res.setHeader('Vary', 'Origin');
+  }
+  if (req.method === 'OPTIONS' && nyxCorsPath) {
+    if (!nyxOriginAllowed) return json(res, 403, { error: 'Origine de l’application refusée.' });
+    res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' });
+    return res.end();
+  }
+  if (nyxCorsPath && requestOrigin && !nyxOriginAllowed) {
+    return json(res, 403, { error: 'Origine de l’application refusée.' });
+  }
   const me = getSession(req);
   // Reject cross-site state-changing requests to reduce CSRF risk.
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && url.pathname !== '/api/nyx/chat') {
     const origin = req.headers.origin;
     const fetchSite = req.headers['sec-fetch-site'];
     if (fetchSite === 'cross-site') return json(res, 403, { error: 'Requête externe refusée.' });
@@ -172,6 +211,65 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'Ghost Bus NYX AI' });
+
+    if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
+      return json(res, 200, { configured: !!process.env.OPENAI_API_KEY, provider: 'OpenAI Responses API', model: process.env.OPENAI_MODEL || 'gpt-6.3-astra' });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/nyx/chat') {
+      if (!process.env.OPENAI_API_KEY) return json(res, 503, { error: 'Le moteur NYX attend la configuration sécurisée de la clé OpenAI sur le serveur.' });
+      // Render fournit X-Forwarded-For ; prendre l’adresse ajoutée en dernier
+      // évite de faire confiance à une valeur arbitraire placée en tête par le client.
+      const forwardedFor = req.headers['x-forwarded-for'];
+      const forwardedIps = typeof forwardedFor === 'string' ? forwardedFor.split(',').map(value => value.trim()).filter(Boolean) : [];
+      const ip = forwardedIps[forwardedIps.length - 1] || req.socket.remoteAddress || 'unknown';
+      const now = Date.now();
+      for (const [key, entry] of nyxAttempts) if (entry.reset <= now) nyxAttempts.delete(key);
+      if (nyxAttempts.size > 4000) nyxAttempts.delete(nyxAttempts.keys().next().value);
+      let attempt = nyxAttempts.get(ip);
+      if (!attempt || attempt.reset <= now) attempt = { count: 0, reset: now + 5 * 60 * 1000 };
+      attempt.count += 1; nyxAttempts.set(ip, attempt);
+      if (attempt.count > 20) return json(res, 429, { error: 'Trop de messages en peu de temps. Réessaie dans quelques minutes.' });
+      const data = await readBody(req);
+      const raw = Array.isArray(data.messages) ? data.messages : [{ role: 'user', content: data.message }];
+      if (!raw.length || raw.length > 12) return json(res, 400, { error: 'La conversation doit contenir entre 1 et 12 messages.' });
+      const messages = [];
+      let totalChars = 0;
+      for (const item of raw) {
+        if (!item || !['user', 'assistant'].includes(item.role) || typeof item.content !== 'string') {
+          return json(res, 400, { error: 'Format de conversation invalide.' });
+        }
+        const content = item.content.trim();
+        if (!content || content.length > 4000) return json(res, 400, { error: 'Chaque message doit contenir entre 1 et 4 000 caractères.' });
+        totalChars += content.length;
+        messages.push({ role: item.role, content });
+      }
+      if (totalChars > 12000 || messages[messages.length - 1].role !== 'user') {
+        return json(res, 400, { error: 'Conversation trop longue ou dernier message utilisateur manquant.' });
+      }
+      const instructions = "Tu es NYX, l'assistante intelligente de Ghost Bus NYX AI. Réponds naturellement en français, avec clarté et bienveillance. Pour les transports, distingue toujours les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement et propose une vérification auprès de l'opérateur. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
+      let upstream;
+      try {
+        upstream = await fetch('https://api.openai.com/v1/responses', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-6.3-astra', instructions, input: messages, max_output_tokens: 900 }),
+          signal: AbortSignal.timeout(45000)
+        });
+      } catch {
+        return json(res, 502, { error: 'Le moteur OpenAI est momentanément inaccessible. Réessaie dans un instant.' });
+      }
+      const payload = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error('NYX OpenAI request failed:', upstream.status, payload.error?.type || 'upstream_error');
+        return json(res, 502, { error: 'Le moteur NYX a rencontré une erreur de service (' + upstream.status + ').' });
+      }
+      const answer = (payload.output || []).flatMap(item => item.content || [])
+        .filter(item => item.type === 'output_text' && typeof item.text === 'string')
+        .map(item => item.text).join('\n').trim();
+      if (!answer) return json(res, 502, { error: 'Le moteur NYX n’a pas renvoyé de réponse exploitable.' });
+      return json(res, 200, { status: 'CONNECTED', text: answer, model: process.env.OPENAI_MODEL || 'gpt-6.3-astra' });
+    }
+
 
     if (req.method === 'GET' && url.pathname === '/api/auth/google/config') {
       return json(res, 200, { enabled: !!process.env.GOOGLE_CLIENT_ID, clientId: process.env.GOOGLE_CLIENT_ID || '' });
