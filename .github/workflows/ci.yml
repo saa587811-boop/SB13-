@@ -2,9 +2,17 @@ name: GHOST BUS NYX AI — Contrôles
 
 on:
   push:
-    branches: [main, sb13-v1-improvements, feature/ghost-bus-independent-api, feature/ghost-bus-supabase-integration]
+    branches:
+      - main
+      - sb13-v1-improvements
+      - feature/ghost-bus-independent-api
+      - feature/ghost-bus-supabase-integration
+      - feature/nyx-module-progress-registry
   pull_request:
-    branches: [main, feature/ghost-bus-independent-api]
+    branches:
+      - main
+      - feature/ghost-bus-independent-api
+      - feature/ghost-bus-supabase-integration
 
 permissions:
   contents: read
@@ -34,11 +42,13 @@ jobs:
           node --check ghost-bus/www/supabase-auth.js
           node --check ghost-bus/www/supabase-config.js
           node --check ghost-bus/www/nyx-core.js
-          node --check ghost-bus/www/world-music.js\n          node --check ghost-bus/www/nyx-module-center.js
+          node --check ghost-bus/www/world-music.js
+          node --check ghost-bus/www/nyx-module-center.js
       - name: Check Supabase backend syntax
         run: |
           node --check ghost-bus/backend/auth.js
           node --check ghost-bus/backend/server.js
-          node --check ghost-bus/backend/supabase-store.js\n          node --check ghost-bus/backend/nyx-module-registry.js
+          node --check ghost-bus/backend/supabase-store.js
+          node --check ghost-bus/backend/nyx-module-registry.js
       - name: Test independent NYX backend
         run: npm test --prefix ghost-bus/backend
