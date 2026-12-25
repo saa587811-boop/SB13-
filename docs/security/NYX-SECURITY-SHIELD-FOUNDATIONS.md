@@ -12,6 +12,12 @@
 4. **NYX SERVER FORTRESS** — en-têtes de sécurité, HSTS seulement en production, validation d'origine.
 5. **NYX API SENTINEL** — limiteur de débit mémoire borné, validation du type JSON et de la taille annoncée des corps.
 
+## Branchement au serveur existant
+
+- Le serveur utilise maintenant SessionGuard pour émettre, vérifier et révoquer les sessions côté processus.
+- Les en-têtes Server Fortress sont appliqués aux réponses du serveur ; la politique des capteurs conserve l'accès same-origin pour les fonctions autorisées de l'application.
+- API Sentinel, chiffrement des données métier et parcours complet MFA restent des briques prêtes à intégrer, mais ne sont pas déclarés actifs sur les routes métier tant que leur branchement et leurs tests d'intégration n'ont pas été revus.
+
 ## Limites à respecter
 
 - Les sessions de SessionGuard sont locales au processus : pour plusieurs instances ou une persistance après redémarrage, utiliser un stockage partagé avec TTL et révocation atomique. Ne pas remplacer le système de session de production avant migration et tests de compatibilité.
