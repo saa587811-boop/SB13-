@@ -58,8 +58,8 @@
     main.insertBefore(panel, selfie || null);
     fetch(NYX_API_BASE + '/api/nyx/status', { credentials: 'same-origin' }).then(r => r.json()).then(status => {
       document.getElementById('nyx-core-state').textContent = status.configured
-        ? 'Moteur OpenAI configuré sur le serveur · ' + status.model + ' · GPS opérateur : non connecté · Archives locales.'
-        : 'Moteur IA : clé serveur non configurée · GPS opérateur : non connecté · Archives locales.';
+        ? 'NYX AI · moteurs disponibles : ' + status.selection.map(engine => engine.label + ' (' + engine.model + ')').join(', ') + (status.failoverEnabled ? ' · bascule automatique activée' : '') + ' · GPS opérateur : non connecté · Archives locales.'
+        : 'NYX AI · aucun moteur serveur configuré · GPS opérateur : non connecté · Archives locales.';
     }).catch(() => {
       document.getElementById('nyx-core-state').textContent = 'Serveur NYX non joignable · Archives locales.';
     });
