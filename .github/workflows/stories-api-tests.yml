@@ -1,0 +1,31 @@
+name: GHOST BUS STORIES API auth tests
+
+on:
+  pull_request:
+    paths:
+      - 'stories/api/**'
+      - 'package.json'
+      - '.github/workflows/stories-api-tests.yml'
+  push:
+    branches:
+      - 'feature/ghost-bus-stories-api-auth'
+    paths:
+      - 'stories/api/**'
+      - 'package.json'
+      - '.github/workflows/stories-api-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stories-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Stories API unit tests
+        run: npm run test:stories-api
