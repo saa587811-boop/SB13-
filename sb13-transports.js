@@ -30,7 +30,7 @@
     const a=document.createElement('a');a.className='sb13-menu-tile';a.href='#sb13-transports';
     const icon=document.createElement('span');icon.className='sb13-menu-icon';icon.textContent='🚇';
     const wrap=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small'),arrow=document.createElement('b');
-    strong.textContent='SB13 Transports';small.textContent='Bus, métro, tram et horaires';arrow.textContent='›';
+    strong.textContent='Ghost Bus NYX AI';small.textContent='Bus, métro, tram et horaires';arrow.textContent='›';
     wrap.append(strong,small);a.append(icon,wrap,arrow);menu.append(a);
     const foot=menu.parentElement?.querySelector('.sb13-menu-foot');if(foot)foot.textContent='17 espaces pour partager, créer, découvrir, se déplacer et protéger ton univers.';
   }
@@ -38,16 +38,16 @@
   const panel=document.createElement('section');
   panel.id='sb13-transports';
   panel.innerHTML=`
-    <div><span class="sb13-tp-pill">SB13 · MOBILITÉ</span><h2>🚇 SB13 Transports</h2>
+    <div><span class="sb13-tp-pill">GHOST BUS · NYX AI</span><h2>🚍 Ghost Bus NYX AI</h2>
     <p>Recherche les lignes, arrêts et itinéraires. Les horaires et positions en direct ne s’affichent que lorsqu’un réseau fournit un flux exploitable.</p></div>
     <div class="sb13-tp-toolbar"><input id="sb13-tp-search" type="search" maxlength="100" placeholder="Ligne, arrêt, ville ou destination" aria-label="Rechercher une ligne ou un arrêt"><button type="button" id="sb13-tp-find">Rechercher</button></div>
     <div class="sb13-tp-filters"><select id="sb13-tp-mode" aria-label="Mode de transport"><option value="all">Tous les transports</option><option value="bus">Bus</option><option value="metro">Métro</option><option value="tram">Tramway</option><option value="train">Train et TER</option><option value="other">Autres</option></select><select id="sb13-tp-city" aria-label="Réseau"><option value="lyon">Lyon · TCL</option><option value="france">France entière · catalogue national</option></select></div>
-    <div class="sb13-tp-lines" id="sb13-tp-lines" aria-label="Lignes de métro de Lyon"></div>
+    <div class="sb13-tp-lines" id="sb13-tp-lines" aria-label="Lignes de transport Ghost Bus NYX AI à Lyon"></div>
     <div class="sb13-tp-layout">
       <article class="sb13-tp-card"><strong id="sb13-tp-title">Ligne A · Vaulx-en-Velin La Soie → Perrache</strong><p class="sb13-tp-small" id="sb13-tp-desc">Stations de la ligne A de Lyon. Sélectionne un arrêt pour voir les informations disponibles.</p><div id="sb13-tp-stops"></div></article>
       <article class="sb13-tp-card"><strong>Prochains passages et véhicules</strong><div class="sb13-tp-status" id="sb13-tp-live-status" role="status" aria-live="polite">Aucun flux temps réel connecté : aucun horaire ni véhicule n’est simulé.</div><div id="sb13-tp-live"></div><button type="button" class="ghost-button" id="sb13-tp-gps">Me localiser</button><div class="sb13-tp-status" id="sb13-tp-gps-status" role="status" aria-live="polite"></div></article>
     </div>
-    <article class="sb13-tp-card" style="margin-top:12px"><strong>Connecter les données d’un réseau</strong><p>Tu peux brancher une API JSON publique du réseau. SB13 n’invente pas les horaires : sans flux opérateur, les passages et positions restent indisponibles.</p><div class="sb13-tp-toolbar"><input id="sb13-tp-feed" type="url" maxlength="500" placeholder="URL HTTPS d’un flux JSON public" aria-label="URL du flux JSON"><button type="button" id="sb13-tp-connect">Connecter</button></div><div class="sb13-tp-small">Format attendu : JSON avec routes[], stops[], arrivals[] et vehicles[]. Les horaires réels nécessitent une source SIRI/SIRI-Lite ou GTFS-RT adaptée, éventuellement un adaptateur serveur.</div><div class="sb13-tp-status" id="sb13-tp-feed-status" role="status" aria-live="polite"></div><p><a class="sb13-tp-map" href="https://transport.data.gouv.fr/datasets?type=public-transit" target="_blank" rel="noopener noreferrer">Catalogue officiel des données de transport en France ↗</a></p></article>
+    <article class="sb13-tp-card" style="margin-top:12px"><strong>Connecter les données d’un réseau</strong><p>Tu peux brancher une API JSON publique du réseau. Ghost Bus NYX AI n’invente pas les horaires : sans flux opérateur, les passages et positions restent indisponibles.</p><div class="sb13-tp-toolbar"><input id="sb13-tp-feed" type="url" maxlength="500" placeholder="URL HTTPS d’un flux JSON public" aria-label="URL du flux JSON"><button type="button" id="sb13-tp-connect">Connecter</button></div><div class="sb13-tp-small">Format attendu : JSON avec routes[], stops[], arrivals[] et vehicles[]. Les horaires réels nécessitent une source SIRI/SIRI-Lite ou GTFS-RT adaptée, éventuellement un adaptateur serveur.</div><div class="sb13-tp-status" id="sb13-tp-feed-status" role="status" aria-live="polite"></div><p><a class="sb13-tp-map" href="https://transport.data.gouv.fr/datasets?type=public-transit" target="_blank" rel="noopener noreferrer">Catalogue officiel des données de transport en France ↗</a></p></article>
   `;
   const anchor=$('sb13-menu-grid')?.closest('section');
   if(anchor) anchor.insertAdjacentElement('afterend',panel);
