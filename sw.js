@@ -4,7 +4,7 @@ const SHELL=[
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icons/sb13.svg?v=3',
+  '/icons/ghost-bus-nyx-ai.svg?v=3',
   '/v3.css?v=3',
   '/v3.js?v=3',
   '/v4.css?v=6',
