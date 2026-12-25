@@ -30,7 +30,7 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
-  const NYX_API_BASE = '';
+  const NYX_API_BASE = location.protocol === 'capacitor:' ? 'https://sb13-app.onrender.com' : '';
   async function askNYX(message, history = []) {
     const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
     const response = await fetch(NYX_API_BASE + '/api/nyx/chat', {
