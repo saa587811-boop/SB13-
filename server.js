@@ -155,12 +155,26 @@ const server = http.createServer(async (req, res) => {
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   }
-  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src 'self' https://accounts.google.com https://commons.wikimedia.org; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+  // Keep the API host allowlist in sync with CORS so browser CSP does not block NYX calls.
+  const configuredNyxOrigins = (process.env.NYX_ALLOWED_ORIGINS || '')
+    .split(',').map(value => value.trim()).filter(value => {
+      try {
+        const parsed = new URL(value);
+        return parsed.origin === value &&
+          ['https:', 'capacitor:', 'http:'].includes(parsed.protocol) &&
+          (parsed.protocol !== 'http:' || parsed.hostname === 'localhost');
+      } catch {
+        return false;
+      }
+    });
+  const connectSources = [
+    "'self'", 'https://accounts.google.com', 'https://commons.wikimedia.org',
+    'https://sb13-app.onrender.com', ...configuredNyxOrigins
+  ].join(' ');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: https://api.qrserver.com https://*.googleusercontent.com; connect-src " + connectSources + "; media-src 'self' https://upload.wikimedia.org blob:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
   const nyxCorsPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
-  const configuredNyxOrigins = (process.env.NYX_ALLOWED_ORIGINS || '')
-    .split(',').map(value => value.trim()).filter(Boolean);
   const nyxAllowedOrigins = new Set([
     'https://sb13-app.onrender.com', // legacy host retained during migration
     'capacitor://localhost',
