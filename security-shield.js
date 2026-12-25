@@ -235,4 +235,124 @@
     installNativeScanner();
   };
 
+
+  // GRAPHENE SHIELD INFINITY — catalogue compact de 10 programmes.
+  // Catalogue informatif : chaque capacité opérationnelle doit être implémentée et testée séparément.
+  const installGraphenePrograms = () => {
+    const panel = document.getElementById('graphene-shield') ||
+      document.getElementById('sb13-graphene-shield');
+    if (!panel || panel.querySelector('#nyx-graphene-programs')) return;
+
+    const programs = [
+      ['01', 'NYX DEVICE SHIELD', 'Appareils, Android, intégrité et diagnostic', [
+        'Inventaire et état de l’appareil',
+        'Mises à jour Android et correctifs',
+        'Contrôles de configuration accessibles',
+        'Compatibilité GrapheneOS (information, sans certification)'
+      ]],
+      ['02', 'NYX IDENTITY & ACCOUNT SHIELD', 'Identités, comptes et authentification', [
+        'Conseils MFA et mots de passe uniques',
+        'Gestion des sessions de l’application',
+        'Alertes de connexion disponibles',
+        'Prévention de l’usurpation d’identité'
+      ]],
+      ['03', 'NYX CYBER THREAT SHIELD', 'Malwares, logiciels espions et intrusions', [
+        'Analyse des fichiers explicitement sélectionnés',
+        'Vérification de réputation et de signatures',
+        'Indicateurs de compromission',
+        'Rapports avec limites et faux positifs'
+      ]],
+      ['04', 'NYX NETWORK & WEB SHIELD', 'Réseaux, navigation et hameçonnage', [
+        'Vérification HTTPS et certificats visibles',
+        'Analyse de liens et domaines suspects',
+        'Conseils Wi-Fi, DNS et VPN',
+        'Détection assistée des messages frauduleux'
+      ]],
+      ['05', 'NYX DATA & PRIVACY SHIELD', 'Données personnelles et confidentialité', [
+        'Conseils de minimisation des données',
+        'Protection et partage contrôlé des fichiers',
+        'Chiffrement des données gérées par l’application',
+        'Informations RGPD et durée de conservation'
+      ]],
+      ['06', 'NYX SENSOR & PERMISSION SHIELD', 'GPS, caméra, microphone et permissions', [
+        'Guide de vérification des permissions Android',
+        'Contrôle des accès exposés par les API système',
+        'Historique local lorsque disponible',
+        'Conseils pour révoquer les accès inutiles'
+      ]],
+      ['07', 'NYX SOCIAL & BANKING SHIELD', 'Ameli, Carte Vitale et prévention des fraudes', [
+        'Détection des faux SMS et faux remboursements',
+        'Vérification des liens vers les domaines officiels',
+        'Protection des justificatifs sélectionnés',
+        'Aucune connexion ni action au nom des organismes'
+      ]],
+      ['08', 'NYX CLOUD & API SHIELD', 'Cloud, stockage et connexions API', [
+        'Contrôle des configurations d’accès',
+        'Protection des jetons et secrets côté serveur',
+        'Validation des échanges API',
+        'Sauvegardes et synchronisation sécurisées'
+      ]],
+      ['09', 'NYX SECURITY INTELLIGENCE', 'Veille, audit et vulnérabilités', [
+        'Veille sur les avis de sécurité officiels',
+        'Analyse des dépendances et CVE',
+        'Audit de configuration autorisé',
+        'Priorisation des correctifs'
+      ]],
+      ['10', 'NYX SECURITY RESPONSE CENTER', 'Alertes, incidents et récupération', [
+        'Alertes classées par gravité',
+        'Procédures de réponse guidées',
+        'Journal et rapports d’incident',
+        'Sauvegarde et restauration vérifiables'
+      ]]
+    ];
+
+    const section = document.createElement('section');
+    section.id = 'nyx-graphene-programs';
+    section.className = 'v3-box';
+    section.style.marginTop = '14px';
+
+    const heading = document.createElement('h3');
+    heading.textContent = 'NYX AI — GRAPHENE SHIELD INFINITY';
+    const intro = document.createElement('p');
+    intro.className = 'small-note';
+    intro.textContent = '10 programmes regroupés. Ouvre chaque programme pour consulter son périmètre. Les éléments ci-dessous décrivent le catalogue, pas des protections toutes déjà actives.';
+    const list = document.createElement('div');
+    list.className = 'nyx-graphene-program-list';
+
+    for (const [number, name, description, modules] of programs) {
+      const details = document.createElement('details');
+      details.className = 'privacy-row';
+      const summary = document.createElement('summary');
+      summary.style.cursor = 'pointer';
+      summary.textContent = number + ' — ' + name;
+      const text = document.createElement('p');
+      text.className = 'small-note';
+      text.textContent = description;
+      const ul = document.createElement('ul');
+      ul.className = 'small-note';
+      for (const module of modules) {
+        const li = document.createElement('li');
+        li.textContent = module;
+        ul.append(li);
+      }
+      const state = document.createElement('p');
+      state.className = 'small-note';
+      state.textContent = 'Statut : catalogue défini · intégration et tests à réaliser selon les capacités Android disponibles.';
+      details.append(summary, text, ul, state);
+      list.append(details);
+    }
+
+    const footer = document.createElement('p');
+    footer.className = 'small-note';
+    footer.textContent = 'Limite importante : une application Android ordinaire ne peut pas inspecter librement les données privées des autres applications ni garantir une protection antivirus système complète.';
+    section.append(heading, intro, list, footer);
+    panel.append(section);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installGraphenePrograms, { once: true });
+  } else {
+    installGraphenePrograms();
+  };
+
 })();
