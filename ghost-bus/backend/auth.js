@@ -51,4 +51,43 @@ function verifyBearerToken(header, env = process.env, nowSeconds = Math.floor(Da
   return { sub: claims.sub, claims };
 }
 
-module.exports = { verifyBearerToken };
+
+let remoteJwks;
+let remoteJwksUrl;
+
+async function verifySupabaseBearerToken(header, env = process.env) {
+  if (typeof env.SUPABASE_URL !== 'string' || !/^https:\/\//.test(env.SUPABASE_URL)) {
+    throw Object.assign(new Error('SUPABASE_URL doit être configurée pour vérifier les sessions Supabase.'), { status: 503 });
+  }
+  if (typeof header !== 'string' || header.length > 8192) throw unauthorized();
+  const match = /^Bearer ([A-Za-z0-9._~-]+)$/.exec(header);
+  if (!match) throw unauthorized();
+  const issuer = env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1';
+  const jwksUrl = issuer + '/.well-known/jwks.json';
+  try {
+    const { createRemoteJWKSet, jwtVerify } = await import('jose');
+    if (!remoteJwks || remoteJwksUrl !== jwksUrl) {
+      remoteJwks = createRemoteJWKSet(new URL(jwksUrl));
+      remoteJwksUrl = jwksUrl;
+    }
+    const { payload } = await jwtVerify(match[1], remoteJwks, {
+      issuer,
+      audience: 'authenticated',
+      algorithms: ['ES256', 'RS256', 'EdDSA']
+    });
+    if (typeof payload.sub !== 'string' || !payload.sub.trim() || payload.sub.length > 256) {
+      throw unauthorized('Sujet du jeton Supabase invalide.');
+    }
+    return { sub: payload.sub, claims: payload };
+  } catch (error) {
+    if (error.status) throw error;
+    if (error.code === 'ERR_JWKS_NO_MATCHING_KEY' || error.code === 'ERR_JWT_EXPIRED' ||
+        error.code === 'ERR_JWS_SIGNATURE_VERIFICATION_FAILED' || error.code === 'ERR_JWT_CLAIM_VALIDATION_FAILED') {
+      throw unauthorized('Session Supabase invalide ou expirée.');
+    }
+    throw Object.assign(new Error('Impossible de vérifier la session Supabase. Vérifie la configuration des clés JWT.'), { status: 503 });
+  }
+}
+
+module.exports = { verifyBearerToken, verifySupabaseBearerToken };
+
