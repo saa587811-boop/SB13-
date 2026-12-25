@@ -31,6 +31,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Test NYX backend authentication
+        run: node --test ghost-bus/backend/*.test.js
       - name: Stage standalone Ghost Bus interface
         run: |
           mkdir -p android/app/src/main/assets
