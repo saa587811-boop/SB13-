@@ -2,9 +2,9 @@ name: GHOST BUS NYX AI — Contrôles
 
 on:
   push:
-    branches: [main, sb13-v1-improvements, feature/ghost-bus-independent-api, feature/ghost-bus-supabase-integration]
+    branches: [main, sb13-v1-improvements, feature/ghost-bus-independent-api, feature/ghost-bus-supabase-integration, feature/nyx-module-progress-registry]
   pull_request:
-    branches: [main, feature/ghost-bus-independent-api]
+    branches: [main, feature/ghost-bus-independent-api, feature/ghost-bus-supabase-integration]
 
 permissions:
   contents: read
