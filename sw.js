@@ -12,7 +12,7 @@ const SHELL=[
   '/v12.css?v=16',
   '/v2027.css?v=2',
   '/security-shield.js?v=2',
-  '/sb13-suite.js?v=2'
+  '/ghost-bus-nyx-ai-suite.js?v=2'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil(
