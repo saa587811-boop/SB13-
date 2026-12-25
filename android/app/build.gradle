@@ -4,17 +4,16 @@ plugins {
 }
 
 android {
-    // Keep the historical package so Android can update existing installations.
-    // The launcher label remains Ghost Bus NYX AI in AndroidManifest.xml.
-    namespace 'com.sb13.app'
+    // Independent Android identity for Ghost Bus NYX AI.
+    namespace 'com.ghostbus.nyxai'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.sb13.app'
+        applicationId 'com.ghostbus.nyxai'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '1.0.1'
+        versionCode 3
+        versionName '1.0.2'
     }
 
     compileOptions {
