@@ -190,7 +190,9 @@ class MainActivity : Activity() {
 
         setContentView(rootLayout)
 
-        webView.addJavascriptInterface(GhostBusSecurityBridge(), "GhostBusSecurity")
+        val securityBridge = GhostBusSecurityBridge()
+        webView.addJavascriptInterface(securityBridge, "GhostBusSecurity")
+        webView.addJavascriptInterface(securityBridge, "SB13Security")
 
         setupWebChromeClient()
         setupWebViewClient()
