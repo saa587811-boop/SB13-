@@ -1,7 +1,8 @@
 'use strict';
 
 const http = require('node:http');
-const { generate, configuredEngines } = require('./nyx-engine-manager');
+const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
+const { verifyBearerToken } = require('./auth');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -35,7 +36,7 @@ function send(res, status, value, headers = {}) {
 
 function originHeaders(req) {
   const origin = req.headers.origin;
-  if (!origin) return { ok: true, headers: {} }; // Native Capacitor requests may omit Origin.
+  if (!origin) return { ok: true, headers: {} }; // Native requests are authenticated with a bearer token.
   if (!allowedOrigins.has(origin)) return { ok: false, headers: {} };
   return {
     ok: true,
@@ -75,16 +76,13 @@ function readJson(req) {
   });
 }
 
-function clientKey(req) {
-  // Render terminates the public connection and supplies the original client address.
+function clientKey(req, subject) {
   const forwarded = req.headers['x-forwarded-for'];
-  // The trusted reverse proxy appends the client address at the end of X-Forwarded-For.
-  // Using the first entry would let a caller spoof its rate-limit identity.
   if (typeof forwarded === 'string' && forwarded.trim()) {
     const chain = forwarded.split(',').map(value => value.trim()).filter(Boolean);
-    if (chain.length) return chain[chain.length - 1];
+    if (chain.length) return subject + ':' + chain[chain.length - 1];
   }
-  return req.socket.remoteAddress || 'unknown';
+  return subject + ':' + (req.socket.remoteAddress || 'unknown');
 }
 
 function isRateLimited(key) {
@@ -93,15 +91,17 @@ function isRateLimited(key) {
   if (!item || item.resetAt <= now) item = { count: 0, resetAt: now + WINDOW_MS };
   item.count += 1;
   attempts.set(key, item);
-
-  // Bound memory even if requests arrive with many distinct source addresses.
   if (attempts.size > 5000) {
-    for (const [ip, entry] of attempts) {
-      if (entry.resetAt <= now) attempts.delete(ip);
+    for (const [identity, entry] of attempts) {
+      if (entry.resetAt <= now) attempts.delete(identity);
     }
     while (attempts.size > 5000) attempts.delete(attempts.keys().next().value);
   }
   return item.count > RATE_LIMIT;
+}
+
+function authenticate(req) {
+  return verifyBearerToken(req.headers.authorization);
 }
 
 function validateMessages(body) {
@@ -146,19 +146,32 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { ok: true, service: 'Ghost Bus NYX AI API' }, cors.headers);
   }
   if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
-    const engines = configuredEngines();
-    return send(res, 200, {
-      configured: engines.length > 0,
-      identity: 'NYX AI',
-      routing: 'ordered-failover',
-      engines: engines.map(engine => ({ provider: engine.name, model: engine.model }))
-    }, cors.headers);
+    try {
+      authenticate(req);
+      const engines = configuredEngines();
+      return send(res, 200, {
+        configured: engines.length > 0,
+        identity: 'NYX AI',
+        routing: 'smart-priority-with-circuit-breaker',
+        engines: engines.map(engine => ({
+          provider: engine.name, model: engine.model, ...getEngineHealth(engine.name)
+        }))
+      }, cors.headers);
+    } catch (error) {
+      return send(res, error.status || 401, { error: error.message }, cors.headers);
+    }
   }
   if (req.method !== 'POST' || url.pathname !== '/api/nyx/chat') {
     return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
   }
 
-  if (isRateLimited(clientKey(req))) {
+  let identity;
+  try {
+    identity = authenticate(req);
+  } catch (error) {
+    return send(res, error.status || 401, { error: error.message }, cors.headers);
+  }
+  if (isRateLimited(clientKey(req, identity.sub))) {
     return send(res, 429, { error: 'Trop de demandes. Réessaie dans quelques minutes.' }, cors.headers);
   }
 
@@ -174,9 +187,7 @@ const server = http.createServer(async (req, res) => {
     }, cors.headers);
   } catch (error) {
     const status = error.status || 500;
-    if (status >= 500) {
-      console.error('NYX request failed:', error.message);
-    }
+    if (status >= 500) console.error('NYX request failed:', error.message);
     return send(res, status, {
       error: status === 503
         ? error.message
