@@ -2,42 +2,58 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
-const { verifyBearerToken } = require('./auth');
+const { verifyBearerToken, getSupabaseConfig } = require('./auth');
 
-const secret = 'test-secret-that-is-at-least-thirty-two-characters';
-const now = 1_800_000_000;
+const token = 'eyJhbGciOiJIUzI1NiJ9.' + 'x'.repeat(24) + '.signature';
+const env = {
+  SUPABASE_URL: 'https://example-project.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test_key'
+};
 
-function token(claims, key = secret, header = { alg: 'HS256', typ: 'JWT' }) {
-  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
-  const first = encode(header);
-  const second = encode(claims);
-  const signature = crypto.createHmac('sha256', key).update(first + '.' + second).digest('base64url');
-  return 'Bearer ' + first + '.' + second + '.' + signature;
-}
-
-test('accepts a correctly signed, unexpired user token', () => {
-  const result = verifyBearerToken(token({ sub: 'user-123', exp: now + 60 }), { NYX_JWT_SECRET: secret }, now);
+test('accepts a user token validated by Supabase Auth', async () => {
+  let request;
+  const result = await verifyBearerToken('Bearer ' + token, env, async (url, options) => {
+    request = { url, options };
+    return { ok: true, status: 200, json: async () => ({ id: 'user-123', email: 'user@example.test' }) };
+  });
   assert.equal(result.sub, 'user-123');
+  assert.equal(request.url, 'https://example-project.supabase.co/auth/v1/user');
+  assert.equal(request.options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
+  assert.equal(request.options.headers.Authorization, 'Bearer ' + token);
+  assert.equal(request.options.redirect, 'error');
 });
 
-test('rejects a missing or invalid bearer token', () => {
-  assert.throws(() => verifyBearerToken('', { NYX_JWT_SECRET: secret }, now), { status: 401 });
-  assert.throws(() => verifyBearerToken(token({ sub: 'user-123', exp: now + 60 }, 'wrong-secret'), { NYX_JWT_SECRET: secret }, now), { status: 401 });
+test('rejects missing and malformed bearer tokens without calling Supabase', async () => {
+  let called = false;
+  const fetchMock = async () => { called = true; };
+  await assert.rejects(verifyBearerToken('', env, fetchMock), { status: 401 });
+  await assert.rejects(verifyBearerToken('Bearer short', env, fetchMock), { status: 401 });
+  assert.equal(called, false);
 });
 
-test('rejects expired tokens and tokens without a subject', () => {
-  assert.throws(() => verifyBearerToken(token({ sub: 'user-123', exp: now }), { NYX_JWT_SECRET: secret }, now), { status: 401 });
-  assert.throws(() => verifyBearerToken(token({ exp: now + 60 }), { NYX_JWT_SECRET: secret }, now), { status: 401 });
+test('rejects tokens refused by Supabase Auth', async () => {
+  await assert.rejects(
+    verifyBearerToken('Bearer ' + token, env, async () => ({ ok: false, status: 401 })),
+    { status: 401 }
+  );
 });
 
-test('rejects algorithm confusion and wrong issuer or audience', () => {
-  assert.throws(() => verifyBearerToken(token({ sub: 'u', exp: now + 60 }, secret, { alg: 'none' }), { NYX_JWT_SECRET: secret }, now), { status: 401 });
-  const good = token({ sub: 'u', exp: now + 60, iss: 'other', aud: 'app' });
-  assert.throws(() => verifyBearerToken(good, { NYX_JWT_SECRET: secret, NYX_JWT_ISSUER: 'expected' }, now), { status: 401 });
-  assert.throws(() => verifyBearerToken(good, { NYX_JWT_SECRET: secret, NYX_JWT_AUDIENCE: 'expected' }, now), { status: 401 });
+test('fails closed when Supabase configuration is missing or unsafe', async () => {
+  await assert.rejects(verifyBearerToken('Bearer ' + token, {}, async () => {}), { status: 503 });
+  assert.throws(() => getSupabaseConfig({ SUPABASE_URL: 'http://example.com', SUPABASE_PUBLISHABLE_KEY: 'key' }), { status: 503 });
+  assert.throws(() => getSupabaseConfig({ SUPABASE_URL: 'https://example.com?token=secret', SUPABASE_PUBLISHABLE_KEY: 'key' }), { status: 503 });
 });
 
-test('fails closed when the server secret is missing or too short', () => {
-  assert.throws(() => verifyBearerToken(token({ sub: 'u', exp: now + 60 }), {}, now), { status: 503 });
+test('returns a service error when Supabase cannot be reached', async () => {
+  await assert.rejects(
+    verifyBearerToken('Bearer ' + token, env, async () => { throw new Error('network down'); }),
+    { status: 503 }
+  );
+});
+
+test('rejects malformed successful responses from Supabase', async () => {
+  await assert.rejects(
+    verifyBearerToken('Bearer ' + token, env, async () => ({ ok: true, status: 200, json: async () => ({}) })),
+    { status: 401 }
+  );
 });
