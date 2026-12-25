@@ -13,9 +13,9 @@
   const menu = $('sb13-menu-grid');
   if (menu && !menu.querySelector('[href="#sb13-music"]')) {
     const entries = [
-      ['♫','SB13 Music','Musique libre et sous licence','#sb13-music'],
-      ['▣','SB13 Video','Vidéos et médias','#sb13-video'],
-      ['⌁','SB13 System','État du service et diagnostic','#sb13-system']
+      ['♫','Ghost Bus NYX AI Music','Musique libre et sous licence','#sb13-music'],
+      ['▣','Ghost Bus NYX AI Video','Vidéos et médias','#sb13-video'],
+      ['⌁','Ghost Bus NYX AI System','État du service et diagnostic','#sb13-system']
     ];
     for (const [icon,title,sub,href] of entries) {
       const a=create('a','sb13-menu-tile'); a.href=href;
@@ -29,7 +29,7 @@
   const menuSection=menu?.closest('section');
   if(!menuSection || $('sb13-music')) return;
   const panels=document.createElement('div');
-  panels.innerHTML='<section class="sb13-suite-panel" id="sb13-music"><h2>♫ SB13 Music</h2><p>Recherche des fichiers audio publiés sur Wikimedia Commons. Consulte la licence et les conditions d’attribution avant toute réutilisation.</p><form class="sb13-suite-row" id="sb13-music-form"><input id="sb13-music-query" type="search" placeholder="Artiste, titre ou style musical" required maxlength="100"><button>Rechercher</button></form><div class="sb13-suite-status" id="sb13-music-status" role="status" aria-live="polite"></div><div id="sb13-music-results"></div></section><section class="sb13-suite-panel" id="sb13-video"><h2>▣ SB13 Video</h2><p>Recherche et lecture de vidéos disponibles sur Wikimedia Commons. Vérifie les droits de chaque fichier avant de le republier.</p><form class="sb13-suite-row" id="sb13-video-form"><input id="sb13-video-query" type="search" placeholder="Rechercher une vidéo" required maxlength="100"><button>Rechercher</button></form><div class="sb13-suite-status" id="sb13-video-status" role="status" aria-live="polite"></div><div id="sb13-video-results"></div></section><section class="sb13-suite-panel" id="sb13-system"><h2>⌁ SB13 System</h2><p>État du serveur et contrôles accessibles depuis ce navigateur. Ce diagnostic ne remplace pas un audit de sécurité.</p><div class="sb13-suite-grid"><div class="sb13-suite-mini"><strong>Serveur SB13</strong><span id="sb13-system-server">Vérification en attente…</span></div><div class="sb13-suite-mini"><strong>Connexion</strong><span id="sb13-system-connection">—</span></div><div class="sb13-suite-mini"><strong>HTTPS</strong><span id="sb13-system-https">—</span></div><div class="sb13-suite-mini"><strong>Stockage navigateur</strong><span id="sb13-system-storage">—</span></div></div><p class="sb13-suite-status" id="sb13-system-status" role="status" aria-live="polite"></p><button type="button" id="sb13-system-refresh">Actualiser le diagnostic</button></section>';
+  panels.innerHTML='<section class="sb13-suite-panel" id="sb13-music"><h2>♫ Ghost Bus NYX AI Music</h2><p>Recherche des fichiers audio publiés sur Wikimedia Commons. Consulte la licence et les conditions d’attribution avant toute réutilisation.</p><form class="sb13-suite-row" id="sb13-music-form"><input id="sb13-music-query" type="search" placeholder="Artiste, titre ou style musical" required maxlength="100"><button>Rechercher</button></form><div class="sb13-suite-status" id="sb13-music-status" role="status" aria-live="polite"></div><div id="sb13-music-results"></div></section><section class="sb13-suite-panel" id="sb13-video"><h2>▣ Ghost Bus NYX AI Video</h2><p>Recherche et lecture de vidéos disponibles sur Wikimedia Commons. Vérifie les droits de chaque fichier avant de le republier.</p><form class="sb13-suite-row" id="sb13-video-form"><input id="sb13-video-query" type="search" placeholder="Rechercher une vidéo" required maxlength="100"><button>Rechercher</button></form><div class="sb13-suite-status" id="sb13-video-status" role="status" aria-live="polite"></div><div id="sb13-video-results"></div></section><section class="sb13-suite-panel" id="sb13-system"><h2>⌁ Ghost Bus NYX AI System</h2><p>État du serveur et contrôles accessibles depuis ce navigateur. Ce diagnostic ne remplace pas un audit de sécurité.</p><div class="sb13-suite-grid"><div class="sb13-suite-mini"><strong>Serveur Ghost Bus NYX AI</strong><span id="sb13-system-server">Vérification en attente…</span></div><div class="sb13-suite-mini"><strong>Connexion</strong><span id="sb13-system-connection">—</span></div><div class="sb13-suite-mini"><strong>HTTPS</strong><span id="sb13-system-https">—</span></div><div class="sb13-suite-mini"><strong>Stockage navigateur</strong><span id="sb13-system-storage">—</span></div></div><p class="sb13-suite-status" id="sb13-system-status" role="status" aria-live="polite"></p><button type="button" id="sb13-system-refresh">Actualiser le diagnostic</button></section>';
   menuSection.insertAdjacentElement('afterend',panels);
   function externalSearch(q,engine){
     const urls={Google:'https://www.google.com/search?q=',DuckDuckGo:'https://duckduckgo.com/?q=',Bing:'https://www.bing.com/search?q='};
@@ -44,7 +44,7 @@
     for(const name of ['Google','DuckDuckGo','Bing']){const o=create('option','',name);o.value=name;select.append(o);}
     const btn=create('button','','Rechercher');form.append(input,select,btn);
     form.addEventListener('submit',e=>{e.preventDefault();externalSearch(input.value.trim(),select.value);});
-    box.append(form,create('p','small-note','La recherche s’ouvre sur le moteur choisi. SB13 ne contourne pas les accès privés et ne collecte pas les données des sites.'));
+    box.append(form,create('p','small-note','La recherche s’ouvre sur le moteur choisi. Ghost Bus NYX AI ne contourne pas les accès privés et ne collecte pas les données des sites.'));
     searchPanel.append(box);
   }
   async function searchCommons(query,kind,resultsId,statusId){
