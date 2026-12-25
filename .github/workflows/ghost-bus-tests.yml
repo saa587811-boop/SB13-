@@ -1,0 +1,32 @@
+name: Ghost Bus engine tests
+
+on:
+  pull_request:
+    paths:
+      - 'ghost-bus-engine.js'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/ghost-bus-tests.yml'
+  push:
+    branches: [feature/ghost-bus-world-infinity]
+    paths:
+      - 'ghost-bus-engine.js'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/ghost-bus-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Ghost Bus engine syntax
+        run: node --check ghost-bus-engine.js
+      - name: Run unit tests
+        run: npm test
