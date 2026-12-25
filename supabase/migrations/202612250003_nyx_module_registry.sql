@@ -30,7 +30,7 @@ values
  ('GHOST-REPORTS','GHOST BUS REPORTS','Mobilité','Enregistrement des signalements de bus fantôme.',true,true,false,false,'{"code":"ghost-bus/backend/server.js","note":"Route présente ; migration et secrets Supabase à configurer."}'),
  ('GHOST-GPS-HISTORY','GHOST GPS HISTORY','Mobilité','Historique des observations GPS soumises par les utilisateurs.',true,true,false,false,'{"code":"ghost-bus/backend/server.js","note":"Route présente ; aucune télémétrie opérateur automatique confirmée."}'),
  ('SUPABASE-AUTH','SUPABASE AUTH','Infrastructure','Authentification Supabase raccordée au backend Render.',true,true,false,false,'{"code":"ghost-bus/www/supabase-auth.js","note":"Code présent ; URL et clé publique de démonstration à remplacer, secrets Render à configurer."}'),
- ('NYX-GEO','NYX GEO','Géospatial','Cartographie et données géographiques.',true,true,false,false,'{"note":"Travaux GEO référencés dans les PR ; intégration dans cette branche et tests à confirmer."}'),
+ ('NYX-GEO','NYX GEO','Géospatial','Cartographie et données géographiques.',true,false,false,false,'{"note":"Travaux GEO référencés dans les PR ; intégration dans cette branche et tests à confirmer."}'),
  ('NYX-SEARCH','NYX SEARCH INFINITY','Recherche','Recherche documentaire et multi-sources.',true,false,false,false,'{"note":"Présent au catalogue des travaux antérieurs ; présence dans cette branche non vérifiée."}'),
- ('GRAPHENE-SHIELD','NYX GRAPHENE SHIELD','Sécurité','Contrôles de sécurité et protections applicatives.',true,true,false,false,'{"note":"Code de sécurité présent dans les travaux du dépôt ; audit et tests de bout en bout à confirmer."}')
+ ('GRAPHENE-SHIELD','NYX GRAPHENE SHIELD','Sécurité','Contrôles de sécurité et protections applicatives.',true,false,false,false,'{"note":"Code de sécurité présent dans les travaux du dépôt ; audit et tests de bout en bout à confirmer."}')
 on conflict (module_code) do nothing;
