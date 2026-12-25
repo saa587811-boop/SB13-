@@ -2,7 +2,7 @@
 
 const http = require('node:http');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
-const { verifyBearerToken } = require('./auth');
+const { issueDeviceToken, verifyBearerToken } = require('./auth');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -132,7 +132,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, 400, { error: 'URL invalide.' });
   }
 
-  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat'];
+  const routes = ['/api/health', '/api/nyx/session', '/api/nyx/status', '/api/nyx/chat'];
   if (!routes.includes(url.pathname)) return send(res, 404, { error: 'Route introuvable.' });
 
   const cors = originHeaders(req);
@@ -144,6 +144,19 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return send(res, 200, { ok: true, service: 'Ghost Bus NYX AI API' }, cors.headers);
+  }
+  if (req.method === 'POST' && url.pathname === '/api/nyx/session') {
+    const key = clientKey(req, 'session');
+    if (isRateLimited(key) || (attempts.get(key)?.count || 0) > 10) {
+      return send(res, 429, { error: 'Trop de demandes de connexion. Réessaie dans quelques minutes.' }, cors.headers);
+    }
+    try {
+      const body = await readJson(req);
+      const token = issueDeviceToken(body.deviceId);
+      return send(res, 200, { token, tokenType: 'Bearer', expiresIn: 3600 }, cors.headers);
+    } catch (error) {
+      return send(res, error.status || 400, { error: error.message }, cors.headers);
+    }
   }
   if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
     try {

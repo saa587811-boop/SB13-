@@ -6,6 +6,17 @@ function unauthorized(message = 'Authentification requise.') {
   return Object.assign(new Error(message), { status: 401 });
 }
 
+function issueDeviceToken(deviceId, env = process.env, nowSeconds = Math.floor(Date.now() / 1000)) {
+  const secret = env.NYX_JWT_SECRET;
+  if (typeof secret !== 'string' || secret.length < 32) throw Object.assign(new Error('Authentification non configurée : NYX_JWT_SECRET doit contenir au moins 32 caractères.'), { status: 503 });
+  if (typeof deviceId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceId)) throw Object.assign(new Error('Identifiant appareil invalide.'), { status: 400 });
+  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const h = encode({ alg: 'HS256', typ: 'JWT' });
+  const p = encode({ sub: 'device:' + deviceId, iat: nowSeconds, exp: nowSeconds + 3600, iss: env.NYX_JWT_ISSUER || 'ghost-bus-nyx-ai', aud: env.NYX_JWT_AUDIENCE || 'ghost-bus-nyx-ai' });
+  const sig = crypto.createHmac('sha256', secret).update(h + '.' + p).digest('base64url');
+  return h + '.' + p + '.' + sig;
+}
+
 function verifyBearerToken(header, env = process.env, nowSeconds = Math.floor(Date.now() / 1000)) {
   const secret = env.NYX_JWT_SECRET;
   if (typeof secret !== 'string' || secret.length < 32) {
@@ -51,4 +62,4 @@ function verifyBearerToken(header, env = process.env, nowSeconds = Math.floor(Da
   return { sub: claims.sub, claims };
 }
 
-module.exports = { verifyBearerToken };
+module.exports = { issueDeviceToken, verifyBearerToken };
