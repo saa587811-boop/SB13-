@@ -34,11 +34,11 @@ jobs:
           node --check ghost-bus/www/supabase-auth.js
           node --check ghost-bus/www/supabase-config.js
           node --check ghost-bus/www/nyx-core.js
-          node --check ghost-bus/www/world-music.js
+          node --check ghost-bus/www/world-music.js\n          node --check ghost-bus/www/nyx-module-center.js
       - name: Check Supabase backend syntax
         run: |
           node --check ghost-bus/backend/auth.js
           node --check ghost-bus/backend/server.js
-          node --check ghost-bus/backend/supabase-store.js
+          node --check ghost-bus/backend/supabase-store.js\n          node --check ghost-bus/backend/nyx-module-registry.js
       - name: Test independent NYX backend
         run: npm test --prefix ghost-bus/backend
