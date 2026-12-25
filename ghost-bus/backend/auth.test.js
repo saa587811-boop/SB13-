@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const { verifyBearerToken } = require('./auth');
+const { issueDeviceToken, verifyBearerToken } = require('./auth');
 
 const secret = 'test-secret-that-is-at-least-thirty-two-characters';
 const now = 1_800_000_000;
@@ -40,4 +40,17 @@ test('rejects algorithm confusion and wrong issuer or audience', () => {
 
 test('fails closed when the server secret is missing or too short', () => {
   assert.throws(() => verifyBearerToken(token({ sub: 'u', exp: now + 60 }), {}, now), { status: 503 });
+});
+
+test('issues a short-lived signed token for a valid device id', () => {
+  const deviceId = '123e4567-e89b-42d3-a456-426614174000';
+  const issued = issueDeviceToken(deviceId, { NYX_JWT_SECRET: secret }, now);
+  const verified = verifyBearerToken('Bearer ' + issued, { NYX_JWT_SECRET: secret }, now);
+  assert.equal(verified.sub, 'device:' + deviceId);
+  assert.equal(verified.claims.exp, now + 3600);
+});
+
+test('refuses device tokens without a server-side signing secret or valid device id', () => {
+  assert.throws(() => issueDeviceToken('123e4567-e89b-42d3-a456-426614174000', {}, now), { status: 503 });
+  assert.throws(() => issueDeviceToken('not-a-device-id', { NYX_JWT_SECRET: secret }, now), { status: 400 });
 });
