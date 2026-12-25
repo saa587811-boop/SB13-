@@ -1,4 +1,4 @@
-package com.ghostbus.nyxai
+package com.nyx.ai
 
 import android.Manifest
 import android.app.Activity
