@@ -11,6 +11,10 @@ const DEFAULT_INSTRUCTIONS = [
   'Si une information temps réel ne vient pas d’une source fiable connectée, dis-le clairement.'
 ].join(' ');
 
+const FAILURE_THRESHOLD = 2;
+const COOLDOWN_MS = 30_000;
+const health = new Map();
+
 function configuredEngines(env = process.env) {
   const requested = (env.NYX_ENGINE_ORDER || 'openai,anthropic,google')
     .split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
@@ -24,6 +28,50 @@ function configuredEngines(env = process.env) {
     configs[name].key && configs[name].model &&
     requested.indexOf(name) === index
   ).map(name => ({ name, ...configs[name] }));
+}
+
+function stateFor(name) {
+  return health.get(name) || { failures: 0, openUntil: 0, lastSuccessAt: null, lastFailureAt: null };
+}
+
+function recordSuccess(name) {
+  health.set(name, { failures: 0, openUntil: 0, lastSuccessAt: Date.now(), lastFailureAt: stateFor(name).lastFailureAt });
+}
+
+function recordFailure(name) {
+  const previous = stateFor(name);
+  const failures = previous.failures + 1;
+  health.set(name, {
+    failures,
+    openUntil: failures >= FAILURE_THRESHOLD ? Date.now() + COOLDOWN_MS : 0,
+    lastSuccessAt: previous.lastSuccessAt,
+    lastFailureAt: Date.now()
+  });
+}
+
+function getEngineHealth(name) {
+  const state = stateFor(name);
+  return {
+    state: state.openUntil > Date.now() ? 'cooldown' : 'available',
+    consecutiveFailures: state.failures,
+    lastSuccessAt: state.lastSuccessAt,
+    lastFailureAt: state.lastFailureAt
+  };
+}
+
+function resetEngineHealth() {
+  health.clear();
+}
+
+function routeEngines(engines) {
+  const now = Date.now();
+  return engines.map((engine, index) => ({ engine, index, state: stateFor(engine.name) }))
+    .sort((a, b) => {
+      const aOpen = a.state.openUntil > now;
+      const bOpen = b.state.openUntil > now;
+      if (aOpen !== bOpen) return aOpen ? 1 : -1;
+      return a.index - b.index;
+    }).map(item => item.engine);
 }
 
 function buildRequest(engine, messages, signal) {
@@ -55,11 +103,10 @@ function buildRequest(engine, messages, signal) {
       signal
     });
   }
-  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(engine.model) + ':generateContent?key=' + encodeURIComponent(engine.key);
-  return fetch(endpoint, {
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(engine.model) + ':generateContent', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': engine.key },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: DEFAULT_INSTRUCTIONS }] },
       contents: messages.map(message => ({
@@ -95,7 +142,8 @@ async function runEngine(engine, messages, timeoutMs = 45000) {
     if (!response.ok) {
       const error = new Error('Moteur ' + engine.name + ' indisponible (' + response.status + ').');
       error.status = response.status;
-      error.retryable = response.status === 429 || response.status >= 500;
+      error.retryable = response.status === 408 || response.status === 409 ||
+        response.status === 425 || response.status === 429 || response.status >= 500;
       throw error;
     }
     const text = extractText(engine.name, data);
@@ -126,19 +174,20 @@ async function generate(messages, env = process.env) {
     throw error;
   }
   const failures = [];
-  for (const engine of engines) {
+  for (const engine of routeEngines(engines)) {
     try {
-      return await runEngine(engine, messages);
+      const result = await runEngine(engine, messages);
+      recordSuccess(engine.name);
+      return result;
     } catch (error) {
-      failures.push({ engine: engine.name, message: error.message });
-      // Each provider has its own credentials, model and API contract.
-      // Continue to the next configured provider even after a provider-specific 4xx error.
+      recordFailure(engine.name);
+      failures.push({ engine: engine.name, message: error.message, retryable: error.retryable === true });
     }
   }
   const error = new Error('Tous les moteurs NYX configurés sont momentanément indisponibles.');
   error.status = 503;
-  error.failures = failures;
+  error.failures = failures.map(item => ({ engine: item.engine, retryable: item.retryable }));
   throw error;
 }
 
-module.exports = { configuredEngines, generate };
+module.exports = { configuredEngines, generate, getEngineHealth, resetEngineHealth };
