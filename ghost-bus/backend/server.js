@@ -4,6 +4,7 @@ const http = require('node:http');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
 const { verifyBearerToken, verifySupabaseBearerToken } = require('./auth');
 const { createGhostReport, ghostReportBelongsToUser, createGhostObservation } = require('./supabase-store');
+const { listNYXModules, updateNYXModule } = require('./nyx-module-registry');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -134,7 +135,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, 400, { error: 'URL invalide.' });
   }
 
-  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat', '/api/ghost/reports', '/api/ghost/observations'];
+  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat', '/api/nyx/modules', '/api/ghost/reports', '/api/ghost/observations'];
   if (!routes.includes(url.pathname)) return send(res, 404, { error: 'Route introuvable.' });
 
   const cors = originHeaders(req);
@@ -161,6 +162,31 @@ const server = http.createServer(async (req, res) => {
       }, cors.headers);
     } catch (error) {
       return send(res, error.status || 401, { error: error.message }, cors.headers);
+    }
+  }
+
+  if (url.pathname === '/api/nyx/modules') {
+    if (!['GET', 'PATCH'].includes(req.method)) {
+      return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
+    }
+    try {
+      const identity = await authenticate(req);
+      if (req.method === 'GET') {
+        const modules = await listNYXModules();
+        return send(res, 200, { ok: true, modules, limit: 500 }, cors.headers);
+      }
+      if (!process.env.NYX_REGISTRY_ADMIN_SUBJECT ||
+          identity.sub !== process.env.NYX_REGISTRY_ADMIN_SUBJECT) {
+        return send(res, 403, { error: 'Modification réservée à l’administrateur du registre NYX.' }, cors.headers);
+      }
+      const body = await readJson(req);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return send(res, 400, { error: 'Mise à jour invalide.' }, cors.headers);
+      }
+      const module = await updateNYXModule(body.moduleCode, body.status || {}, identity.sub);
+      return send(res, 200, { ok: true, module }, cors.headers);
+    } catch (error) {
+      return send(res, error.status || 503, { error: error.message || 'Registre NYX indisponible.' }, cors.headers);
     }
   }
 
