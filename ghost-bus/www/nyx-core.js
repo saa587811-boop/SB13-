@@ -30,17 +30,33 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
-  // Configure the real identity provider in the app bootstrap. Never put signing secrets in the APK.
+  // A short-lived device token is issued by Render. No signing secret is embedded in the APK.
+  const DEVICE_KEY = 'ghostbus.nyx.device.v1';
+  const TOKEN_KEY = 'ghostbus.nyx.session.v1';
   async function getAccessToken() {
-    const auth = window.GHOST_BUS_NYX_AUTH;
-    if (!auth || typeof auth.getAccessToken !== 'function') {
-      throw new Error('Connexion NYX non configurée : le fournisseur de compte doit fournir un jeton utilisateur.');
+    try {
+      const saved = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null');
+      if (saved && typeof saved.token === 'string' && saved.expiresAt > Date.now() + 60000) return saved.token;
+    } catch {}
+    let deviceId = localStorage.getItem(DEVICE_KEY);
+    if (!deviceId) {
+      if (!crypto.randomUUID) throw new Error('Cet appareil ne permet pas de créer une session sécurisée.');
+      deviceId = crypto.randomUUID();
+      localStorage.setItem(DEVICE_KEY, deviceId);
     }
-    const token = await auth.getAccessToken();
-    if (typeof token !== 'string' || token.length < 20 || token.length > 8192) {
-      throw new Error('Session expirée ou jeton utilisateur invalide. Reconnecte-toi.');
+    const response = await fetch(NYX_API_BASE + '/api/nyx/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      body: JSON.stringify({ deviceId })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || typeof data.token !== 'string') {
+      throw new Error(data.error || 'Connexion au serveur NYX impossible (' + response.status + ').');
     }
-    return token;
+    const expiresAt = Date.now() + Math.max(60, Number(data.expiresIn) || 3600) * 1000;
+    localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: data.token, expiresAt }));
+    return data.token;
   }
 
   // Render service slug to create/rename in the Render dashboard.
