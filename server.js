@@ -159,11 +159,14 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
   const nyxCorsPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
+  const configuredNyxOrigins = (process.env.NYX_ALLOWED_ORIGINS || '')
+    .split(',').map(value => value.trim()).filter(Boolean);
   const nyxAllowedOrigins = new Set([
-    'https://sb13-app.onrender.com',
+    'https://sb13-app.onrender.com', // legacy host retained during migration
     'capacitor://localhost',
     'http://localhost',
-    'https://localhost'
+    'https://localhost',
+    ...configuredNyxOrigins
   ]);
   const requestOrigin = req.headers.origin;
   const nyxOriginAllowed = typeof requestOrigin === 'string' && nyxAllowedOrigins.has(requestOrigin);
