@@ -1,10 +1,10 @@
 'use strict';
-const CACHE='sb13-shell-v18-unified';
+const CACHE='ghost-bus-nyx-ai-shell-v1';
 const SHELL=[
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icons/sb13.svg?v=3',
+  '/icons/ghost-bus-nyx-ai.svg?v=3',
   '/v3.css?v=3',
   '/v3.js?v=3',
   '/v4.css?v=6',
@@ -12,7 +12,7 @@ const SHELL=[
   '/v12.css?v=16',
   '/v2027.css?v=2',
   '/security-shield.js?v=2',
-  '/sb13-suite.js?v=2'
+  '/ghost-bus-nyx-ai-suite.js?v=2'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil(

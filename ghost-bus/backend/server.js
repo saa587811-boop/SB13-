@@ -2,7 +2,8 @@
 
 const http = require('node:http');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
-const { verifyBearerToken } = require('./auth');
+const { verifyBearerToken, verifySupabaseBearerToken } = require('./auth');
+const { createGhostReport, ghostReportBelongsToUser, createGhostObservation } = require('./supabase-store');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -100,7 +101,8 @@ function isRateLimited(key) {
   return item.count > RATE_LIMIT;
 }
 
-function authenticate(req) {
+async function authenticate(req) {
+  if (process.env.SUPABASE_URL) return verifySupabaseBearerToken(req.headers.authorization);
   return verifyBearerToken(req.headers.authorization);
 }
 
@@ -132,7 +134,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, 400, { error: 'URL invalide.' });
   }
 
-  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat'];
+  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat', '/api/ghost/reports', '/api/ghost/observations'];
   if (!routes.includes(url.pathname)) return send(res, 404, { error: 'Route introuvable.' });
 
   const cors = originHeaders(req);
@@ -147,7 +149,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
     try {
-      authenticate(req);
+      await authenticate(req);
       const engines = configuredEngines();
       return send(res, 200, {
         configured: engines.length > 0,
@@ -161,13 +163,130 @@ const server = http.createServer(async (req, res) => {
       return send(res, error.status || 401, { error: error.message }, cors.headers);
     }
   }
+
+  if (url.pathname === '/api/ghost/reports') {
+    if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
+    let identity;
+    try {
+      identity = await authenticate(req);
+      if (isRateLimited(clientKey(req, identity.sub))) return send(res, 429, { error: 'Trop de signalements. Réessaie plus tard.' }, cors.headers);
+      const body = await readJson(req);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'Contenu du signalement invalide.' }, cors.headers);
+      const allowedReasons = new Set(['annonce_disparue', 'vehicule_non_present', 'position_incoherente', 'non_precise']);
+      const reason = typeof body.reason === 'string' ? body.reason.trim() : 'non_precise';
+      const report = {
+        line: typeof body.line === 'string' ? body.line.trim().slice(0, 40) : '',
+        vehicle_id: typeof body.vehicleId === 'string' ? body.vehicleId.trim().slice(0, 80) || null : null,
+        stop_name: typeof body.stopName === 'string' ? body.stopName.trim().slice(0, 120) : '',
+        occurred_at: typeof body.occurredAt === 'string' ? body.occurredAt : '',
+        reason,
+        details: typeof body.details === 'string' ? body.details.trim().slice(0, 1000) : ''
+      };
+      const occurredAtMs = Date.parse(report.occurred_at);
+      if (!report.line || !report.stop_name || !Number.isFinite(occurredAtMs) ||
+          occurredAtMs > Date.now() + 5 * 60 * 1000 || !allowedReasons.has(report.reason)) {
+        return send(res, 400, { error: 'Ligne, arrêt, date ou motif du signalement invalide.' }, cors.headers);
+      }
+      const saved = await createGhostReport({ ...report, user_id: identity.sub });
+      return send(res, 201, { ok: true, report: saved }, cors.headers);
+    } catch (error) {
+      const status = error.status || 503;
+      return send(res, status, { error: status >= 500 ? 'Enregistrement indisponible : vérifie la configuration Supabase.' : error.message }, cors.headers);
+    }
+  }
+
+  if (url.pathname === '/api/ghost/observations') {
+    if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
+    try {
+      const identity = await authenticate(req);
+      if (isRateLimited(clientKey(req, identity.sub))) {
+        return send(res, 429, { error: 'Trop d’observations. Réessaie plus tard.' }, cors.headers);
+      }
+      const body = await readJson(req);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return send(res, 400, { error: 'Observation invalide.' }, cors.headers);
+      }
+      const modes = new Set(['bus', 'metro', 'tram', 'train', 'boat', 'other']);
+      const states = new Set(['present', 'missing', 'incoherent', 'unknown']);
+      const textField = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) || null : null;
+      const numberField = value => value === undefined || value === null || value === '' ? null : Number(value);
+      const validCoordinate = (value, min, max) => value === null || (Number.isFinite(value) && value >= min && value <= max);
+      const parseOptionalTimestamp = value => {
+        if (value === undefined || value === null || value === '') return null;
+        if (typeof value !== 'string') return undefined;
+        const timestamp = Date.parse(value);
+        return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : undefined;
+      };
+      const latitude = numberField(body.latitude);
+      const longitude = numberField(body.longitude);
+      const accuracy = numberField(body.accuracyM);
+      const observedAt = typeof body.observedAt === 'string' ? body.observedAt : '';
+      const observedAtMs = Date.parse(observedAt);
+      const scheduledAt = parseOptionalTimestamp(body.scheduledAt);
+      const announcedAt = parseOptionalTimestamp(body.announcedAt);
+      const transportMode = modes.has(body.transportMode) ? body.transportMode : 'bus';
+      const observationStatus = states.has(body.observationStatus) ? body.observationStatus : 'unknown';
+      const line = textField(body.line, 40);
+      if (!line || !Number.isFinite(observedAtMs) || observedAtMs > Date.now() + 5 * 60 * 1000 ||
+          !validCoordinate(latitude, -90, 90) || !validCoordinate(longitude, -180, 180) ||
+          ((latitude === null) !== (longitude === null)) ||
+          (accuracy !== null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 10000)) ||
+          scheduledAt === undefined || announcedAt === undefined) {
+        return send(res, 400, { error: 'Ligne, date, horaires, coordonnées GPS ou précision invalides.' }, cors.headers);
+      }
+      const delaySeconds = body.delaySeconds === undefined || body.delaySeconds === null
+        ? null : Number(body.delaySeconds);
+      if (delaySeconds !== null && (!Number.isInteger(delaySeconds) || delaySeconds < -86400 || delaySeconds > 604800)) {
+        return send(res, 400, { error: 'Retard ou avance invalide.' }, cors.headers);
+      }
+      let reportId = null;
+      if (body.reportId !== undefined && body.reportId !== null && body.reportId !== '') {
+        reportId = Number(body.reportId);
+        if (!Number.isSafeInteger(reportId) || reportId <= 0) {
+          return send(res, 400, { error: 'Référence de signalement invalide.' }, cors.headers);
+        }
+        if (!await ghostReportBelongsToUser(reportId, identity.sub)) {
+          return send(res, 403, { error: 'Ce signalement ne t’appartient pas.' }, cors.headers);
+        }
+      }
+      const observation = {
+        report_id: reportId,
+        user_id: identity.sub,
+        transport_mode: transportMode,
+        network: textField(body.network, 120),
+        operator: textField(body.operator, 120),
+        city: textField(body.city, 120),
+        region: textField(body.region, 120),
+        line,
+        vehicle_id: textField(body.vehicleId, 80),
+        trip_id: textField(body.tripId, 120),
+        stop_id: textField(body.stopId, 120),
+        observed_at: new Date(observedAtMs).toISOString(),
+        latitude,
+        longitude,
+        accuracy_m: accuracy,
+        scheduled_at: scheduledAt,
+        announced_at: announcedAt,
+        delay_seconds: delaySeconds,
+        observation_status: observationStatus,
+        source: 'user_report',
+        metadata: {}
+      };
+      const saved = await createGhostObservation(observation);
+      return send(res, 201, { ok: true, observation: saved }, cors.headers);
+    } catch (error) {
+      const status = error.status || 503;
+      return send(res, status, { error: status >= 500 ? 'Enregistrement indisponible : vérifie la configuration Supabase.' : error.message }, cors.headers);
+    }
+  }
+
   if (req.method !== 'POST' || url.pathname !== '/api/nyx/chat') {
     return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
   }
 
   let identity;
   try {
-    identity = authenticate(req);
+    identity = await authenticate(req);
   } catch (error) {
     return send(res, error.status || 401, { error: error.message }, cors.headers);
   }

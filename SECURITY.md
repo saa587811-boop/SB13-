@@ -1,4 +1,4 @@
-# SB13 Security Policy
+# Ghost Bus NYX AI — Security Policy
 
 ## Reporting a vulnerability
 

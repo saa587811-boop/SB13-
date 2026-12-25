@@ -1,4 +1,4 @@
-name: SB13 CodeQL security scan
+name: Ghost Bus NYX AI CodeQL security scan
 
 on:
   push:

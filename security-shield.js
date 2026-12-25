@@ -81,7 +81,7 @@
 
     const disclaimer = document.createElement('p');
     disclaimer.className = 'small-note';
-    disclaimer.textContent = 'Ces vérifications ne certifient pas la sécurité du téléphone. SB13 ne peut pas activer les protections Android ni confirmer que GrapheneOS est installé.';
+    disclaimer.textContent = 'Ces vérifications ne certifient pas la sécurité du téléphone. Ghost Bus NYX AI ne peut pas activer les protections Android ni confirmer que GrapheneOS est installé.';
     card.append(disclaimer);
 
     const controls = panel.querySelector('.v3-box');
@@ -131,7 +131,7 @@
     title.textContent = 'Scan réel du téléphone Android';
     const intro = document.createElement('p');
     intro.className = 'small-note';
-    intro.textContent = 'Contrôle local des réglages Android accessibles à SB13. Aucune donnée personnelle n’est envoyée.';
+    intro.textContent = 'Contrôle local des réglages Android accessibles à Ghost Bus NYX AI. Aucune donnée personnelle n’est envoyée.';
     const button = document.createElement('button');
     button.type = 'button';
     button.id = 'sb13-native-scan-button';
@@ -166,10 +166,11 @@
       summary.textContent = 'Analyse en cours…';
       button.disabled = true;
       try {
-        if (!window.SB13Security || typeof window.SB13Security.getDeviceSecurityReport !== 'function') {
-          throw new Error('Scan natif disponible uniquement dans l’application Android SB13 à jour.');
+        const nativeSecurity = window.GhostBusSecurity || window.SB13Security;
+        if (!nativeSecurity || typeof nativeSecurity.getDeviceSecurityReport !== 'function') {
+          throw new Error('Scan natif disponible uniquement dans l’application Android Ghost Bus NYX AI à jour.');
         }
-        const report = JSON.parse(window.SB13Security.getDeviceSecurityReport());
+        const report = JSON.parse(nativeSecurity.getDeviceSecurityReport());
         if (!report.available) throw new Error(report.error || 'Diagnostic indisponible.');
 
         addResult('Version Android', report.androidRelease + ' (API ' + report.androidSdk + ')', 'ok');

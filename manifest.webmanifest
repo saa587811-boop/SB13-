@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SB13",
-  "short_name": "SB13",
-  "description": "SB13 — ton réseau social pour partager, découvrir et rester connecté au monde.",
+  "name": "Ghost Bus NYX AI",
+  "short_name": "Ghost Bus",
+  "description": "Ghost Bus NYX AI — assistant de mobilité et transports.",
   "lang": "fr-FR",
   "start_url": "/",
   "scope": "/",
@@ -16,7 +16,7 @@
   ],
   "icons": [
     {
-      "src": "/icons/sb13.svg?v=2",
+      "src": "/icons/ghost-bus-nyx-ai.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SB13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ghost Bus NYX AI">
   <defs>
     <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ff5555"/>
@@ -14,5 +14,5 @@
   <path d="M92 154H420" stroke="#ffffff" stroke-opacity=".16" stroke-width="4"/>
   <text x="256" y="326" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="190" font-weight="900" letter-spacing="-13" fill="#f5f5f5">SB<tspan fill="url(#red)" filter="url(#glow)">13</tspan></text>
   <path d="M112 372H400" stroke="url(#red)" stroke-width="8" stroke-linecap="round"/>
-  <text x="256" y="420" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="9" fill="#bdbdbd">GHOSTGRAM V12</text>
+  <text x="256" y="420" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="9" fill="#bdbdbd">GHOST BUS NYX AI</text>
 </svg>

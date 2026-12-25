@@ -1,8 +1,8 @@
 {
-  "name": "sb13",
+  "name": "ghost-bus-nyx-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "Mini réseau social SB13",
+  "description": "Ghost Bus NYX AI — assistant de mobilité et transports",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -41,3 +41,26 @@ test('rejects algorithm confusion and wrong issuer or audience', () => {
 test('fails closed when the server secret is missing or too short', () => {
   assert.throws(() => verifyBearerToken(token({ sub: 'u', exp: now + 60 }), {}, now), { status: 503 });
 });
+
+test('requires a Supabase project URL when Supabase JWT verification is selected', async () => {
+  const { verifySupabaseBearerToken } = require('./auth');
+  await assert.rejects(verifySupabaseBearerToken('', {}), { status: 503 });
+});
+
+
+test('accepts only a canonical HTTPS Supabase project URL', () => {
+  const { getSupabaseIssuer } = require('./auth');
+  assert.equal(getSupabaseIssuer('https://project-ref.supabase.co'), 'https://project-ref.supabase.co/auth/v1');
+  assert.throws(() => getSupabaseIssuer('https://example.com'), { status: 503 });
+  assert.throws(() => getSupabaseIssuer('http://project-ref.supabase.co'), { status: 503 });
+  assert.throws(() => getSupabaseIssuer('https://project-ref.supabase.co.evil.example'), { status: 503 });
+  assert.throws(() => getSupabaseIssuer('https://user:pass@project-ref.supabase.co'), { status: 503 });
+});
+
+test('rejects Supabase JWT verification when the bearer header is missing', async () => {
+  const { verifySupabaseBearerToken } = require('./auth');
+  await assert.rejects(
+    verifySupabaseBearerToken('', { SUPABASE_URL: 'https://project-ref.supabase.co' }),
+    { status: 401 }
+  );
+});
