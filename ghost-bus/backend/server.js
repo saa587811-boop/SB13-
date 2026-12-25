@@ -3,7 +3,7 @@
 const http = require('node:http');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
 const { verifyBearerToken, verifySupabaseBearerToken } = require('./auth');
-const { createGhostReport, createGhostObservation } = require('./supabase-store');
+const { createGhostReport, ghostReportBelongsToUser, createGhostObservation } = require('./supabase-store');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -210,30 +210,47 @@ const server = http.createServer(async (req, res) => {
       const states = new Set(['present', 'missing', 'incoherent', 'unknown']);
       const textField = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) || null : null;
       const numberField = value => value === undefined || value === null || value === '' ? null : Number(value);
+      const validCoordinate = (value, min, max) => value === null || (Number.isFinite(value) && value >= min && value <= max);
+      const parseOptionalTimestamp = value => {
+        if (value === undefined || value === null || value === '') return null;
+        if (typeof value !== 'string') return undefined;
+        const timestamp = Date.parse(value);
+        return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : undefined;
+      };
       const latitude = numberField(body.latitude);
       const longitude = numberField(body.longitude);
       const accuracy = numberField(body.accuracyM);
-      const validCoordinate = (value, min, max) => value === null || (Number.isFinite(value) && value >= min && value <= max);
       const observedAt = typeof body.observedAt === 'string' ? body.observedAt : '';
       const observedAtMs = Date.parse(observedAt);
-      const scheduledAt = typeof body.scheduledAt === 'string' && body.scheduledAt ? body.scheduledAt : null;
-      const announcedAt = typeof body.announcedAt === 'string' && body.announcedAt ? body.announcedAt : null;
+      const scheduledAt = parseOptionalTimestamp(body.scheduledAt);
+      const announcedAt = parseOptionalTimestamp(body.announcedAt);
       const transportMode = modes.has(body.transportMode) ? body.transportMode : 'bus';
       const observationStatus = states.has(body.observationStatus) ? body.observationStatus : 'unknown';
       const line = textField(body.line, 40);
       if (!line || !Number.isFinite(observedAtMs) || observedAtMs > Date.now() + 5 * 60 * 1000 ||
           !validCoordinate(latitude, -90, 90) || !validCoordinate(longitude, -180, 180) ||
           ((latitude === null) !== (longitude === null)) ||
-          (accuracy !== null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 10000))) {
-        return send(res, 400, { error: 'Ligne, date, coordonnées GPS ou précision invalides.' }, cors.headers);
+          (accuracy !== null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 10000)) ||
+          scheduledAt === undefined || announcedAt === undefined) {
+        return send(res, 400, { error: 'Ligne, date, horaires, coordonnées GPS ou précision invalides.' }, cors.headers);
       }
       const delaySeconds = body.delaySeconds === undefined || body.delaySeconds === null
         ? null : Number(body.delaySeconds);
       if (delaySeconds !== null && (!Number.isInteger(delaySeconds) || delaySeconds < -86400 || delaySeconds > 604800)) {
         return send(res, 400, { error: 'Retard ou avance invalide.' }, cors.headers);
       }
+      let reportId = null;
+      if (body.reportId !== undefined && body.reportId !== null && body.reportId !== '') {
+        reportId = Number(body.reportId);
+        if (!Number.isSafeInteger(reportId) || reportId <= 0) {
+          return send(res, 400, { error: 'Référence de signalement invalide.' }, cors.headers);
+        }
+        if (!await ghostReportBelongsToUser(reportId, identity.sub)) {
+          return send(res, 403, { error: 'Ce signalement ne t’appartient pas.' }, cors.headers);
+        }
+      }
       const observation = {
-        report_id: Number.isSafeInteger(Number(body.reportId)) && Number(body.reportId) > 0 ? Number(body.reportId) : null,
+        report_id: reportId,
         user_id: identity.sub,
         transport_mode: transportMode,
         network: textField(body.network, 120),
