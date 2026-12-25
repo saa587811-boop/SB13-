@@ -172,17 +172,20 @@ const server = http.createServer(async (req, res) => {
       if (isRateLimited(clientKey(req, identity.sub))) return send(res, 429, { error: 'Trop de signalements. Réessaie plus tard.' }, cors.headers);
       const body = await readJson(req);
       if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'Contenu du signalement invalide.' }, cors.headers);
+      const allowedReasons = new Set(['annonce_disparue', 'vehicule_non_present', 'position_incoherente', 'non_precise']);
+      const reason = typeof body.reason === 'string' ? body.reason.trim() : 'non_precise';
       const report = {
         line: typeof body.line === 'string' ? body.line.trim().slice(0, 40) : '',
-        vehicle_id: typeof body.vehicleId === 'string' ? body.vehicleId.trim().slice(0, 80) : null,
+        vehicle_id: typeof body.vehicleId === 'string' ? body.vehicleId.trim().slice(0, 80) || null : null,
         stop_name: typeof body.stopName === 'string' ? body.stopName.trim().slice(0, 120) : '',
         occurred_at: typeof body.occurredAt === 'string' ? body.occurredAt : '',
-        reason: typeof body.reason === 'string' ? body.reason.trim().slice(0, 80) : 'non_precise',
+        reason,
         details: typeof body.details === 'string' ? body.details.trim().slice(0, 1000) : ''
       };
-      if (!report.line || !report.stop_name || !Number.isFinite(Date.parse(report.occurred_at)) ||
-          Date.parse(report.occurred_at) > Date.now() + 5 * 60 * 1000) {
-        return send(res, 400, { error: 'Ligne, arrêt et date valide sont obligatoires.' }, cors.headers);
+      const occurredAtMs = Date.parse(report.occurred_at);
+      if (!report.line || !report.stop_name || !Number.isFinite(occurredAtMs) ||
+          occurredAtMs > Date.now() + 5 * 60 * 1000 || !allowedReasons.has(report.reason)) {
+        return send(res, 400, { error: 'Ligne, arrêt, date ou motif du signalement invalide.' }, cors.headers);
       }
       const saved = await createGhostReport({ ...report, user_id: identity.sub });
       return send(res, 201, { ok: true, report: saved }, cors.headers);
