@@ -9,7 +9,7 @@ Ce service est séparé du serveur historique. **NYX AI est l'identité et l'orc
 
 ## Authentification obligatoire
 
-Les routes NYX exigent un JWT utilisateur signé en HS256 dans l'en-tête `Authorization: Bearer <token>`. Le serveur vérifie la signature, l'expiration, le sujet et, si configurés, l'émetteur et l'audience. Les jetons doivent être émis par un système d'identité de confiance ; ce backend ne fabrique pas de comptes ni de jetons.
+Les routes NYX exigent un JWT utilisateur Supabase dans l'en-tête `Authorization: Bearer <token>`. Quand `SUPABASE_URL` est défini, le serveur vérifie la signature avec les clés JWKS du projet, l'émetteur, l'audience `authenticated` et l'expiration. Le mode HS256 historique reste uniquement comme mode de compatibilité si Supabase n'est pas configuré.
 
 Variables :
 - `NYX_JWT_SECRET` : secret aléatoire d'au moins 32 caractères, conservé dans Render.
@@ -20,7 +20,7 @@ Variables :
 
 ### Contrat de raccordement de l'application
 
-Avant d'appeler l'API, le bootstrap de l'application doit installer un fournisseur d'identité dans `window.GHOST_BUS_NYX_AUTH` avec une méthode asynchrone `getAccessToken()` qui retourne un JWT utilisateur signé par le système d'identité configuré pour le backend. Le noyau `nyx-core.js` ajoute ensuite automatiquement l'en-tête Bearer aux appels de statut et de conversation. En l'absence de fournisseur ou de session valide, l'application affiche une erreur explicite et ne tente pas d'appeler une route protégée.
+Le module `supabase-auth.js` installe `window.GHOST_BUS_NYX_AUTH` et fournit `getAccessToken()` à partir de la session Supabase active. Les paramètres publics du projet sont définis dans `supabase-config.js`. Le noyau `nyx-core.js` ajoute ensuite automatiquement l'en-tête Bearer aux appels de statut et de conversation. En l'absence de fournisseur ou de session valide, l'application affiche une erreur explicite et ne tente pas d'appeler une route protégée.
 
 Ce contrat est volontairement une interface : aucun secret serveur, jeton statique ou clé fournisseur ne doit être embarqué dans le code web ou l'APK. Il reste nécessaire de choisir et configurer le fournisseur d'identité réel avant les tests de bout en bout.
 
