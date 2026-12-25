@@ -32,6 +32,21 @@ async function createGhostReport(report) {
   return data;
 }
 
+async function ghostReportBelongsToUser(reportId, userId) {
+  const { data, error } = await getSupabaseAdmin()
+    .from('ghost_reports')
+    .select('id')
+    .eq('id', reportId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) {
+    const unavailable = new Error('Impossible de vérifier le propriétaire du signalement.');
+    unavailable.status = 503;
+    throw unavailable;
+  }
+  return Boolean(data);
+}
+
 async function createGhostObservation(observation) {
   const { data, error } = await getSupabaseAdmin()
     .from('ghost_observations')
@@ -46,4 +61,4 @@ async function createGhostObservation(observation) {
   return data;
 }
 
-module.exports = { getSupabaseAdmin, createGhostReport, createGhostObservation };
+module.exports = { getSupabaseAdmin, createGhostReport, ghostReportBelongsToUser, createGhostObservation };
