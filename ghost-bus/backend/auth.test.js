@@ -41,3 +41,8 @@ test('rejects algorithm confusion and wrong issuer or audience', () => {
 test('fails closed when the server secret is missing or too short', () => {
   assert.throws(() => verifyBearerToken(token({ sub: 'u', exp: now + 60 }), {}, now), { status: 503 });
 });
+
+test('requires a Supabase project URL when Supabase JWT verification is selected', async () => {
+  const { verifySupabaseBearerToken } = require('./auth');
+  await assert.rejects(verifySupabaseBearerToken('', {}), { status: 503 });
+});
