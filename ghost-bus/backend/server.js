@@ -78,7 +78,12 @@ function readJson(req) {
 function clientKey(req) {
   // Render terminates the public connection and supplies the original client address.
   const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) return forwarded.split(',')[0].trim();
+  // The trusted reverse proxy appends the client address at the end of X-Forwarded-For.
+  // Using the first entry would let a caller spoof its rate-limit identity.
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    const chain = forwarded.split(',').map(value => value.trim()).filter(Boolean);
+    if (chain.length) return chain[chain.length - 1];
+  }
   return req.socket.remoteAddress || 'unknown';
 }
 
