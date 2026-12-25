@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808"><title>NYX AI · Registre des modules</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#141414;--line:#4a171d;--red:#ed243b;--gold:#e5bd70;--muted:#b7b0b0;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#421018 0,transparent 42%),var(--bg);color:var(--white);font:14px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:18px 14px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:850;font-size:19px}.tag{border:1px solid #633039;border-radius:99px;padding:5px 9px;color:#ffdce0;font-size:10px}
+.hero,.panel,.module{background:linear-gradient(145deg,#191414,#101010);border:1px solid #432027;border-radius:17px;padding:16px;margin-top:14px}.hero{background:linear-gradient(130deg,#210b10,#111 65%,#17120c);padding:21px}.eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:1.5px}.hero h1{font-size:clamp(27px,6vw,42px);line-height:1.1;margin:7px 0}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.stat{background:#090909;border:1px solid #382528;border-radius:12px;padding:10px}.stat strong{display:block;font-size:23px}.stat span{font-size:10px;color:var(--muted)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}input,select{background:#090909;color:#fff;border:1px solid #553039;border-radius:10px;padding:11px;font:inherit;min-width:0}input{flex:1}button{border:0;border-radius:10px;background:linear-gradient(100deg,#f02b43,#a90d27);color:#fff;padding:10px 13px;font-weight:750}button.secondary{background:#242020;border:1px solid #4d393c}.list{display:grid;gap:10px;margin-top:12px}.module h2{font-size:16px;margin:0}.module p{margin:5px 0 10px;color:var(--muted);font-size:12px}.module-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.code{font:11px ui-monospace,monospace;color:#e5bd70}.badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.badge{border:1px solid #5b4929;color:#f3d9a1;border-radius:99px;padding:3px 8px;font-size:10px}.badge.on{border-color:#286b4d;color:#9be0b7}.badge.off{border-color:#59434a;color:#c5aeb4}.notice{background:#241d11;border:1px solid #5b4929;border-radius:11px;padding:11px;color:#f3d9a1;font-size:12px;margin-top:12px}.error{background:#2b1015;border-color:#873143;color:#ffb5c0}.module small{color:#a99b9d}.module-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.module-controls select{flex:1;min-width:145px}.back{color:#ff8795;text-decoration:none}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.module-head{display:block}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand">👻 GHOST BUS <span style="color:#ed243b">NYX AI</span></div><span class="tag">CENTRE DE CONTRÔLE</span></header>
+<section class="hero"><div class="eyebrow">NYX AI INFINITY · REGISTRE CENTRAL</div><h1>Suivi des programmes</h1><p class="muted">Chaque module possède quatre états distincts. Un état n’est validé que lorsqu’une preuve technique existe. Les éléments inconnus restent à vérifier.</p>
+<div class="stats" id="stats"><div class="stat"><strong>—</strong><span>Catalogue</span></div><div class="stat"><strong>—</strong><span>Développés</span></div><div class="stat"><strong>—</strong><span>Connectés</span></div><div class="stat"><strong>—</strong><span>Testés</span></div></div></section>
+<section class="panel"><div class="row"><input id="filter" type="search" placeholder="Rechercher un module, code ou domaine"><button id="refresh" class="secondary">Actualiser</button></div><p id="status" class="notice">Connexion au registre en cours…</p><div id="modules" class="list"></div></section>
+<p class="muted"><a class="back" href="index.html">← Retour à Ghost Bus NYX AI</a></p>
+</main>
+<script src="supabase-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script><script src="supabase-auth.js"></script><script src="nyx-core.js"></script><script src="nyx-module-center.js"></script>
+</body></html>
