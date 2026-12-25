@@ -345,6 +345,38 @@
     const footer = document.createElement('p');
     footer.className = 'small-note';
     footer.textContent = 'Limite importante : une application Android ordinaire ne peut pas inspecter librement les données privées des autres applications ni garantir une protection antivirus système complète.';
+    const cyber = document.createElement('section');
+    cyber.id = 'nyx-cyber-defense-stack';
+    cyber.className = 'v3-box';
+    cyber.style.marginTop = '14px';
+
+    const cyberTitle = document.createElement('h3');
+    cyberTitle.textContent = 'NYX CYBER DEFENSE STACK';
+    const cyberIntro = document.createElement('p');
+    cyberIntro.className = 'small-note';
+    cyberIntro.textContent = 'Technologies réelles retenues pour les infrastructures administrées avec autorisation. Catalogue d’architecture : aucune protection serveur n’est déclarée active avant installation et test.';
+    const cyberList = document.createElement('ul');
+    cyberList.className = 'small-note';
+    const cyberItems = [
+      ['CrowdSec', 'Détection comportementale et remédiation des IP malveillantes — prévu, non connecté.'],
+      ['Wazuh', 'Supervision SIEM/XDR des serveurs et hôtes équipés — prévu, non connecté.'],
+      ['OPNsense', 'Pare-feu réseau principal retenu ; pfSense reste une alternative — prévu, non installé.'],
+      ['SafeLine WAF', 'Protection Web/API principale à évaluer ; open-appsec reste une alternative — prévu, non installé.']
+    ];
+    for (const [name, description] of cyberItems) {
+      const item = document.createElement('li');
+      item.textContent = name + ' — ' + description;
+      cyberList.append(item);
+    }
+    const cyberStatus = document.createElement('p');
+    cyberStatus.className = 'small-note';
+    cyberStatus.textContent = 'Statut global : architecture définie · installation, connexion et tests à réaliser sur une infrastructure dédiée.';
+    const cyberDoc = document.createElement('p');
+    cyberDoc.className = 'small-note';
+    cyberDoc.textContent = 'Plan technique : docs/NYX-CYBER-DEFENSE-STACK.md';
+    cyber.append(cyberTitle, cyberIntro, cyberList, cyberStatus, cyberDoc);
+
+    section.append(cyber);
     section.append(heading, intro, list, footer);
     panel.append(section);
   };
