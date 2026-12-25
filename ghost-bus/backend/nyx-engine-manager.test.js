@@ -2,7 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { configuredEngines } = require('./nyx-engine-manager');
+const {
+  configuredEngines, getEngineHealth, resetEngineHealth
+} = require('./nyx-engine-manager');
 
 test('ignores providers without both a key and a model', () => {
   const engines = configuredEngines({
@@ -28,4 +30,11 @@ test('respects configured engine order and removes duplicates', () => {
 
 test('does not expose a provider when no credentials are configured', () => {
   assert.deepEqual(configuredEngines({}), []);
+});
+
+test('reports provider health without exposing credentials', () => {
+  resetEngineHealth();
+  assert.deepEqual(getEngineHealth('openai'), {
+    state: 'available', consecutiveFailures: 0, lastSuccessAt: null, lastFailureAt: null
+  });
 });
