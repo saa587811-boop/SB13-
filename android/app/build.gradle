@@ -3,6 +3,10 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
 // Use the existing upload key when configured. Otherwise let Android Gradle
 // use its standard debug key so CI can still produce a test APK.
 def stableKeystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
