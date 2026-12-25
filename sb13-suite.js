@@ -84,3 +84,6 @@
   }
   $('sb13-system-refresh')?.addEventListener('click',systemCheck);systemCheck();
 })();
+
+/* Ghost Bus NYX AI Transports module loader */
+(()=>{const s=document.createElement('script');s.src='/ghost-bus-nyx-ai-transports.js?v=1';s.defer=true;document.head.append(s);})();
