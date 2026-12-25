@@ -18,6 +18,7 @@ const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const sessions = new Map();
 const authAttempts = new Map();
 const newsCache = new Map();
+const nyxAttempts = new Map();
 let db = { users: [], posts: [], requests: [], media: [], stories: [], comments: [], groups: [], groupMessages: [], voiceMessages: [], callSignals: [], albums: [] };
 
 try {
@@ -133,7 +134,74 @@ const server = http.createServer(async (req, res) => {
     }
   }
   try {
-    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'SB13' });
+
+    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'Ghost Bus NYX AI' });
+
+    if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
+      return json(res, 200, {
+        configured: Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL),
+        provider: 'OpenAI Responses API',
+        model: process.env.OPENAI_MODEL || null
+      });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/nyx/chat') {
+      if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) {
+        return json(res, 503, { error: 'Le moteur NYX attend OPENAI_API_KEY et OPENAI_MODEL dans les secrets du serveur.' });
+      }
+      const forwarded = req.headers['x-forwarded-for'];
+      const ips = typeof forwarded === 'string' ? forwarded.split(',').map(x => x.trim()).filter(Boolean) : [];
+      const ip = ips[ips.length - 1] || req.socket.remoteAddress || 'unknown';
+      const now = Date.now();
+      for (const [key, value] of nyxAttempts) if (value.reset <= now) nyxAttempts.delete(key);
+      if (nyxAttempts.size > 4000) nyxAttempts.delete(nyxAttempts.keys().next().value);
+      let attempt = nyxAttempts.get(ip);
+      if (!attempt || attempt.reset <= now) attempt = { count: 0, reset: now + 5 * 60 * 1000 };
+      attempt.count += 1;
+      nyxAttempts.set(ip, attempt);
+      if (attempt.count > 20) return json(res, 429, { error: 'Trop de messages en peu de temps. Réessaie dans quelques minutes.' });
+
+      const data = await readBody(req);
+      const raw = Array.isArray(data.messages) ? data.messages : [{ role: 'user', content: data.message }];
+      if (!raw.length || raw.length > 12) return json(res, 400, { error: 'La conversation doit contenir entre 1 et 12 messages.' });
+      const messages = [];
+      let totalChars = 0;
+      for (const item of raw) {
+        if (!item || !['user', 'assistant'].includes(item.role) || typeof item.content !== 'string') {
+          return json(res, 400, { error: 'Format de conversation invalide.' });
+        }
+        const content = item.content.trim();
+        if (!content || content.length > 4000) return json(res, 400, { error: 'Chaque message doit contenir entre 1 et 4 000 caractères.' });
+        totalChars += content.length;
+        messages.push({ role: item.role, content });
+      }
+      if (totalChars > 12000 || messages[messages.length - 1].role !== 'user') {
+        return json(res, 400, { error: 'Conversation trop longue ou dernier message utilisateur manquant.' });
+      }
+      const instructions = "Tu es NYX, l'assistante intelligente de Ghost Bus NYX AI. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
+      let upstream;
+      try {
+        upstream = await fetch('https://api.openai.com/v1/responses', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL, instructions, input: messages, max_output_tokens: 900, store: false }),
+          signal: AbortSignal.timeout(45000)
+        });
+      } catch {
+        return json(res, 502, { error: 'Le moteur OpenAI est momentanément inaccessible. Réessaie dans un instant.' });
+      }
+      const payload = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error('NYX OpenAI request failed:', upstream.status, payload.error?.type || 'upstream_error');
+        return json(res, 502, { error: 'Le moteur NYX a rencontré une erreur de service (' + upstream.status + '). Vérifie la configuration du modèle.' });
+      }
+      const answer = (payload.output || []).flatMap(item => item.content || [])
+        .filter(item => item.type === 'output_text' && typeof item.text === 'string')
+        .map(item => item.text).join('\\n').trim();
+      if (!answer) return json(res, 502, { error: 'Le moteur NYX n’a pas renvoyé de réponse exploitable.' });
+      return json(res, 200, { status: 'CONNECTED', text: answer, model: process.env.OPENAI_MODEL });
+    }
+
 
     if (req.method === 'GET' && url.pathname === '/api/auth/google/config') {
       return json(res, 200, { enabled: !!process.env.GOOGLE_CLIENT_ID, clientId: process.env.GOOGLE_CLIENT_ID || '' });
