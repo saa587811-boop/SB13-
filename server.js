@@ -159,13 +159,25 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
   const nyxCorsPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
-  if (nyxCorsPath) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+  const nyxAllowedOrigins = new Set([
+    'https://sb13-app.onrender.com',
+    'capacitor://localhost',
+    'http://localhost',
+    'https://localhost'
+  ]);
+  const requestOrigin = req.headers.origin;
+  const nyxOriginAllowed = typeof requestOrigin === 'string' && nyxAllowedOrigins.has(requestOrigin);
+  if (nyxCorsPath && nyxOriginAllowed) {
+    res.setHeader('Access-Control-Allow-Origin', requestOrigin);
     res.setHeader('Vary', 'Origin');
   }
   if (req.method === 'OPTIONS' && nyxCorsPath) {
+    if (!nyxOriginAllowed) return json(res, 403, { error: 'Origine de l’application refusée.' });
     res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' });
     return res.end();
+  }
+  if (nyxCorsPath && requestOrigin && !nyxOriginAllowed) {
+    return json(res, 403, { error: 'Origine de l’application refusée.' });
   }
   const me = getSession(req);
   // Reject cross-site state-changing requests to reduce CSRF risk.
@@ -188,7 +200,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url.pathname === '/api/nyx/chat') {
       if (!process.env.OPENAI_API_KEY) return json(res, 503, { error: 'Le moteur NYX attend la configuration sécurisée de la clé OpenAI sur le serveur.' });
-      const ip = req.socket.remoteAddress || 'unknown';
+      // Render fournit X-Forwarded-For ; prendre l’adresse ajoutée en dernier
+      // évite de faire confiance à une valeur arbitraire placée en tête par le client.
+      const forwardedFor = req.headers['x-forwarded-for'];
+      const forwardedIps = typeof forwardedFor === 'string' ? forwardedFor.split(',').map(value => value.trim()).filter(Boolean) : [];
+      const ip = forwardedIps[forwardedIps.length - 1] || req.socket.remoteAddress || 'unknown';
       const now = Date.now();
       for (const [key, entry] of nyxAttempts) if (entry.reset <= now) nyxAttempts.delete(key);
       if (nyxAttempts.size > 4000) nyxAttempts.delete(nyxAttempts.keys().next().value);
