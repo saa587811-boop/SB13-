@@ -46,7 +46,7 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")
-          echo "$BADGING" | grep -q "package: name='com.sb13.app'"
+          echo "$BADGING" | grep -q "package: name='com.ghostbus.nyxai'"
           echo "$BADGING" | grep -q "application-label:'Ghost Bus NYX AI'"
       - name: Upload Ghost Bus APK
         uses: actions/upload-artifact@v6
