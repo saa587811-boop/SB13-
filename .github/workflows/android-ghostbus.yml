@@ -8,6 +8,7 @@ on:
       - "android/**"
       - "capacitor.config.json"
       - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-ghostbus.yml"
   push:
     branches: [main]
     paths:
