@@ -107,3 +107,14 @@ Ces protections réduisent certains risques mais ne remplacent pas un audit de s
 - Les notifications sont automatiquement rechargées après la connexion.
 - Les liens vers le profil et les communautés redirigent vers la connexion lorsqu'une session est nécessaire.
 - Cache PWA renouvelé pour forcer le chargement des fichiers V4 actualisés.
+
+
+## SB13 — plateforme sociale mondiale (spécification cible)
+
+Le cahier des charges technique, les contrats API proposés et le schéma PostgreSQL de fondation (brouillon non appliqué) sont disponibles ici :
+
+- [Cahier des charges technique](docs/SB13-SOCIAL-PLATFORM-TECHNICAL-SPEC.md)
+- [Contrats API et événements](docs/SB13-SOCIAL-PLATFORM-API.md)
+- [Schéma PostgreSQL de fondation — brouillon non appliqué](database/migrations/0001_social_platform_foundation.draft.sql)
+
+Ces documents décrivent la cible et les étapes de migration. Ils ne signifient pas que les nouveaux services sont déjà opérationnels. Le stockage JSON actuel et les fonctions existantes doivent être migrés et testés progressivement avant toute mise en production à grande échelle.
