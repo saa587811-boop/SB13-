@@ -1,5 +1,5 @@
 {
-  "appId": "com.ghostbus.nyxai",
+  "appId": "com.nyx.ai",
   "appName": "Ghost Bus NYX AI",
   "webDir": "ghost-bus/www",
   "android": { "allowMixedContent": false }
