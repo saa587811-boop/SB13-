@@ -1,0 +1,14 @@
+{
+  "name": "nyx-central-brain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API indépendante du cerveau IA NYX pour Ghost Bus NYX AI",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
