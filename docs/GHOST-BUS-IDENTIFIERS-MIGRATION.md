@@ -6,7 +6,8 @@
 - L'hôte Render historique `sb13-app.onrender.com` est conservé comme solution de repli tant que le nouveau backend n'est pas déployé et testé.
 - Le client NYX accepte désormais une base API HTTPS configurable via `window.GHOSTBUS_NYX_API_BASE`. Cette valeur doit être définie avant le chargement de `nyx-core.js`.
 - Le serveur accepte des origines CORS supplémentaires via `NYX_ALLOWED_ORIGINS`, une liste d'origines HTTPS séparées par des virgules. Les origines historiques et Capacitor restent autorisées pendant la transition.
-- Le cookie `sb13_session` n'est volontairement pas renommé dans cette étape. Les sessions existantes ne sont donc pas invalidées par un changement de nom de cookie.
+- Identifiants Android indépendants : `applicationId`, namespace et identifiant Capacitor sont tous `com.ghostbus.nyxai`. L'ancienne application `com.sb13.app` reste installable séparément.
+- Le cookie serveur `sb13_session` reste temporairement historique ; il ne détermine pas l'identité de l'application Android.
 
 ## Étapes obligatoires avant de retirer les références historiques
 
