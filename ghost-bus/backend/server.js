@@ -14,6 +14,8 @@ const RATE_LIMIT = Number.isFinite(configuredRateLimit) && configuredRateLimit >
   ? Math.min(configuredRateLimit, 1000)
   : 20;
 const attempts = new Map();
+const APK_DOWNLOAD_URL = process.env.NYX_GO_APK_URL
+  || 'https://github.com/saa587811-boop/SB13-/releases/latest/download/NYX-GO.apk';
 
 const WEB_ROOT = path.resolve(__dirname, '../www');
 const MIME_TYPES = {
@@ -193,6 +195,19 @@ const server = http.createServer(async (req, res) => {
     url = new URL(req.url, 'http://localhost');
   } catch {
     return send(res, 400, { error: 'URL invalide.' });
+  }
+
+  if (url.pathname === '/download') {
+    if (!['GET', 'HEAD'].includes(req.method)) {
+      res.writeHead(405, { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    res.writeHead(302, {
+      Location: APK_DOWNLOAD_URL,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    return res.end();
   }
 
   if (serveStatic(req, res, url.pathname)) return;
