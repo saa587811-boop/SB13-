@@ -51,6 +51,14 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
 .character-saved{display:grid;gap:7px;margin-top:10px}
 .character-saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid #38272a;border-radius:10px;background:#100d0e;font-size:12px}
 
+
+/* NYX STORIES — creative photo director */
+.nyx-photo-lab{margin:16px 0;border:1px solid #70404a;border-radius:17px;padding:15px;background:linear-gradient(145deg,#211014,#0c0c0c)}
+.nyx-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:12px}
+.nyx-photo-idea{display:flex;gap:9px;align-items:flex-start;padding:11px;border:1px solid #493036;border-radius:12px;background:#120e0f}
+.nyx-photo-idea input{width:auto;margin:3px 0 0;accent-color:#ed243b}
+.nyx-photo-idea strong{display:block;font-size:12px}.nyx-photo-idea small{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
+#nyx-photo-preview{display:none;max-width:100%;max-height:340px;object-fit:contain;border-radius:12px;border:1px solid #553039;margin-top:10px}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">👻</div><div>NYX <span style="color:#ed243b">GO</span></div></div><span class="tag">NYX AI · MOBILITÉ INTELLIGENTE</span></header>
@@ -131,6 +139,35 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
     <canvas id="stories-canvas"></canvas>
     <p id="stories-status" class="notice" role="status">En attente de ton autorisation caméra. Les filtres disponibles ici sont des effets visuels simples, pas encore des masques 3D avec suivi du visage.</p>
   </div>
+
+  <section class="nyx-photo-lab" id="nyx-photo-magic" aria-labelledby="nyx-photo-title">
+    <div class="eyebrow">NYX AI · PHOTO MAGIC INFINITY</div>
+    <h2 id="nyx-photo-title">Ton atelier photo créatif</h2>
+    <p>Ajoute une photo depuis ton téléphone. NYX te propose des créations et prépare un brief personnalisé. L'aperçu reste local sur cet appareil.</p>
+    <label for="nyx-photo-file">Choisir une photo</label>
+    <input id="nyx-photo-file" type="file" accept="image/*" capture="user">
+    <img id="nyx-photo-preview" alt="Aperçu local de la photo choisie">
+    <div class="row">
+      <button id="nyx-photo-ideas" class="secondary" type="button">✨ Me proposer 10 transformations</button>
+      <button id="nyx-photo-clear" class="secondary" type="button">Retirer la photo</button>
+    </div>
+    <h3>Choisis ce que NYX doit préparer</h3>
+    <div class="nyx-photo-grid" id="nyx-photo-options">
+      <label class="nyx-photo-idea"><input type="checkbox" value="Affiche de cinéma avec mon visage"><span><strong>🎬 Affiche de cinéma</strong><small>Une affiche hollywoodienne avec mon visage.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Vidéo où mon double marche et danse"><span><strong>💃 Marche et danse</strong><small>Une vidéo animée avec mouvements du corps.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Portrait animé qui parle"><span><strong>🗣️ Portrait parlant</strong><small>Animation du visage et synchronisation des lèvres.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Séance photo de mode professionnelle"><span><strong>📸 Mode professionnelle</strong><small>Série de portraits et looks éditoriaux.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Décor de Paris futuriste"><span><strong>🌆 Paris futuriste</strong><small>Me placer dans une scène futuriste à Paris.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Double numérique humain réaliste en 3D"><span><strong>🧬 Double humain 3D</strong><small>Préparer mon double numérique photoréaliste.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Transformation en personnage de film hollywoodien"><span><strong>⭐ Personnage hollywoodien</strong><small>Me transformer en héros ou héroïne de film.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Portrait fantasy cinématographique"><span><strong>🪄 Univers fantastique</strong><small>Créer un portrait dans un monde imaginaire.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Couverture de magazine de luxe"><span><strong>💎 Couverture magazine</strong><small>Un portrait de couverture haut de gamme.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Transformation en personnage de science-fiction"><span><strong>🚀 Science-fiction</strong><small>Un look futuriste et un décor spectaculaire.</small></span></label>
+    </div>
+    <div class="row"><button id="nyx-photo-plan" type="button">Demander à NYX de préparer ma création</button></div>
+    <div class="chat" id="nyx-photo-result" role="status">NYX attend ta photo et tes idées. Tu peux choisir plusieurs créations.</div>
+    <div class="notice">État technique : cette étape ajoute le choix de photo local, les 10 propositions et la préparation du brief par NYX AI via le moteur existant. La photo n'est pas envoyée au serveur dans cette version. La génération réelle d'images, de vidéos, de voix et de modèles 3D nécessite encore des moteurs dédiés, leur connexion et des tests. Pour un double ou une voix réaliste, l'utilisateur doit avoir les droits et donner son consentement.</div>
+  </section>
 
   <section class="character-studio" id="stories-character-studio" aria-labelledby="character-studio-title">
     <div class="eyebrow">MODULE 01 · INFINITY AVATARS</div>
@@ -274,6 +311,27 @@ storiesCapture.addEventListener("click",()=>{
   el("character-save").addEventListener("click",()=>{latest=getProfile();try{const items=read();items.push(latest);localStorage.setItem(key,JSON.stringify(items.slice(-50)));render();status.textContent="Personnage enregistré localement sur cet appareil. Le rendu 3D complet reste à intégrer."; }catch(_){status.textContent="Enregistrement impossible : vérifie l'espace de stockage disponible.";}});
   el("character-export").addEventListener("click",()=>{const data=latest||getProfile();const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="nyx-character-"+Date.now()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="Fiche du personnage exportée en JSON.";});
   render();refresh();
+})();
+
+
+/* NYX STORIES — photo ideas and creative brief */
+(()=>{
+  const file=document.getElementById("nyx-photo-file"),preview=document.getElementById("nyx-photo-preview");
+  const result=document.getElementById("nyx-photo-result"),ideas=document.getElementById("nyx-photo-ideas");
+  const clear=document.getElementById("nyx-photo-clear"),plan=document.getElementById("nyx-photo-plan");
+  if(!file||!preview||!result||!ideas||!clear||!plan)return;
+  let photoUrl=null;
+  const checks=()=>Array.from(document.querySelectorAll("#nyx-photo-options input:checked")).map(x=>x.value);
+  file.addEventListener("change",()=>{const f=file.files&&file.files[0];if(!f)return;if(!f.type.startsWith("image/")){result.textContent="Choisis un fichier image valide.";file.value="";return;}if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);preview.src=photoUrl;preview.style.display="block";result.textContent="Photo chargée pour aperçu local. Elle n'est pas envoyée à NYX.";});
+  ideas.addEventListener("click",()=>{document.querySelectorAll("#nyx-photo-options input").forEach(x=>x.checked=true);result.textContent="Voici 10 pistes créatives sélectionnées. Tu peux en retirer ou en garder plusieurs avant de demander ton brief à NYX."});
+  clear.addEventListener("click",()=>{file.value="";preview.removeAttribute("src");preview.style.display="none";if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;result.textContent="Photo retirée de l'aperçu local."});
+  plan.addEventListener("click",async()=>{const selected=checks();if(!selected.length){result.textContent="Sélectionne au moins une idée pour continuer.";return;}const prompt="Tu es NYX, directrice créative de NYX STORIES. Prépare un brief créatif clair et personnalisé pour ces créations à partir d'une photo que l'utilisateur a choisie localement : "+selected.join("; ")+". Pour chaque idée, donne le concept, le rendu visuel, les étapes et les ressources nécessaires. Distingue clairement ce qui est réalisable maintenant de ce qui nécessite un moteur externe de génération photo, vidéo, voix ou 3D. Ne prétends pas avoir modifié la photo ni généré un média. Demande confirmation avant tout usage d'une voix ou identité d'une autre personne.";
+    plan.disabled=true;result.textContent="NYX prépare tes idées…";
+    try{if(!window.GhostBusNYX||typeof window.GhostBusNYX.askNYX!=="function")throw new Error("Le moteur NYX AI n'est pas connecté.");const answer=await window.GhostBusNYX.askNYX(prompt,[]);result.textContent=answer.text||"NYX n'a pas retourné de brief exploitable."}
+    catch(e){result.textContent="Impossible de joindre NYX AI pour le moment : "+(e.message||"connexion indisponible")+". Tes choix restent sur cet écran."}
+    finally{plan.disabled=false;}
+  });
+  window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});
 })();
 
 window.addEventListener("pagehide",()=>{
