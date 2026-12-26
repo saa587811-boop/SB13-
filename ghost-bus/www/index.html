@@ -27,6 +27,30 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
 .stories-effect{border:1px solid #43272c;background:#151011;border-radius:12px;padding:10px}
 .stories-effect strong{display:block;font-size:12px}.stories-effect span{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
 #stories-canvas{display:none;max-width:100%;border-radius:12px;margin-top:10px}
+
+/* NYX STORIES — character creator MVP */
+.character-studio{margin-top:16px;border:1px solid #633039;border-radius:16px;padding:14px;background:linear-gradient(145deg,#1c1013,#0b0b0b)}
+.character-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.character-preview{min-height:290px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #493036;border-radius:14px;background:radial-gradient(ellipse at 50% 35%,#48252c,#111 65%,#080808)}
+.avatar-demo{--skin:#d9a17f;--hair:#30201d;--eyes:#5b8caa;--outfit:#252b36;width:150px;height:235px;position:relative;filter:drop-shadow(0 12px 18px #0009);transform:perspective(700px) rotateY(-7deg);transition:transform .25s}
+.avatar-demo .avatar-hair{position:absolute;z-index:2;top:7px;left:34px;width:82px;height:72px;border-radius:48% 48% 35% 35%;background:var(--hair);box-shadow:inset -10px -3px 0 #0003}
+.avatar-demo .avatar-face{position:absolute;z-index:3;top:24px;left:43px;width:64px;height:82px;border-radius:44% 44% 48% 48%;background:var(--skin);box-shadow:inset -7px -2px 0 #0001}
+.avatar-demo .avatar-eye{position:absolute;top:34px;width:7px;height:5px;border-radius:50%;background:var(--eyes);box-shadow:0 0 5px var(--eyes)}
+.avatar-demo .avatar-eye.left{left:13px}.avatar-demo .avatar-eye.right{right:13px}
+.avatar-demo .avatar-nose{position:absolute;left:30px;top:43px;width:5px;height:12px;border-right:1px solid #754d42;border-radius:50%}
+.avatar-demo .avatar-mouth{position:absolute;left:25px;top:61px;width:14px;height:5px;border-bottom:2px solid #8e4249;border-radius:50%}
+.avatar-demo .avatar-neck{position:absolute;z-index:2;top:98px;left:66px;width:24px;height:28px;background:var(--skin)}
+.avatar-demo .avatar-body{position:absolute;top:118px;left:27px;width:98px;height:105px;border-radius:34px 34px 12px 12px;background:var(--outfit);box-shadow:inset 0 8px 0 #ffffff12}
+.avatar-demo .avatar-shoulder{position:absolute;top:122px;width:34px;height:78px;border-radius:18px;background:var(--outfit)}
+.avatar-demo .avatar-shoulder.left{left:8px;transform:rotate(12deg)}.avatar-demo .avatar-shoulder.right{right:8px;transform:rotate(-12deg)}
+.character-preview-label{position:absolute;bottom:10px;left:12px;right:12px;text-align:center;color:#c7b9ba;font-size:10px}
+.character-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.character-form-grid label{display:block}
+.character-form-grid select,.character-form-grid input{margin-bottom:5px}
+.character-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.character-saved{display:grid;gap:7px;margin-top:10px}
+.character-saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid #38272a;border-radius:10px;background:#100d0e;font-size:12px}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">👻</div><div>NYX <span style="color:#ed243b">GO</span></div></div><span class="tag">NYX AI · MOBILITÉ INTELLIGENTE</span></header>
@@ -107,6 +131,38 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
     <canvas id="stories-canvas"></canvas>
     <p id="stories-status" class="notice" role="status">En attente de ton autorisation caméra. Les filtres disponibles ici sont des effets visuels simples, pas encore des masques 3D avec suivi du visage.</p>
   </div>
+
+  <section class="character-studio" id="stories-character-studio" aria-labelledby="character-studio-title">
+    <div class="eyebrow">MODULE 01 · INFINITY AVATARS</div>
+    <h2 id="character-studio-title">3D Character Studio</h2>
+    <p>Crée la fiche de ton personnage, personnalise son apparence et conserve tes créations sur cet appareil. L'aperçu actuel est une prévisualisation 2D stylisée ; le véritable rendu 3D, le scan facial et la capture de mouvements seront intégrés avec un moteur 3D dédié.</p>
+    <div class="character-layout">
+      <div class="character-preview" aria-label="Aperçu stylisé du personnage">
+        <div class="avatar-demo" id="nyx-avatar-demo">
+          <div class="avatar-hair"></div><div class="avatar-face"><i class="avatar-eye left"></i><i class="avatar-eye right"></i><i class="avatar-nose"></i><i class="avatar-mouth"></i></div>
+          <div class="avatar-neck"></div><div class="avatar-shoulder left"></div><div class="avatar-shoulder right"></div><div class="avatar-body"></div>
+        </div>
+        <div class="character-preview-label" id="character-preview-label">APERÇU STYLISÉ · PAS ENCORE UN RENDU 3D</div>
+      </div>
+      <div>
+        <div class="character-form-grid">
+          <div><label for="character-name">Nom du personnage</label><input id="character-name" maxlength="32" placeholder="Mon personnage"></div>
+          <div><label for="character-style">Univers</label><select id="character-style"><option>Humain réaliste</option><option>Science-fiction</option><option>Fantastique</option><option>Héros original</option><option>Animation stylisée</option></select></div>
+          <div><label for="character-hair">Cheveux</label><select id="character-hair"><option value="#30201d">Brun</option><option value="#171717">Noir</option><option value="#b58a45">Blond</option><option value="#8c3d35">Auburn</option><option value="#777b83">Argent</option></select></div>
+          <div><label for="character-skin">Teint de rendu</label><select id="character-skin"><option value="#d9a17f">Clair</option><option value="#bd805e">Médium</option><option value="#8b583f">Foncé</option><option value="#e7bd9e">Très clair</option></select></div>
+          <div><label for="character-eyes">Yeux</label><select id="character-eyes"><option value="#5b8caa">Bleus</option><option value="#668b54">Verts</option><option value="#754c32">Marron</option><option value="#858b91">Gris</option></select></div>
+          <div><label for="character-outfit">Tenue</label><select id="character-outfit"><option value="#252b36">Cinéma noir</option><option value="#7b202b">Rouge héroïque</option><option value="#343b48">Futuriste</option><option value="#62513b">Aventure</option></select></div>
+          <div><label for="character-voice">Voix prévue</label><select id="character-voice"><option>À choisir</option><option>Grave</option><option>Médium</option><option>Aiguë</option></select></div>
+          <div><label for="character-expression">Expression prévue</label><select id="character-expression"><option>Neutre</option><option>Sourire</option><option>Déterminé</option><option>Surpris</option></select></div>
+        </div>
+        <div class="character-actions"><button id="character-save">Enregistrer le personnage</button><button id="character-export" class="secondary">Exporter sa fiche JSON</button></div>
+        <p id="character-status" class="notice" role="status">Les fiches restent dans le stockage local de cet appareil. Aucune photo ni donnée biométrique n'est demandée par ce prototype.</p>
+      </div>
+    </div>
+    <h3>Mes personnages enregistrés</h3><div id="character-saved-list" class="character-saved"><p class="muted">Aucun personnage enregistré pour le moment.</p></div>
+    <div class="notice"><strong>Étape technique :</strong> ce premier incrément ajoute un créateur de fiches fonctionnel. Pour obtenir de vrais avatars 3D articulés, expressions faciales, lip-sync et motion capture, il faudra intégrer et tester un moteur 3D compatible Android/WebView et ses ressources.</div>
+  </section>
+
   <h3>Les 15 univers créatifs — ALL / EXTREME</h3>
   <div class="stories-effects">
     <div class="stories-effect"><strong>01 · FACE MAGIC</strong><span>Remodelage et transformation du visage — AR à intégrer.</span><i class="state">À développer</i></div>
@@ -201,6 +257,25 @@ storiesCapture.addEventListener("click",()=>{
     storiesStatus.textContent="Photo capturée et téléchargement lancé sur ton appareil.";
   },"image/png");
 });
+
+/* NYX STORIES — local character profiles */
+(()=>{
+  const ids=["character-name","character-style","character-hair","character-skin","character-eyes","character-outfit","character-voice","character-expression"];
+  const el=id=>document.getElementById(id);
+  const demo=el("nyx-avatar-demo"),status=el("character-status"),list=el("character-saved-list");
+  if(!demo||!status||!list)return;
+  let latest=null;
+  const key="nyxStoriesCharactersV1";
+  const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]").filter(x=>x&&typeof x.name==="string");}catch(_){return[];}};
+  const getProfile=()=>({id:"char-"+Date.now(),name:el("character-name").value.trim()||"Personnage sans nom",style:el("character-style").value,hair:el("character-hair").value,skin:el("character-skin").value,eyes:el("character-eyes").value,outfit:el("character-outfit").value,voice:el("character-voice").value,expression:el("character-expression").value,createdAt:new Date().toISOString(),preview:"2D stylized; 3D engine pending"});
+  const refresh=()=>{demo.style.setProperty("--hair",el("character-hair").value);demo.style.setProperty("--skin",el("character-skin").value);demo.style.setProperty("--eyes",el("character-eyes").value);demo.style.setProperty("--outfit",el("character-outfit").value);el("character-preview-label").textContent=(el("character-name").value.trim()||"PERSONNAGE")+" · APERÇU STYLISÉ";};
+  ids.forEach(id=>el(id).addEventListener("input",refresh));
+  const render=()=>{const items=read();list.replaceChildren();if(!items.length){const p=document.createElement("p");p.className="muted";p.textContent="Aucun personnage enregistré pour le moment.";list.append(p);return;}items.slice().reverse().forEach(item=>{const row=document.createElement("div");row.className="character-saved-item";const name=document.createElement("strong");name.textContent=item.name+" · "+item.style;const del=document.createElement("button");del.className="secondary";del.textContent="Supprimer";del.addEventListener("click",()=>{localStorage.setItem(key,JSON.stringify(read().filter(x=>x.id!==item.id)));render();status.textContent="Personnage supprimé de cet appareil.";});row.append(name,del);list.append(row);});};
+  el("character-save").addEventListener("click",()=>{latest=getProfile();try{const items=read();items.push(latest);localStorage.setItem(key,JSON.stringify(items.slice(-50)));render();status.textContent="Personnage enregistré localement sur cet appareil. Le rendu 3D complet reste à intégrer."; }catch(_){status.textContent="Enregistrement impossible : vérifie l'espace de stockage disponible.";}});
+  el("character-export").addEventListener("click",()=>{const data=latest||getProfile();const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="nyx-character-"+Date.now()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="Fiche du personnage exportée en JSON.";});
+  render();refresh();
+})();
+
 window.addEventListener("pagehide",()=>{
   if(storiesStream)storiesStream.getTracks().forEach(track=>track.stop());
 });
