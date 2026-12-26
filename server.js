@@ -122,7 +122,7 @@ function signNyxPayload(encoded) {
 function verifyNyxSession(req) {
   const secret = nyxSigningSecret();
   const header = req.headers.authorization || '';
-  const match = /^Bearer ([A-Za-z0-9_-]+)\\.([A-Za-z0-9_-]+)$/.exec(header);
+  const match = /^Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(header);
   if (!secret || !match) return false;
   const expected = Buffer.from(signNyxPayload(match[1]));
   const supplied = Buffer.from(match[2]);
@@ -264,7 +264,7 @@ const server = http.createServer(async (req, res) => {
         if (reasoningStateBytes > 220 * 1024) return json(res, 413, { error: 'Le contexte de raisonnement dépasse la limite autorisée.' });
         reasoningState.push(safeItem);
       }
-      const instructions = "Tu es NYX, l'assistante intelligente de Ghost Bus NYX AI. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
+      const instructions = "Tu es NYX AI, l'assistante intelligente intégrée à NYX GO. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
       let upstream;
       try {
         upstream = await fetch('https://api.openai.com/v1/responses', {
