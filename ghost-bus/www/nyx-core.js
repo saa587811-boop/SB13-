@@ -35,7 +35,8 @@
   }
 
   const config = window.GHOST_BUS_SUPABASE_CONFIG || {};
-  const apiBase = String(window.GHOST_BUS_NYX_API_BASE || config.apiBase || '').trim().replace(/\/+$/, '');
+  const DEFAULT_NYX_API_BASE = 'https://ghost-bus-nyx-ai.onrender.com';
+  const apiBase = String(window.GHOST_BUS_NYX_API_BASE || config.apiBase || DEFAULT_NYX_API_BASE).trim().replace(/\/+$/, '');
   async function apiFetch(path, options = {}) {
     if (!apiBase || !/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(apiBase) || apiBase.includes('YOUR-RENDER-SERVICE')) {
       throw new Error('Adresse du serveur Render non configurée dans supabase-config.js.');
