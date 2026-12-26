@@ -1,0 +1,61 @@
+name: Publish NYX GO direct APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/nyx-go-branding-apk
+    paths:
+      - "ghost-bus/www/**"
+      - "android/**"
+      - "capacitor.config.json"
+      - ".github/workflows/publish-nyx-go-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Stage NYX GO interface
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp -R ghost-bus/www/. android/app/src/main/assets/
+          test -s android/app/src/main/assets/index.html
+          grep -qi "<title>NYX GO</title>" android/app/src/main/assets/index.html
+          ! grep -qi "SB13" android/app/src/main/assets/index.html
+      - name: Validate application JavaScript
+        run: |
+          node --check ghost-bus/www/nyx-core.js
+          node --check server.js
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+      - name: Verify APK identity
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.ghostbus.nyxai'"
+          echo "$BADGING" | grep -F "application-label:'NYX GO'"
+          cp "$APK" NYX-GO.apk
+      - name: Publish direct-download release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nyx-go-v1.0.${{ github.run_number }}
+          name: NYX GO v1.0.${{ github.run_number }}
+          files: NYX-GO.apk
+          make_latest: true
+          fail_on_unmatched_files: true
