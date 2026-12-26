@@ -90,16 +90,15 @@
         deviceRisks.length?deviceRisks.join(' ; '):deviceUnknown?'Certains réglages Android ne sont pas accessibles ou leur état est inconnu.':'Aucun risque parmi les réglages effectivement contrôlés.');
       const networkKnown=typeof report.networkValidated==='boolean';
       record('04 · NYX NETWORK & WEB SHIELD',
-        !networkKnown?'NON VÉRIFIABLE':report.networkValidated?'OK':'RISQUE DÉTECTÉ',
-        !networkKnown?'État réseau non communiqué.':report.networkValidated?'Connectivité Internet validée par Android.':'Réseau Internet non validé par Android. Cela ne prouve pas une attaque.');
+        !networkKnown || !report.networkValidated?'NON VÉRIFIABLE':'OK',
+        !networkKnown?'État réseau non communiqué.':report.networkValidated?'Connectivité Internet validée par Android.':'Réseau Internet non validé. Vérifie la connexion ; cela ne prouve pas une attaque.');
       const perms=Array.isArray(report.permissions)?report.permissions:[];
       if(perms.length){
         const denied=perms.filter(p=>p.state==='denied');
-        const requested=perms.filter(p=>p.state!=='not_requested');
         const detail=perms.map(p=>(labels[p.name]||p.name)+': '+(p.state==='granted'?'autorisé':p.state==='denied'?'refusé':'non demandé')).join(' · ');
         record('06 · NYX SENSOR & PERMISSION SHIELD',
-          denied.length?'RISQUE DÉTECTÉ':'OK',
-          detail+' — les permissions refusées/non demandées peuvent simplement être inutilisées; vérifie selon tes besoins.');
+          denied.length?'NON VÉRIFIABLE':'OK',
+          detail+' — une permission refusée peut être volontaire et ne constitue pas à elle seule une faille.');
       } else {
         record('06 · NYX SENSOR & PERMISSION SHIELD','NON VÉRIFIABLE','Liste des permissions de NYX non fournie par Android.');
       }
