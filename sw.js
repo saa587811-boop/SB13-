@@ -12,7 +12,11 @@ const SHELL=[
   '/v12.css?v=16',
   '/v2027.css?v=2',
   '/security-shield.js?v=2',
-  '/ghost-bus-nyx-ai-suite.js?v=2'
+  '/ghost-bus-nyx-ai-suite.js?v=2',
+  '/supabase-config.js',
+  '/supabase-auth.js',
+  '/nyx-core.js',
+  '/world-music.js'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil(
