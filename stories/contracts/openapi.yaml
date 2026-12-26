@@ -1,0 +1,138 @@
+openapi: 3.1.0
+info:
+  title: GHOST BUS STORIES API
+  version: 1.0.0
+  description: >
+    Initial contract for the independent Stories domain. This specification
+    does not claim that these endpoints are implemented or deployed.
+servers:
+  - url: https://stories.example.invalid/api/stories/v1
+    description: Placeholder; replace only after a real deployment exists.
+security:
+  - platformBearerAuth: []
+components:
+  securitySchemes:
+    platformBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Profile:
+      type: object
+      required: [userId, handle, displayName, visibility]
+      properties:
+        userId: { type: string, format: uuid }
+        handle: { type: string, minLength: 3, maxLength: 24 }
+        displayName: { type: string, maxLength: 60 }
+        bio: { type: string, maxLength: 300 }
+        visibility: { type: string, enum: [public, followers, private] }
+    CreatePost:
+      type: object
+      required: [body, visibility]
+      properties:
+        body: { type: string, maxLength: 5000 }
+        mediaIds:
+          type: array
+          maxItems: 10
+          items: { type: string, format: uuid }
+        visibility: { type: string, enum: [public, followers, private] }
+    Post:
+      type: object
+      required: [id, authorUserId, body, visibility, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        authorUserId: { type: string, format: uuid }
+        body: { type: string }
+        visibility: { type: string, enum: [public, followers, private] }
+        createdAt: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [error, requestId]
+      properties:
+        error: { type: string }
+        requestId: { type: string }
+paths:
+  /health:
+    get:
+      security: []
+      summary: Stories service health
+      responses:
+        '200':
+          description: Service health response
+  /me/profile:
+    get:
+      summary: Read the authenticated user's Stories profile
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '401': { description: Authentication required }
+    put:
+      summary: Create or update the authenticated user's Stories profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Profile' }
+      responses:
+        '200': { description: Profile saved }
+        '400': { description: Invalid profile }
+        '401': { description: Authentication required }
+        '409': { description: Handle already used }
+  /posts:
+    get:
+      summary: List posts visible to the authenticated user
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200': { description: Visible posts and pagination cursor }
+        '401': { description: Authentication required }
+    post:
+      summary: Publish a post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePost' }
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Post' }
+        '400': { description: Invalid post }
+        '401': { description: Authentication required }
+        '413': { description: Payload too large }
+  /posts/{postId}/comments:
+    parameters:
+      - in: path
+        name: postId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: List comments visible to the authenticated user
+      responses:
+        '200': { description: Comments }
+        '404': { description: Post not found or not visible }
+    post:
+      summary: Add a comment to a visible post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '201': { description: Comment created }
+        '400': { description: Invalid comment }
+        '404': { description: Post not found or not visible }
