@@ -21,6 +21,7 @@
       #nyx-infinity-creative-studio .creative-preview{display:grid;place-items:center;min-height:180px;background:#050505;border:1px solid #3d2429;border-radius:13px;overflow:hidden;margin-top:10px}
       #nyx-infinity-creative-studio canvas{display:block;width:100%;max-height:520px;object-fit:contain}
       #nyx-infinity-creative-studio video{display:block;width:100%;max-height:320px;background:#000;border-radius:12px;margin-top:10px}
+      #nyx-infinity-creative-studio [hidden]{display:none!important}
       #nyx-infinity-creative-studio .creative-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
       #nyx-infinity-creative-studio .creative-muted{color:#b7b0b0;font-size:12px}
       #nyx-infinity-creative-studio .creative-field{min-width:0;flex:1}
