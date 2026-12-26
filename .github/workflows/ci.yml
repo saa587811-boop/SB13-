@@ -16,8 +16,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run automated tests
+        run: npm test
       - name: Check server syntax
         run: node --check server.js
+      - name: Check NYX engine center syntax
+        run: node --check lib/nyx-engine-center.js
       - name: Check service worker syntax
         run: node --check sw.js
       - name: Check V3 browser script syntax

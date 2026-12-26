@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { getEngineStatus, runNYX } = require('./lib/nyx-engine-center');
 const { OAuth2Client } = require('google-auth-library');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -161,16 +162,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'Ghost Bus NYX AI' });
 
     if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
-      return json(res, 200, {
-        configured: Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL),
-        provider: 'OpenAI Responses API',
-        model: process.env.OPENAI_MODEL || null
-      });
+      return json(res, 200, getEngineStatus());
     }
 
     if (req.method === 'POST' && url.pathname === '/api/nyx/chat') {
-      if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) {
-        return json(res, 503, { error: 'Le moteur NYX attend OPENAI_API_KEY et OPENAI_MODEL dans les secrets du serveur.' });
+      const engineStatus = getEngineStatus();
+      if (!engineStatus.configured) {
+        return json(res, 503, { error: 'Aucun moteur NYX configuré. Ajoute les secrets d’un fournisseur compatible sur le serveur.' });
       }
       const forwarded = req.headers['x-forwarded-for'];
       const ips = typeof forwarded === 'string' ? forwarded.split(',').map(x => x.trim()).filter(Boolean) : [];
@@ -201,30 +199,15 @@ const server = http.createServer(async (req, res) => {
       if (totalChars > 12000 || messages[messages.length - 1].role !== 'user') {
         return json(res, 400, { error: 'Conversation trop longue ou dernier message utilisateur manquant.' });
       }
-      const instructions = "Tu es NYX, l'assistante intelligente de Ghost Bus NYX AI. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
-      let upstream;
       try {
-        upstream = await fetch('https://api.openai.com/v1/responses', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: process.env.OPENAI_MODEL, instructions, input: messages, max_output_tokens: 900, store: false }),
-          signal: AbortSignal.timeout(45000)
-        });
-      } catch {
-        return json(res, 502, { error: 'Le moteur OpenAI est momentanément inaccessible. Réessaie dans un instant.' });
+        const result = await runNYX(messages);
+        return json(res, 200, result);
+      } catch (error) {
+        if (error.code === 'NYX_NOT_CONFIGURED') return json(res, 503, { error: error.message });
+        console.error('NYX engines unavailable:', JSON.stringify(error.failures || []));
+        return json(res, 502, { error: 'Tous les moteurs NYX configurés sont momentanément indisponibles.' });
       }
-      const payload = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) {
-        console.error('NYX OpenAI request failed:', upstream.status, payload.error?.type || 'upstream_error');
-        return json(res, 502, { error: 'Le moteur NYX a rencontré une erreur de service (' + upstream.status + '). Vérifie la configuration du modèle.' });
-      }
-      const answer = (payload.output || []).flatMap(item => item.content || [])
-        .filter(item => item.type === 'output_text' && typeof item.text === 'string')
-        .map(item => item.text).join('\\n').trim();
-      if (!answer) return json(res, 502, { error: 'Le moteur NYX n’a pas renvoyé de réponse exploitable.' });
-      return json(res, 200, { status: 'CONNECTED', text: answer, model: process.env.OPENAI_MODEL });
     }
-
 
     if (req.method === 'GET' && url.pathname === '/api/auth/google/config') {
       return json(res, 200, { enabled: !!process.env.GOOGLE_CLIENT_ID, clientId: process.env.GOOGLE_CLIENT_ID || '' });
