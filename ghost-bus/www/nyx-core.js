@@ -30,23 +30,43 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
-  // Configure the real identity provider in the app bootstrap. Never put signing secrets in the APK.
-  async function getAccessToken() {
-    const auth = window.GHOST_BUS_NYX_AUTH;
-    if (!auth || typeof auth.getAccessToken !== 'function') {
-      throw new Error('Connexion NYX non configurée : le fournisseur de compte doit fournir un jeton utilisateur.');
-    }
-    const token = await auth.getAccessToken();
-    if (typeof token !== 'string' || token.length < 20 || token.length > 8192) {
-      throw new Error('Session expirée ou jeton utilisateur invalide. Reconnecte-toi.');
-    }
-    return token;
-  }
-
-  // Render service slug to create/rename in the Render dashboard.
-  // Can be overridden at build/runtime with window.GHOST_BUS_NYX_API_BASE.
+  // Existing Render API. Never place signing secrets or provider keys in the APK.
   const DEFAULT_NYX_API_BASE = 'https://ghost-bus-nyx-ai.onrender.com';
   const NYX_API_BASE = String(window.GHOST_BUS_NYX_API_BASE || DEFAULT_NYX_API_BASE).replace(/\/$/, '');
+  const GUEST_TOKEN_STORE = 'nyx.go.guest.token.v1';
+
+  async function getAccessToken() {
+    const auth = window.GHOST_BUS_NYX_AUTH;
+    if (auth && typeof auth.getAccessToken === 'function') {
+      const token = await auth.getAccessToken();
+      if (typeof token === 'string' && token.length >= 20 && token.length <= 8192) return token;
+      throw new Error('Session utilisateur invalide. Reconnecte-toi.');
+    }
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(GUEST_TOKEN_STORE) || 'null');
+      if (cached && typeof cached.token === 'string' && cached.expiresAt > Math.floor(Date.now() / 1000) + 60) {
+        return cached.token;
+      }
+    } catch { /* Request a fresh guest session below. */ }
+
+    let response;
+    try {
+      response = await fetch(NYX_API_BASE + '/api/nyx/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit'
+      });
+    } catch {
+      throw new Error('Serveur NYX injoignable. Vérifie la connexion puis réessaie.');
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || typeof data.token !== 'string') {
+      throw new Error(data.error || 'Impossible d’ouvrir une session NYX (' + response.status + ').');
+    }
+    try { localStorage.setItem(GUEST_TOKEN_STORE, JSON.stringify({ token: data.token, expiresAt: data.expiresAt })); } catch { /* Session remains usable in memory for this request. */ }
+    return data.token;
+  }
 
   async function apiFetch(path, options = {}) {
     const token = await getAccessToken();
