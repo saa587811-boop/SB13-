@@ -37,7 +37,7 @@ jobs:
           cp -R ghost-bus/www/. android/app/src/main/assets/
           test -s android/app/src/main/assets/index.html
           grep -q "NYX GO" android/app/src/main/assets/index.html
-          ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
+          ! grep -q "onrender.com" android/app/src/main/assets/index.html
       - name: Build standalone NYX GO APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
