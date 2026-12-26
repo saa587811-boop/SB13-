@@ -5,7 +5,9 @@ Ce service est séparé du serveur historique. **NYX AI est l'identité et l'orc
 ## Routes
 - `GET /api/health` : santé publique du service, sans détail sensible.
 - `GET /api/nyx/status` : moteurs configurés et état du circuit breaker (jeton utilisateur requis).
-- `POST /api/nyx/chat` : conversation multi-moteurs (jeton utilisateur requis).
+- `POST /api/nyx/chat` : conversation multi-moteurs avec mémoire persistante facultative (jeton utilisateur requis).
+- `GET /api/nyx/conversations` : liste des conversations du compte authentifié.
+- `GET /api/nyx/conversations/:id/messages` : messages d'une conversation appartenant au compte authentifié.
 
 ## Authentification obligatoire
 
@@ -57,7 +59,7 @@ Ajouter les variables JWT et les clés/modèles des moteurs dans les variables d
 
 - La limitation de débit et l'état des circuits sont en mémoire et propres à chaque instance. Pour plusieurs instances, connecter un stockage partagé Redis/Valkey avant d'augmenter la capacité.
 - L'émetteur de JWT doit être configuré et testé avec l'application ; la vérification HS256 ne remplace pas un fournisseur d'identité.
-- Les conversations ne sont pas persistées volontairement par ce backend. `store: false` est utilisé pour OpenAI.
+- La mémoire conversationnelle est stockée dans les tables privées `nyx_conversations` et `nyx_messages` de Supabase ; chaque requête est limitée au sujet du JWT authentifié. La migration `20261226130000_nyx_conversation_memory.sql` doit être appliquée. Si le stockage n'est pas configuré lors d'une nouvelle conversation, NYX répond en mode sans mémoire et l'API renvoie explicitement cet état. OpenAI utilise `store: false`.
 - Les horaires, positions et perturbations de transport ne sont pas fournis par ce backend : ne pas les présenter comme des données temps réel tant que les sources opérateurs officielles ne sont pas intégrées.
 - Effectuer des tests d'intégration avec des clés autorisées, vérifier les quotas/coûts de chaque fournisseur et tester la bascule avant toute mise en production.
 
@@ -74,3 +76,10 @@ Ajouter les variables JWT et les clés/modèles des moteurs dans les variables d
 - La procédure détaillée est décrite dans `SUPABASE_SETUP.md`.
 
 La configuration d'un projet Supabase réel, les secrets Render et les essais sur un compte utilisateur restent des étapes opérateur avant la mise en service.
+
+
+## Cerveau central NYX CORE et mémoire
+
+Le serveur Render reste le point d'entrée unique des conversations. `nyx-orchestrator.js` classe les demandes par domaine (mobilité, sécurité, géospatial, recherche ou général) et injecte des consignes de fiabilité au moteur IA sélectionné. Ce routage organise le traitement ; il ne signifie pas que les connecteurs GEO, SEARCH, opérateurs transport ou Graphene Shield sont déjà actifs.
+
+Pour activer la mémoire persistante, appliquer la migration `supabase/migrations/20261226130000_nyx_conversation_memory.sql` dans le projet Supabase utilisé par Render. Les tables n'ont aucune policy client : le navigateur et l'APK passent par les routes authentifiées Render, qui vérifient le propriétaire avec le sujet du JWT. Le client conserve seulement l'identifiant de la conversation active ; le contenu reste côté Supabase.
