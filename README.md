@@ -25,7 +25,7 @@ Consulter `ghost-bus/backend/SUPABASE_SETUP.md`. Les migrations doivent être ex
 
 ## État fonctionnel
 
-Les signalements et les observations GPS peuvent être enregistrés après configuration des migrations et des variables d'environnement. Cela ne constitue pas un suivi automatique des véhicules. Les flux opérateurs officiels (GTFS-RT, SIRI ou SAEIV), les horaires temps réel et les alertes réseau doivent encore être connectés et validés avant de présenter ces données comme disponibles.
+Les signalements et les observations GPS sont stockés dans les tables dédiées public.ghost_bus_reports et public.ghost_bus_observations après configuration des migrations et des variables d'environnement. Les tables transport existantes, notamment public.ghost_reports, restent intactes. Cela ne constitue pas un suivi automatique des véhicules. Les flux opérateurs officiels (GTFS-RT, SIRI ou SAEIV), les horaires temps réel et les alertes réseau doivent encore être connectés et validés avant de présenter ces données comme disponibles.
 
 ## Vérifications
 
