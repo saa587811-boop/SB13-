@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Ghost Bus NYX AI",
   "short_name": "Ghost Bus",
-  "description": "Ghost Bus NYX AI — assistant de mobilité et transports.",
+  "description": "Ghost Bus NYX AI — application de mobilité, transports et assistant NYX.",
   "lang": "fr-FR",
   "start_url": "/",
   "scope": "/",
@@ -11,8 +11,9 @@
   "background_color": "#080808",
   "theme_color": "#080808",
   "categories": [
-    "social",
-    "entertainment"
+    "navigation",
+    "travel",
+    "utilities"
   ],
   "icons": [
     {
