@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='ghost-bus-nyx-ai-shell-v1';
+const CACHE='ghost-bus-nyx-ai-shell-v2';
 const SHELL=[
   '/',
   '/index.html',
