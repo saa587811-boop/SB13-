@@ -39,8 +39,8 @@ function serveStatic(req, res, pathname) {
   } catch {
     return false;
   }
-  if (decodedPath.includes('\\0')) return false;
-  const relativePath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\\/+/, '');
+  if (decodedPath.includes('\0')) return false;
+  const relativePath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
   const filePath = path.resolve(WEB_ROOT, relativePath);
   if (filePath !== WEB_ROOT && !filePath.startsWith(WEB_ROOT + path.sep)) return false;
 
