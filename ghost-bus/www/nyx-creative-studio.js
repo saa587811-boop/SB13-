@@ -218,7 +218,7 @@
             : 'Vidéo chargée. Lance la lecture pour voir le filtre. Export WebM silencieux disponible sur cet appareil.';
         };
         sourceVideo.onerror = () => { status.textContent = 'Impossible de lire cette vidéo.'; };
-        sourceVideo.addEventListener('play', startLoop, { once: true });
+        sourceVideo.addEventListener('play', startLoop);
         sourceVideo.addEventListener('pause', () => { draw(sourceVideo); stopLoop(); });
         sourceVideo.addEventListener('ended', () => { draw(sourceVideo); stopLoop(); });
       }
