@@ -82,10 +82,12 @@
       if(report.appDebuggable===true) deviceRisks.push('version de débogage de NYX détectée');
       if(report.rootIndicators===true) deviceRisks.push('indices de root détectés (à confirmer)');
       const deviceUnknown = report.screenLock===null || report.screenLock===undefined ||
-        !report.encryption || report.adbEnabled===null || report.adbEnabled===undefined;
+        !['active','active_per_user','inactive'].includes(report.encryption) ||
+        report.adbEnabled===null || report.adbEnabled===undefined ||
+        report.developerOptions===null || report.developerOptions===undefined;
       record('01 · NYX DEVICE SHIELD',
         deviceRisks.length?'RISQUE DÉTECTÉ':deviceUnknown?'NON VÉRIFIABLE':'OK',
-        deviceRisks.length?deviceRisks.join(' ; '):deviceUnknown?'Certains réglages Android ne sont pas accessibles.':'Aucun risque parmi les réglages effectivement contrôlés.');
+        deviceRisks.length?deviceRisks.join(' ; '):deviceUnknown?'Certains réglages Android ne sont pas accessibles ou leur état est inconnu.':'Aucun risque parmi les réglages effectivement contrôlés.');
       const networkKnown=typeof report.networkValidated==='boolean';
       record('04 · NYX NETWORK & WEB SHIELD',
         !networkKnown?'NON VÉRIFIABLE':report.networkValidated?'OK':'RISQUE DÉTECTÉ',
