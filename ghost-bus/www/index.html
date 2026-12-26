@@ -263,7 +263,8 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
   </div>
   <div class="notice"><strong>État honnête :</strong> l'aperçu caméra, les filtres visuels simples et la capture photo sont intégrés dans cette première étape. Les effets de visage/corps en 3D, le tracking facial, les masques AR et les animations avancées nécessitent encore un moteur graphique et des tests de performance sur Android. « 4D » désigne ici des effets animés réactifs, pas une dimension physique.</div>
 </section>
-\n<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie facultatif</h2><p class="muted">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
+
+<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie facultatif</h2><p class="muted">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
 <div class="notice">NYX GO utilise l'application et le backend existants. Les fonctions en attente nécessitent des sources officielles, des intégrations serveur ou des tests supplémentaires avant d'être annoncées comme opérationnelles.</div>
 <footer>NYX GO · Assistante intégrée NYX AI · Mobilité intelligente</footer>
 </main>
@@ -400,5 +401,6 @@ storiesCapture.addEventListener("click",()=>{
 window.addEventListener("pagehide",()=>{
   if(storiesStream)storiesStream.getTracks().forEach(track=>track.stop());
 });
-\n</script><script src="nyx-core.js"></script><script src="world-music.js"></script>
+
+</script><script src="nyx-core.js"></script><script src="world-music.js"></script>
 </body></html>
