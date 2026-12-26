@@ -4,7 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
-const { verifyBearerToken } = require('./auth');
+const { createGuestToken, verifyBearerToken } = require('./auth');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -197,7 +197,7 @@ const server = http.createServer(async (req, res) => {
 
   if (serveStatic(req, res, url.pathname)) return;
 
-  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat'];
+  const routes = ['/api/health', '/api/nyx/session', '/api/nyx/status', '/api/nyx/chat'];
   if (!routes.includes(url.pathname)) return send(res, 404, { error: 'Route introuvable.' });
 
   const cors = originHeaders(req);
@@ -209,6 +209,16 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return send(res, 200, { ok: true, service: 'Ghost Bus NYX AI API' }, cors.headers);
+  }
+  if (req.method === 'POST' && url.pathname === '/api/nyx/session') {
+    if (isRateLimited(clientKey(req, 'guest-session'))) {
+      return send(res, 429, { error: 'Trop de demandes de connexion. Réessaie dans quelques minutes.' }, cors.headers);
+    }
+    try {
+      return send(res, 200, { ...createGuestToken(), mode: 'guest' }, cors.headers);
+    } catch (error) {
+      return send(res, error.status || 503, { error: error.message }, cors.headers);
+    }
   }
   if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
     try {
