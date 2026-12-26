@@ -1,4 +1,4 @@
-# SB13 Security Policy
+# NYX GO Security Policy
 
 ## Reporting a vulnerability
 

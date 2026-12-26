@@ -1,11 +1,12 @@
-/* GHOST BUS NYX AI INFINITY — catalogue visible dans l'application.
+/* NYX GO NYX AI INFINITY — catalogue visible dans l'application.
+ * Identité publique de l'application : NYX GO NYX AI.
  * Les totaux officiels sont confirmés. Les noms manquants ne sont jamais inventés.
  */
 (() => {
   'use strict';
   const families = [
     { name:'NYX AI INFINITY', count:16, desc:'Cerveau central NYX, assistantes, mémoire, voix, vision et intelligence.' },
-    { name:'GHOST BUS', count:17, desc:'Mobilité, transports, itinéraires, données réseau et détection GHOST.' },
+    { name:'NYX GO', count:17, desc:'Mobilité, transports, itinéraires, données réseau et détection GHOST.' },
     { name:'GHOST SOCIAL', count:20, desc:'Réseau social, échanges, communautés et partage.' },
     { name:'GHOST CREATIVE STUDIO ULTIMATE', count:21, desc:'Création et transformation photo, vidéo, effets et univers 3D/4D.' },
     { name:'MODULES COMMUNS', count:15, desc:'Services partagés, stockage, cloud, API, sécurité et diagnostics.' }
@@ -72,7 +73,7 @@
     section.id='infinity-catalogue';
     section.innerHTML=`
       <div style="color:#f0c77b;font-size:10px;font-weight:800;letter-spacing:1.5px">CATALOGUE MAÎTRE · NYX AI</div>
-      <h2>GHOST BUS NYX AI INFINITY</h2>
+      <h2>NYX GO NYX AI INFINITY</h2>
       <p class="ic-sub">Le catalogue général de ta création, regroupé dans l’application.</p>
       <div class="ic-stats">
         <div class="ic-stat"><strong>5</strong><span>familles officielles</span></div>

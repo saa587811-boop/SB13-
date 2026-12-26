@@ -1,4 +1,4 @@
-package com.ghostbus.nyxai
+package com.nyxgo.nyxai
 
 import android.Manifest
 import android.app.Activity
@@ -66,10 +66,10 @@ class MainActivity : Activity() {
 
 
     /**
-     * Read-only device diagnostics exposed to the trusted Ghost Bus WebView.
+     * Read-only device diagnostics exposed to the trusted NYX GO WebView.
      * This does not inspect other apps' private data or upload device information.
      */
-    private inner class Sb13SecurityBridge {
+    private inner class NyxSecurityBridge {
         @JavascriptInterface
         fun getDeviceSecurityReport(): String {
             if (!isTrustedOrigin(Uri.parse(webView.url ?: ""))) {
@@ -218,7 +218,7 @@ class MainActivity : Activity() {
 
         setContentView(rootLayout)
 
-        webView.addJavascriptInterface(Sb13SecurityBridge(), "SB13Security")
+        webView.addJavascriptInterface(NyxSecurityBridge(), "NYXSecurity")
 
         setupWebChromeClient()
         assetLoader = WebViewAssetLoader.Builder()
@@ -245,7 +245,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
 
             errorMessageText = TextView(this@MainActivity).apply {
-                text = "Connexion impossible à Ghost Bus NYX AI"
+                text = "Connexion impossible à NYX GO NYX AI"
                 setTextColor(Color.WHITE)
                 textSize = 18f
                 gravity = Gravity.CENTER
@@ -420,7 +420,7 @@ class MainActivity : Activity() {
                 progressBar.visibility = View.GONE
                 if (!mainFrameLoadFailed) {
                     errorOverlay.visibility = View.GONE
-                    title = "Ghost Bus NYX AI"
+                    title = "NYX GO NYX AI"
                 }
             }
 
@@ -435,7 +435,7 @@ class MainActivity : Activity() {
                     progressBar.visibility = View.GONE
                     errorMessageText.text =
                         error?.description?.toString()?.takeIf { it.isNotBlank() }
-                            ?: "Erreur lors du chargement de Ghost Bus NYX AI"
+                            ?: "Erreur lors du chargement de NYX GO NYX AI"
                     errorOverlay.visibility = View.VISIBLE
                 }
             }
@@ -479,7 +479,7 @@ class MainActivity : Activity() {
                         url, contentDisposition, mimeType
                     )
                     setTitle(fileName)
-                    setDescription("Téléchargement Ghost Bus NYX AI")
+                    setDescription("Téléchargement NYX GO NYX AI")
                     setNotificationVisibility(
                         DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                     )

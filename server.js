@@ -1,4 +1,4 @@
-// SB13 — comptes, profils, amis et publications persistants (Node.js 18+)
+// NYX GO — comptes, profils, amis et publications persistants (Node.js 18+)
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -84,7 +84,7 @@ function distanceKm(lat1, lon1, lat2, lon2) {
 }
 function getSession(req) {
   const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(v => v.trim().split('=').map(decodeURIComponent)).filter(v => v.length === 2));
-  const sid = cookies.sb13_session;
+  const sid = cookies.nyxgo_session;
   const session = sid && sessions.get(sid);
   if (!session || session.expires < Date.now()) {
     if (sid) sessions.delete(sid);
@@ -95,7 +95,7 @@ function getSession(req) {
 }
 function sessionCookie(sid, maxAge) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  return 'sb13_session=' + encodeURIComponent(sid) + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + maxAge + secure;
+  return 'nyxgo_session=' + encodeURIComponent(sid) + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + maxAge + secure;
 }
 function issueSession(user, res) {
   const sid = crypto.randomBytes(32).toString('hex');
@@ -158,7 +158,7 @@ const server = http.createServer(async (req, res) => {
   }
   try {
 
-    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'Ghost Bus NYX AI' });
+    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'NYX GO NYX AI' });
 
     if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
       return json(res, 200, {
@@ -201,7 +201,7 @@ const server = http.createServer(async (req, res) => {
       if (totalChars > 12000 || messages[messages.length - 1].role !== 'user') {
         return json(res, 400, { error: 'Conversation trop longue ou dernier message utilisateur manquant.' });
       }
-      const instructions = "Tu es NYX, l'assistante intelligente de Ghost Bus NYX AI. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
+      const instructions = "Tu es NYX, l'assistante intelligente de NYX GO NYX AI. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
       let upstream;
       try {
         upstream = await fetch('https://api.openai.com/v1/responses', {
@@ -248,7 +248,7 @@ const server = http.createServer(async (req, res) => {
         while (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
           username = (base.slice(0, 15) + '_' + crypto.randomBytes(3).toString('hex')).slice(0, 24);
         }
-        user = { id: crypto.randomUUID(), username, googleSub: profile.sub, email: profile.email, salt: null, passwordHash: null, bio: 'Nouveau membre SB13', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
+        user = { id: crypto.randomUUID(), username, googleSub: profile.sub, email: profile.email, salt: null, passwordHash: null, bio: 'Nouveau membre NYX GO', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
         db.users.push(user); saveDb();
       }
       issueSession(user, res);
@@ -266,7 +266,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname.endsWith('/register')) {
         if (user) return json(res, 409, { error: 'Ce pseudo est déjà utilisé.' });
         const salt = crypto.randomBytes(16).toString('hex');
-        user = { id: crypto.randomUUID(), username, salt, passwordHash: passwordHash(password, salt), bio: 'Nouveau membre SB13', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
+        user = { id: crypto.randomUUID(), username, salt, passwordHash: passwordHash(password, salt), bio: 'Nouveau membre NYX GO', avatar: '👤', private: false, friends: [], createdAt: new Date().toISOString() };
         db.users.push(user); saveDb();
       } else {
         if (!user || !crypto.timingSafeEqual(Buffer.from(passwordHash(password, user.salt), 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
@@ -277,8 +277,8 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { user: publicUser(user) });
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/logout') {
-      const sid = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('sb13_session='));
-      if (sid) sessions.delete(decodeURIComponent(sid.slice('sb13_session='.length)));
+      const sid = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('nyxgo_session='));
+      if (sid) sessions.delete(decodeURIComponent(sid.slice('nyxgo_session='.length)));
       return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
     }
     if (req.method === 'GET' && url.pathname === '/api/me') {
@@ -338,7 +338,7 @@ const server = http.createServer(async (req, res) => {
     }
 
 
-    // SB13 V4: actualités publiques via des flux RSS Google Actualités prédéfinis.
+    // NYX GO: actualités publiques via des flux RSS Google Actualités prédéfinis.
     if (req.method === 'GET' && url.pathname === '/api/v4/news') {
       const categories = {
         world: 'https://news.google.com/rss/headlines/section/topic/WORLD?hl=fr&gl=FR&ceid=FR:fr',
@@ -354,7 +354,7 @@ const server = http.createServer(async (req, res) => {
       const cacheKey = category;
       const cached = newsCache.get(cacheKey);
       if (cached && cached.expiresAt > Date.now()) return json(res, 200, { category, items: cached.items, cached: true });
-      const response = await fetch(feedUrl, { headers: { 'User-Agent': 'SB13/4.0 news-reader' }, signal: AbortSignal.timeout(8000) });
+      const response = await fetch(feedUrl, { headers: { 'User-Agent': 'NYX-GO/1.0 news-reader' }, signal: AbortSignal.timeout(8000) });
       if (!response.ok) return json(res, 502, { error: 'Le service d’actualités est temporairement indisponible.' });
       const xml = await response.text();
       const decodeXml = value => value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
@@ -415,7 +415,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { notifications: [...incoming, ...comments].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0,30) });
     }
 
-    // SB13 V3 APIs
+    // NYX GO APIs
 
     if (req.method === 'GET' && url.pathname === '/api/v3/communities') {
       if (!me) return json(res,401,{error:'Connexion obligatoire.'});
@@ -621,4 +621,4 @@ const server = http.createServer(async (req, res) => {
     if (!error.status) console.error(error);
   }
 });
-server.listen(PORT, '0.0.0.0', () => console.log('SB13 prêt sur le port ' + PORT));
+server.listen(PORT, '0.0.0.0', () => console.log('NYX GO prêt sur le port ' + PORT));

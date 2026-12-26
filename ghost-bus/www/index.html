@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080808"><meta name="description" content="Ghost Bus NYX AI — assistant de mobilité et transports.">
-<title>Ghost Bus NYX AI</title>
+<meta name="theme-color" content="#080808"><meta name="description" content="NYX GO NYX AI — assistant de mobilité et transports.">
+<title>NYX GO NYX AI</title>
 <style>
 :root{color-scheme:dark;--bg:#080808;--panel:#141414;--line:#4a171d;--red:#ed243b;--gold:#e5bd70;--muted:#b7b0b0;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#421018 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}
@@ -16,7 +16,7 @@ main{max-width:900px;margin:auto;padding:18px 15px 48px}.top{display:flex;align-
 footer{text-align:center;color:#8f8585;font-size:11px;margin:25px 0 0}
 </style></head>
 <body><main>
-<header class="top"><div class="brand"><div class="logo">👻</div><div>GHOST BUS <span style="color:#ed243b">NYX AI</span></div></div><span class="tag">MOBILITÉ INTELLIGENTE</span></header>
+<header class="top"><div class="brand"><div class="logo">👻</div><div>NYX GO <span style="color:#ed243b">NYX AI</span></div></div><span class="tag">MOBILITÉ INTELLIGENTE</span></header>
 <section class="hero"><div class="eyebrow">ASSISTANTE DE TRANSPORT · FRANCE EN PREMIER</div><h1>Voyage plus sereinement avec <span>NYX</span>.</h1><p>Retrouve les fonctions de mobilité, prépare un trajet et signale une anomalie de transport. Les données en direct des réseaux seront activées au fur et à mesure des connexions officielles.</p></section>
 <div class="section-title"><h2>Réseaux de transport</h2><small>Centre de mobilité</small></div>
 <section class="grid">
@@ -25,7 +25,7 @@ footer{text-align:center;color:#8f8585;font-size:11px;margin:25px 0 0}
 <article class="card"><div class="ico">🚆</div><h3>Train</h3><p>Gares, départs, arrivées et itinéraires.</p><span class="state">Sources officielles à relier</span></article>
 <article class="card"><div class="ico">⛴️</div><h3>Bateau</h3><p>Liaisons fluviales et maritimes.</p><span class="state">Sources officielles à relier</span></article>
 </section>
-<div class="section-title"><h2>Outils Ghost Bus</h2><small>Suivi & signalements</small></div>
+<div class="section-title"><h2>Outils NYX GO</h2><small>Suivi & signalements</small></div>
 <section class="grid">
 <article class="card"><div class="ico">👻</div><h3>Détection GHOST</h3><p>Repérer les annonces de véhicules qui disparaissent ou n'arrivent pas, en comparant les observations horodatées.</p><span class="state">Mode démonstration · flux à connecter</span></article>
 <article class="card"><div class="ico">🗺️</div><h3>Carte & GPS</h3><p>Préparer un déplacement et ouvrir une carte externe. La position n'est demandée qu'à ta demande.</p><span class="state">Carte externe disponible</span></article>
@@ -33,12 +33,12 @@ footer{text-align:center;color:#8f8585;font-size:11px;margin:25px 0 0}
 <article class="card"><div class="ico">🗂️</div><h3>Signalements & archives</h3><p>Préparer un signalement de retard ou d'un bus fantôme.</p><span class="state">Stockage serveur à connecter</span></article>
 </section>
 <section class="panel"><div class="eyebrow">ITINÉRAIRE</div><h2>Préparer un trajet</h2><label for="from">Départ</label><input id="from" placeholder="Adresse, arrêt ou ville"><label for="to">Destination</label><input id="to" placeholder="Où veux-tu aller ?"><div class="row"><button id="map">Ouvrir l'itinéraire</button><button class="secondary" id="gps">Ma position</button></div><p id="route-status" class="notice">Aucune position n'est demandée. Les horaires opérateurs en direct ne sont pas encore connectés.</p></section>
-<section class="panel"><div class="eyebrow">NYX · ASSISTANTE</div><h2>Parler avec NYX</h2><div class="chat" id="chat"><b>NYX :</b> Bonjour ! Je peux t'aider à préparer un trajet ou à comprendre les fonctions Ghost Bus. Les réponses transport en direct nécessitent encore les flux officiels.</div><textarea id="message" rows="2" placeholder="Écris à NYX…"></textarea><div class="row"><button id="send">Envoyer</button><button class="secondary" id="speak">🔊 Lire la réponse</button></div><div class="quick"><button data-q="Comment signaler un bus fantôme ?">Bus fantôme</button><button data-q="Comment préparer un itinéraire ?">Itinéraire</button><button data-q="Quels transports sont prévus ?">Réseaux</button></div></section>
-<div class="notice">Version initiale autonome : cette application est bien séparée de SB13. Les positions GPS des véhicules, horaires temps réel, comptes, archives synchronisées et moteur IA distant restent à connecter et à tester.</div>
-<footer>Ghost Bus NYX AI · Application de mobilité indépendante · Version de démonstration</footer>
+<section class="panel"><div class="eyebrow">NYX · ASSISTANTE</div><h2>Parler avec NYX</h2><div class="chat" id="chat"><b>NYX :</b> Bonjour ! Je peux t'aider à préparer un trajet ou à comprendre les fonctions NYX GO. Les réponses transport en direct nécessitent encore les flux officiels.</div><textarea id="message" rows="2" placeholder="Écris à NYX…"></textarea><div class="row"><button id="send">Envoyer</button><button class="secondary" id="speak">🔊 Lire la réponse</button></div><div class="quick"><button data-q="Comment signaler un bus fantôme ?">Bus fantôme</button><button data-q="Comment préparer un itinéraire ?">Itinéraire</button><button data-q="Quels transports sont prévus ?">Réseaux</button></div></section>
+<div class="notice">Version initiale autonome : cette application est bien séparée de NYX GO. Les positions GPS des véhicules, horaires temps réel, comptes, archives synchronisées et moteur IA distant restent à connecter et à tester.</div>
+<footer>NYX GO NYX AI · Application de mobilité indépendante · Version de démonstration</footer>
 <section class="panel" id="graphene-shield"><div class="eyebrow">CYBERSÉCURITÉ · CONTRÔLES LOCAUX</div><h2>NYX AI · GRAPHENE SHIELD</h2><p style="color:var(--muted);font-size:13px">Vérifie les réglages Android accessibles et les permissions de NYX GO. Les contrôles non disponibles seront indiqués clairement.</p></section>
 
-<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie Ghost Bus NYX AI</h2><p style="color:var(--muted);font-size:13px">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none;max-width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid #553039;margin:8px 0"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
+<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie NYX GO NYX AI</h2><p style="color:var(--muted);font-size:13px">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none;max-width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid #553039;margin:8px 0"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -51,7 +51,7 @@ async function send(q){
  $("message").value="";$("send").disabled=true;
  $("chat").textContent="NYX réfléchit…";
  try{
-  const result=await window.GhostBusNYX.askNYX(text,nyxHistory);
+  const result=await window.NYXGO.askNYX(text,nyxHistory);
   const reply=result.text||"Je n’ai pas reçu de réponse exploitable.";
   nyxHistory.push({role:"user",content:text},{role:"assistant",content:reply});
   while(nyxHistory.length>10)nyxHistory.splice(0,2);

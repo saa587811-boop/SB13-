@@ -1,11 +1,11 @@
-# Catalogue maître — GHOST BUS NYX AI INFINITY
+# Catalogue maître — NYX GO NYX AI INFINITY
 
 ## Structure officielle confirmée
 
 | Famille | Nombre de modules |
 |---|---:|
 | NYX AI INFINITY | 16 |
-| GHOST BUS | 17 |
+| NYX GO | 17 |
 | GHOST SOCIAL | 20 |
 | GHOST CREATIVE STUDIO ULTIMATE | 21 |
 | MODULES COMMUNS | 15 |
@@ -48,7 +48,7 @@ Ces entrées sont affichées comme programmes identifiés à classer dans la lis
 
 ## État de cette première intégration
 
-- Le panneau **Catalogue INFINITY** est ajouté à l'interface Android Ghost Bus.
+- Le panneau **Catalogue INFINITY** est ajouté à l'interface Android NYX GO.
 - Les cinq familles et leurs totaux officiels sont visibles.
 - Une recherche locale permet de filtrer les programmes historiques nommés.
 - Les quatre phases de numérotation sont visibles.
