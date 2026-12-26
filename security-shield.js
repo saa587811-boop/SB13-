@@ -166,10 +166,10 @@
       summary.textContent = 'Analyse en cours…';
       button.disabled = true;
       try {
-        if (!window.NYX GOSecurity || typeof window.NYX GOSecurity.getDeviceSecurityReport !== 'function') {
+        if (!window.NYXSecurity || typeof window.NYXSecurity.getDeviceSecurityReport !== 'function') {
           throw new Error('Scan natif disponible uniquement dans l’application Android NYX GO à jour.');
         }
-        const report = JSON.parse(window.NYX GOSecurity.getDeviceSecurityReport());
+        const report = JSON.parse(window.NYXSecurity.getDeviceSecurityReport());
         if (!report.available) throw new Error(report.error || 'Diagnostic indisponible.');
 
         addResult('Version Android', report.androidRelease + ' (API ' + report.androidSdk + ')', 'ok');
