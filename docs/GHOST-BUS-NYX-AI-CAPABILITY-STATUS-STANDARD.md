@@ -1,8 +1,8 @@
-# GHOST BUS NYX AI — Référentiel de suivi des capacités
+# NYX GO NYX AI — Référentiel de suivi des capacités
 
 ## Objectif
 
-Construire un catalogue central pouvant atteindre **100 000 capacités**, organisé par familles fonctionnelles, tout en conservant une seule application cohérente : **GHOST BUS NYX AI**.
+Construire un catalogue central pouvant atteindre **100 000 capacités**, organisé par familles fonctionnelles, tout en conservant une seule application cohérente : **NYX GO NYX AI**.
 
 Le nombre de capacités est un objectif de catalogue et de développement. Il ne signifie pas que ces capacités existent déjà, sont connectées ou sont opérationnelles.
 
@@ -59,4 +59,4 @@ Une capacité peut également porter des notes de blocage et une date de derniè
 
 Dans l'interface, les tableaux de bord, les rapports et la documentation, afficher le statut réel de chaque capacité. Employer « opérationnelle » uniquement lorsque les conditions de connexion et de test sont satisfaites et que les preuves correspondantes sont disponibles. Sinon, indiquer clairement le statut et ce qui reste à faire.
 
-Ce référentiel s'applique à **toutes les familles, tous les modules et toutes les capacités** de GHOST BUS NYX AI, y compris les futures entrées du catalogue jusqu'à l'objectif de 100 000 capacités.
+Ce référentiel s'applique à **toutes les familles, tous les modules et toutes les capacités** de NYX GO NYX AI, y compris les futures entrées du catalogue jusqu'à l'objectif de 100 000 capacités.
