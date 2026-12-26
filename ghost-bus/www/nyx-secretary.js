@@ -18,7 +18,7 @@
     const section = document.createElement('section');
     section.id = 'secretary';
     section.className = 'panel nyx-secretary';
-    section.innerHTML = \`
+    section.innerHTML = `
       <style>
         .nyx-secretary{border-color:#70404a;background:linear-gradient(145deg,#1b1012,#0b0b0b)}
         .nyx-secretary .sec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
@@ -80,7 +80,7 @@
         </div>
       </div>
       <p id="nyx-sec-main-status" class="sec-status" style="margin-top:12px">Initialisation du secrétariat…</p>
-    \`;
+    `;
     research.parentNode.insertBefore(section, research);
 
     let history = [];
@@ -177,7 +177,7 @@
     $('nyx-sec-add-contact').addEventListener('click',()=>{
       const name=$('nyx-sec-contact-name').value.trim(),email=$('nyx-sec-contact-email').value.trim(),phone=$('nyx-sec-contact-phone').value.trim();
       if(!name||(!email&&!phone)){status.textContent='Indique un nom et au moins un e-mail ou téléphone.';return;}
-      if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='Adresse e-mail invalide.';return;}
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Adresse e-mail invalide.';return;}
       const rows=read(CONTACTS_KEY);rows.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,email,phone,createdAt:new Date().toISOString()});
       if(!write(CONTACTS_KEY,rows.slice(-500))){status.textContent='Stockage local indisponible : contact non enregistré.';return;}
       $('nyx-sec-contact-name').value='';$('nyx-sec-contact-email').value='';$('nyx-sec-contact-phone').value='';renderContacts();
