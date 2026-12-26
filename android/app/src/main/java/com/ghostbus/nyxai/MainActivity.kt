@@ -55,7 +55,7 @@ class MainActivity : Activity() {
     private val mediaPermissionRequest = 1002
     private val locationPermissionRequest = 1003
 
-    private val appHost = "sb13-app.onrender.com"
+    private val appHost = "ghost-bus-nyx-interface.onrender.com"
     private val startUrl = "https://$appHost"
 
     private fun isTrustedOrigin(uri: Uri?): Boolean {
