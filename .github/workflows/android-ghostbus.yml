@@ -1,4 +1,4 @@
-name: Build Ghost Bus NYX AI APK
+name: Build NYX GO NYX AI APK
 
 on:
   workflow_dispatch:
@@ -7,14 +7,14 @@ on:
       - "ghost-bus/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-ghostbus.yml"
   push:
     branches: [main]
     paths:
       - "ghost-bus/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-ghostbus.yml"
 
 permissions:
   contents: read
@@ -31,24 +31,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Stage standalone Ghost Bus interface
+      - name: Stage standalone NYX GO interface
         run: |
           mkdir -p android/app/src/main/assets
           cp -R ghost-bus/www/. android/app/src/main/assets/
           test -s android/app/src/main/assets/index.html
-          grep -q "GHOST BUS" android/app/src/main/assets/index.html
+          grep -q "NYX GO" android/app/src/main/assets/index.html
           ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
-      - name: Build standalone Ghost Bus APK
+      - name: Build standalone NYX GO APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
       - name: Verify APK identity
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.ghostbus.nyxai'|application-label:'Ghost Bus NYX AI'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.nyxgo.nyxai'|application-label:'NYX GO NYX AI'"
       - uses: actions/upload-artifact@v4
         with:
-          name: Ghost-Bus-NYX-AI-APK
+          name: NYX-GO-NYX-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
