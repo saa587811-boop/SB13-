@@ -16,10 +16,21 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
 .notice{color:#f3d9a1;background:#241d11;border:1px solid #5b4929;border-radius:12px;padding:11px;font-size:12px;margin-top:12px}.chat{min-height:60px;background:#090909;border:1px solid #302729;border-radius:12px;padding:12px;color:#e8e1e1;margin:10px 0;white-space:pre-wrap}.chat b{color:#ff6478}.quick button{background:#21191b;border:1px solid #553039}.module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.module{padding:12px;border:1px solid #342326;border-radius:13px;background:#100e0e}.module strong{display:block;font-size:13px}.module span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.module .state{margin-top:7px}
 #selfie-preview{max-width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid #553039;margin:8px 0}footer{text-align:center;color:#8f8585;font-size:11px;margin:25px 0 0}
 @media(min-width:700px){main{padding-left:22px;padding-right:22px}.hero{padding:30px}}
+
+.stories-stage{background:#080808;border:1px solid #553039;border-radius:16px;padding:12px;margin-top:12px}
+.stories-video-wrap{position:relative;background:#050505;border:1px solid #3d2429;border-radius:14px;overflow:hidden;min-height:180px;display:grid;place-items:center}
+#stories-video{width:100%;max-height:460px;object-fit:cover;display:none}
+#stories-placeholder{padding:35px 12px;text-align:center;color:#b7b0b0;font-size:13px}
+.stories-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stories-controls select{flex:1;min-width:180px}
+.stories-effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.stories-effect{border:1px solid #43272c;background:#151011;border-radius:12px;padding:10px}
+.stories-effect strong{display:block;font-size:12px}.stories-effect span{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
+#stories-canvas{display:none;max-width:100%;border-radius:12px;margin-top:10px}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">👻</div><div>NYX <span style="color:#ed243b">GO</span></div></div><span class="tag">NYX AI · MOBILITÉ INTELLIGENTE</span></header>
-<nav aria-label="Navigation principale"><a href="#transports">Transports</a><a href="#ghost">GHOST</a><a href="#nyx">NYX AI</a><a href="#research">Recherche</a><a href="#geo">Géo Intelligence</a><a href="#security">Sécurité</a><a href="#owner">Propriétaire</a></nav>
+<nav aria-label="Navigation principale"><a href="#transports">Transports</a><a href="#ghost">GHOST</a><a href="#nyx">NYX AI</a><a href="#research">Recherche</a><a href="#geo">Géo Intelligence</a><a href="#stories">NYX Stories</a><a href="#security">Sécurité</a><a href="#owner">Propriétaire</a></nav>
 <section class="hero"><div class="eyebrow">MOBILITÉ CONNECTÉE · FRANCE ET INTERNATIONAL</div><h1>Ton monde en mouvement.<br><span>NYX GO.</span></h1><p>Prépare tes trajets, explore les réseaux de transport et échange avec NYX AI. Les fonctions sont identifiées honnêtement : disponibles localement, connectées au serveur, ou encore à intégrer.</p><div class="hero-actions"><a href="#transports"><button>Explorer les transports</button></a><a href="#nyx"><button class="secondary">Parler à NYX AI</button></a></div></section>
 
 <div class="section-title" id="transports"><h2>01 · Centre des transports</h2><small>Bus · métro · tram · train · bateau</small></div>
@@ -68,7 +79,55 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
 <div class="section-title" id="owner"><h2>07 · Espace propriétaire</h2><small>Administration protégée</small></div>
 <section class="panel owner"><div class="eyebrow">OWNER CONTROL CENTER</div><h2>Espace privé du propriétaire</h2><p class="muted">L'interface prépare l'emplacement du centre propriétaire. Les droits administrateur doivent être accordés et vérifiés exclusivement par le serveur avec une identité authentifiée. Aucun bouton local ne peut s'attribuer ces privilèges.</p><div class="notice">État : accès propriétaire sécurisé à finaliser côté serveur. Aucun panneau d'administration n'est exposé publiquement ici.</div></section>
 
-<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie facultatif</h2><p class="muted">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
+
+<div class="section-title" id="stories"><h2>04 · NYX STORIES INFINITY</h2><small>Caméra créative · ALL · EXTREME</small></div>
+<section class="panel" aria-labelledby="stories-title">
+  <div class="eyebrow">NYX CAMERA STUDIO · 2D / 3D / 4D</div>
+  <h2 id="stories-title">Ta caméra. Ton univers. Sans limites créatives.</h2>
+  <p>Un studio photo et vidéo avec caméra en direct, filtres visuels, transformations et effets à développer. La caméra ne s'active qu'après ton clic.</p>
+  <div class="stories-stage">
+    <div class="stories-video-wrap">
+      <video id="stories-video" autoplay playsinline muted aria-label="Aperçu caméra NYX STORIES"></video>
+      <div id="stories-placeholder">📸<br>Active la caméra pour commencer ta création NYX STORIES.</div>
+    </div>
+    <div class="stories-controls">
+      <button id="stories-start">Activer la caméra</button>
+      <button id="stories-stop" class="secondary" disabled>Arrêter</button>
+      <select id="stories-filter" aria-label="Choisir un filtre visuel" disabled>
+        <option value="none">Filtre : naturel</option>
+        <option value="neon">Néon extrême</option>
+        <option value="mono">Noir & argent</option>
+        <option value="dream">Rêve lumineux</option>
+        <option value="heat">Énergie chromatique</option>
+        <option value="vivid">Couleurs explosives</option>
+        <option value="mirror">Miroir</option>
+      </select>
+      <button id="stories-capture" class="secondary" disabled>Capturer une photo</button>
+    </div>
+    <canvas id="stories-canvas"></canvas>
+    <p id="stories-status" class="notice" role="status">En attente de ton autorisation caméra. Les filtres disponibles ici sont des effets visuels simples, pas encore des masques 3D avec suivi du visage.</p>
+  </div>
+  <h3>Les 15 univers créatifs — ALL / EXTREME</h3>
+  <div class="stories-effects">
+    <div class="stories-effect"><strong>01 · FACE MAGIC</strong><span>Remodelage et transformation du visage — AR à intégrer.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>02 · ANIMAL 3D</strong><span>Oreilles, museaux et personnages animés.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>03 · BEAUTY AI</strong><span>Maquillage, coiffures et looks virtuels.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>04 · CRAZY FACE</strong><span>Déformations amusantes et expressions exagérées.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>05 · CYBER 3D</strong><span>Masques futuristes, armures et hologrammes.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>06 · MAGIC FX</strong><span>Feu, glace, foudre, magie et particules.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>07 · NATURE FX</strong><span>Fleurs, papillons, étoiles et environnements vivants.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>08 · CARTOON 3D</strong><span>Avatar animé et métamorphose en personnage.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>09 · CLONE FX</strong><span>Clones visuels et scènes multiples.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>10 · WINGS 3D</strong><span>Ailes, halos et accessoires qui suivent le sujet.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>11 · ACCESSOIRES 3D</strong><span>Lunettes, bijoux, chapeaux et objets virtuels.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>12 · WORLD FX</strong><span>Décors immersifs et changements d'environnement.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>13 · MOTION FX</strong><span>Traînées lumineuses et effets liés aux mouvements.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>14 · GLITCH FX</strong><span>Distorsions numériques et trucages extrêmes.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>15 · TRANSFORMATION 4D</strong><span>Scènes animées réactives aux mouvements du corps.</span><i class="state">À développer</i></div>
+  </div>
+  <div class="notice"><strong>État honnête :</strong> l'aperçu caméra, les filtres visuels simples et la capture photo sont intégrés dans cette première étape. Les effets de visage/corps en 3D, le tracking facial, les masques AR et les animations avancées nécessitent encore un moteur graphique et des tests de performance sur Android. « 4D » désigne ici des effets animés réactifs, pas une dimension physique.</div>
+</section>
+\n<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie facultatif</h2><p class="muted">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
 <div class="notice">NYX GO utilise l'application et le backend existants. Les fonctions en attente nécessitent des sources officielles, des intégrations serveur ou des tests supplémentaires avant d'être annoncées comme opérationnelles.</div>
 <footer>NYX GO · Assistante intégrée NYX AI · Mobilité intelligente</footer>
 </main>
@@ -86,5 +145,64 @@ const selfieInput=$("selfie-file"),preview=$("selfie-preview"),save=$("selfie-sa
 selfieInput.addEventListener("change",()=>{const file=selfieInput.files&&selfieInput.files[0];if(!file)return;if(!file.type.startsWith("image/")){status.textContent="Choisis un fichier image.";return;}if(selfieUrl)URL.revokeObjectURL(selfieUrl);selfieUrl=URL.createObjectURL(file);preview.src=selfieUrl;preview.hidden=false;preview.style.display="block";save.disabled=false;reset.disabled=false;status.textContent="Aperçu prêt. Vérifie la photo avant de l'enregistrer.";});
 save.addEventListener("click",()=>{const file=selfieInput.files&&selfieInput.files[0];if(!file||!selfieUrl)return;const a=document.createElement("a");a.href=selfieUrl;a.download="nyx-go-selfie."+(file.type.split("/")[1]||"jpg").replace("jpeg","jpg");document.body.appendChild(a);a.click();a.remove();status.textContent="Téléchargement de ton selfie lancé.";});
 reset.addEventListener("click",()=>{selfieInput.value="";preview.removeAttribute("src");preview.hidden=true;preview.style.display="none";save.disabled=true;reset.disabled=true;if(selfieUrl)URL.revokeObjectURL(selfieUrl);selfieUrl=null;status.textContent="Prêt pour un nouveau selfie.";});
-</script><script src="nyx-core.js"></script><script src="world-music.js"></script>
+
+const storiesVideo=document.getElementById("stories-video");
+const storiesPlaceholder=document.getElementById("stories-placeholder");
+const storiesStart=document.getElementById("stories-start");
+const storiesStop=document.getElementById("stories-stop");
+const storiesFilter=document.getElementById("stories-filter");
+const storiesCapture=document.getElementById("stories-capture");
+const storiesCanvas=document.getElementById("stories-canvas");
+const storiesStatus=document.getElementById("stories-status");
+let storiesStream=null;
+const storiesFilters={none:"none",neon:"saturate(1.8) contrast(1.2) hue-rotate(300deg)",mono:"grayscale(1) contrast(1.15)",dream:"saturate(1.35) brightness(1.12)",heat:"hue-rotate(145deg) saturate(1.8)",vivid:"saturate(2.2) contrast(1.15)",mirror:"none"};
+storiesStart.addEventListener("click",async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){storiesStatus.textContent="Caméra indisponible dans ce navigateur ou contexte. Essaie depuis l'application Android autorisée.";return;}
+  storiesStart.disabled=true;
+  try{
+    storiesStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    storiesVideo.srcObject=storiesStream;
+    storiesVideo.style.display="block";
+    storiesPlaceholder.style.display="none";
+    storiesFilter.disabled=false;storiesCapture.disabled=false;storiesStop.disabled=false;
+    storiesStatus.textContent="Caméra active. Choisis un filtre et capture ta photo. Aucun enregistrement n'est envoyé automatiquement.";
+    storiesVideo.play();
+  }catch(error){
+    storiesStatus.textContent="Autorisation caméra refusée ou caméra indisponible : "+(error.message||"vérifie les permissions.");
+  }finally{storiesStart.disabled=false;}
+});
+storiesStop.addEventListener("click",()=>{
+  if(storiesStream)storiesStream.getTracks().forEach(track=>track.stop());
+  storiesStream=null;storiesVideo.srcObject=null;storiesVideo.style.display="none";
+  storiesPlaceholder.style.display="block";storiesFilter.disabled=true;storiesCapture.disabled=true;storiesStop.disabled=true;
+  storiesStatus.textContent="Caméra arrêtée.";
+});
+storiesFilter.addEventListener("change",()=>{
+  const key=storiesFilter.value;
+  storiesVideo.style.filter=storiesFilters[key]||"none";
+  storiesVideo.style.transform=key==="mirror"?"scaleX(-1)":"none";
+});
+storiesCapture.addEventListener("click",()=>{
+  if(!storiesVideo.videoWidth){storiesStatus.textContent="Attends que l'image caméra soit disponible.";return;}
+  const w=storiesVideo.videoWidth,h=storiesVideo.videoHeight;
+  storiesCanvas.width=w;storiesCanvas.height=h;
+  const ctx=storiesCanvas.getContext("2d");
+  ctx.save();
+  if(storiesFilter.value==="mirror"){ctx.translate(w,0);ctx.scale(-1,1);}
+  ctx.filter=storiesFilters[storiesFilter.value]||"none";
+  ctx.drawImage(storiesVideo,0,0,w,h);
+  ctx.restore();
+  storiesCanvas.toBlob(blob=>{
+    if(!blob){storiesStatus.textContent="La capture n'a pas pu être créée.";return;}
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="nyx-stories-"+Date.now()+".png";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    storiesStatus.textContent="Photo capturée et téléchargement lancé sur ton appareil.";
+  },"image/png");
+});
+window.addEventListener("pagehide",()=>{
+  if(storiesStream)storiesStream.getTracks().forEach(track=>track.stop());
+});
+\n</script><script src="nyx-core.js"></script><script src="world-music.js"></script>
 </body></html>
