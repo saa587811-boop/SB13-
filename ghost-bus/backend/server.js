@@ -1,6 +1,8 @@
 'use strict';
 
 const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
 const { verifyBearerToken } = require('./auth');
 
@@ -12,6 +14,67 @@ const RATE_LIMIT = Number.isFinite(configuredRateLimit) && configuredRateLimit >
   ? Math.min(configuredRateLimit, 1000)
   : 20;
 const attempts = new Map();
+
+const WEB_ROOT = path.resolve(__dirname, '../www');
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2'
+};
+
+function serveStatic(req, res, pathname) {
+  if (!['GET', 'HEAD'].includes(req.method) || pathname.startsWith('/api/')) return false;
+
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    return false;
+  }
+  if (decodedPath.includes('\\0')) return false;
+  const relativePath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\\/+/, '');
+  const filePath = path.resolve(WEB_ROOT, relativePath);
+  if (filePath !== WEB_ROOT && !filePath.startsWith(WEB_ROOT + path.sep)) return false;
+
+  let stat;
+  try {
+    stat = fs.statSync(filePath);
+  } catch {
+    return false;
+  }
+  if (!stat.isFile()) return false;
+
+  const extension = path.extname(filePath).toLowerCase();
+  const headers = {
+    'Content-Type': MIME_TYPES[extension] || 'application/octet-stream',
+    'Content-Length': stat.size,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(self)',
+    'Cache-Control': extension === '.html' ? 'no-cache' : 'public, max-age=3600'
+  };
+  res.writeHead(200, headers);
+  if (req.method === 'HEAD') {
+    res.end();
+    return true;
+  }
+  const stream = fs.createReadStream(filePath);
+  stream.on('error', () => {
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
+  });
+  stream.pipe(res);
+  return true;
+}
 
 const allowedOrigins = new Set(
   (process.env.NYX_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean)
@@ -131,6 +194,8 @@ const server = http.createServer(async (req, res) => {
   } catch {
     return send(res, 400, { error: 'URL invalide.' });
   }
+
+  if (serveStatic(req, res, url.pathname)) return;
 
   const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat'];
   if (!routes.includes(url.pathname)) return send(res, 404, { error: 'Route introuvable.' });
