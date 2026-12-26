@@ -82,9 +82,21 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+function getCookie(req, name) {
+  const header = typeof req.headers.cookie === 'string' ? req.headers.cookie : '';
+  for (const part of header.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0 || part.slice(0, separator).trim() !== name) continue;
+    try {
+      return decodeURIComponent(part.slice(separator + 1).trim());
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
 function getSession(req) {
-  const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(v => v.trim().split('=').map(decodeURIComponent)).filter(v => v.length === 2));
-  const sid = cookies.sb13_session;
+  const sid = getCookie(req, 'sb13_session');
   const session = sid && sessions.get(sid);
   if (!session || session.expires < Date.now()) {
     if (sid) sessions.delete(sid);
@@ -106,8 +118,14 @@ function passwordHash(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString('hex');
 }
 function limited(ip) {
-  const entry = authAttempts.get(ip) || { count: 0, reset: Date.now() + 15 * 60 * 1000 };
-  if (entry.reset < Date.now()) { entry.count = 0; entry.reset = Date.now() + 15 * 60 * 1000; }
+  const now = Date.now();
+  let entry = authAttempts.get(ip);
+  if (!entry) {
+    // Bound memory use if requests arrive from many distinct addresses.
+    if (authAttempts.size >= 4000) authAttempts.delete(authAttempts.keys().next().value);
+    entry = { count: 0, reset: now + 15 * 60 * 1000 };
+  }
+  if (entry.reset < now) { entry.count = 0; entry.reset = now + 15 * 60 * 1000; }
   entry.count++;
   authAttempts.set(ip, entry);
   return entry.count > 12;
@@ -277,8 +295,8 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { user: publicUser(user) });
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/logout') {
-      const sid = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('sb13_session='));
-      if (sid) sessions.delete(decodeURIComponent(sid.slice('sb13_session='.length)));
+      const sid = getCookie(req, 'sb13_session');
+      if (sid) sessions.delete(sid);
       return json(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
     }
     if (req.method === 'GET' && url.pathname === '/api/me') {
