@@ -5,7 +5,7 @@
   'use strict';
   const families = [
     { name:'NYX AI INFINITY', count:16, desc:'Cerveau central NYX, assistantes, mémoire, voix, vision et intelligence.' },
-    { name:'GHOST BUS', count:17, desc:'Mobilité, transports, itinéraires, données réseau et détection GHOST.' },
+    { name:'NYX GO', count:17, desc:'Mobilité, transports, itinéraires, données réseau et détection GHOST.' },
     { name:'GHOST SOCIAL', count:20, desc:'Réseau social, échanges, communautés et partage.' },
     { name:'GHOST CREATIVE STUDIO ULTIMATE', count:21, desc:'Création et transformation photo, vidéo, effets et univers 3D/4D.' },
     { name:'MODULES COMMUNS', count:15, desc:'Services partagés, stockage, cloud, API, sécurité et diagnostics.' }
