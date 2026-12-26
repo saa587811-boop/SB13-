@@ -51,7 +51,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path("ghost-bus/www/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.I | re.S)
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.I | re.S)
           if not scripts or not scripts[0].strip():
               raise SystemExit("Inline application script is missing.")
           Path("/tmp/nyx-go-inline.js").write_text(scripts[0], encoding="utf-8")
