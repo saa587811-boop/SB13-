@@ -1,8 +1,8 @@
-name: GHOST BUS NYX AI – Checks
+name: NYX GO NYX AI – Checks
 
 on:
   push:
-    branches: [main, sb13-v1-improvements]
+    branches: [main]
   pull_request:
     branches: [main]
 
