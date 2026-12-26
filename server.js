@@ -605,7 +605,18 @@ const server = http.createServer(async (req, res) => {
       return json(res, 201, { posts: db.posts.filter(p => { const owner = db.users.find(u => u.id === p.userId); return owner && (!owner.private || owner.id === me.id || isFriend(me.id, owner.id)); }).slice(0,100).map(p => { const m=db.media.find(x=>x.id===p.mediaId); return {id:p.id,author:p.author,content:p.content,createdAt:p.createdAt,media:m?{url:'/media/'+m.id,type:m.type}:null,comments:db.comments.filter(c=>c.postId===p.id).map(c=>({author:c.author,content:c.content,createdAt:c.createdAt}))}; }) });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Méthode non autorisée.' });
-    const requested = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
+    // The public web entry point belongs to Ghost Bus. Keep the legacy social
+    // interface available explicitly at /social without using it as the app home.
+    let requested = decodeURIComponent(url.pathname);
+    if (requested === '/' || requested === '/index.html') {
+      requested = '/ghost-bus/www/index.html';
+    } else if (requested === '/social' || requested === '/social/') {
+      requested = '/index.html';
+    } else if ([
+      '/supabase-config.js', '/supabase-auth.js', '/nyx-core.js', '/world-music.js'
+    ].includes(requested)) {
+      requested = '/ghost-bus/www' + requested;
+    }
     const filePath = path.resolve(ROOT, '.' + requested);
     if (!filePath.startsWith(ROOT + path.sep) || filePath.startsWith(DATA_DIR + path.sep)) return json(res, 403, { error: 'Accès interdit.' });
     fs.readFile(filePath, (error, content) => {
