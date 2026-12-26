@@ -163,7 +163,7 @@ function isRateLimited(key) {
   return item.count > RATE_LIMIT;
 }
 
-function authenticate(req) {
+async function authenticate(req) {
   return verifyBearerToken(req.headers.authorization);
 }
 
@@ -212,7 +212,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
     try {
-      authenticate(req);
+      await authenticate(req);
       const engines = configuredEngines();
       return send(res, 200, {
         configured: engines.length > 0,
@@ -232,7 +232,7 @@ const server = http.createServer(async (req, res) => {
 
   let identity;
   try {
-    identity = authenticate(req);
+    identity = await authenticate(req);
   } catch (error) {
     return send(res, error.status || 401, { error: error.message }, cors.headers);
   }

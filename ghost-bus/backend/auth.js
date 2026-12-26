@@ -1,54 +1,27 @@
 'use strict';
-
-const crypto = require('node:crypto');
-
-function unauthorized(message = 'Authentification requise.') {
-  return Object.assign(new Error(message), { status: 401 });
-}
-
-function verifyBearerToken(header, env = process.env, nowSeconds = Math.floor(Date.now() / 1000)) {
-  const secret = env.NYX_JWT_SECRET;
-  if (typeof secret !== 'string' || secret.length < 32) {
-    throw Object.assign(new Error('Authentification non configurée : NYX_JWT_SECRET doit contenir au moins 32 caractères.'), { status: 503 });
-  }
+function unauthorized(message = 'Session invalide ou expirée.') { return Object.assign(new Error(message), { status: 401 }); }
+async function verifyBearerToken(header, env = process.env, fetchImpl = globalThis.fetch) {
   if (typeof header !== 'string' || header.length > 8192) throw unauthorized();
   const match = /^Bearer ([A-Za-z0-9._~-]+)$/.exec(header);
   if (!match) throw unauthorized();
-
-  const parts = match[1].split('.');
-  if (parts.length !== 3) throw unauthorized('Jeton invalide.');
-  let headerData;
-  let claims;
-  let supplied;
+  const baseUrl = env.SUPABASE_URL;
+  const apiKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
+  if (typeof baseUrl !== 'string' || !/^https:\/\//.test(baseUrl) || typeof apiKey !== 'string' || !apiKey.trim()) {
+    throw Object.assign(new Error('Authentification Supabase non configurée sur le serveur.'), { status: 503 });
+  }
+  if (typeof fetchImpl !== 'function') throw Object.assign(new Error('Service de validation Supabase indisponible.'), { status: 503 });
+  let endpoint;
+  try { endpoint = new URL('/auth/v1/user', baseUrl).toString(); }
+  catch { throw Object.assign(new Error('URL Supabase invalide.'), { status: 503 }); }
+  let response;
   try {
-    headerData = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
-    claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-    supplied = Buffer.from(parts[2], 'base64url');
-  } catch {
-    throw unauthorized('Jeton invalide.');
-  }
-  if (!headerData || headerData.alg !== 'HS256' || headerData.typ && headerData.typ !== 'JWT') {
-    throw unauthorized('Algorithme de jeton refusé.');
-  }
-
-  const expected = crypto.createHmac('sha256', secret).update(parts[0] + '.' + parts[1]).digest();
-  if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
-    throw unauthorized('Signature du jeton invalide.');
-  }
-  if (!claims || typeof claims !== 'object' || Array.isArray(claims) ||
-      typeof claims.sub !== 'string' || !claims.sub.trim() || claims.sub.length > 256 ||
-      !Number.isFinite(claims.exp) || claims.exp <= nowSeconds ||
-      (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > nowSeconds))) {
-    throw unauthorized('Jeton expiré ou revendications invalides.');
-  }
-  if (env.NYX_JWT_ISSUER && claims.iss !== env.NYX_JWT_ISSUER) {
-    throw unauthorized('Émetteur du jeton refusé.');
-  }
-  if (env.NYX_JWT_AUDIENCE) {
-    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (!audiences.includes(env.NYX_JWT_AUDIENCE)) throw unauthorized('Audience du jeton refusée.');
-  }
-  return { sub: claims.sub, claims };
+    response = await fetchImpl(endpoint, { method:'GET', headers:{ apikey:apiKey, Authorization:'Bearer '+match[1], Accept:'application/json' }, signal:AbortSignal.timeout(5000) });
+  } catch { throw Object.assign(new Error('Impossible de vérifier la session auprès de Supabase.'), { status:503 }); }
+  if (response.status === 401 || response.status === 403) throw unauthorized();
+  if (!response.ok) throw Object.assign(new Error('Le service de connexion Supabase est momentanément indisponible.'), { status:503 });
+  let user;
+  try { user = await response.json(); } catch { throw Object.assign(new Error('Réponse de connexion Supabase invalide.'), { status:503 }); }
+  if (!user || typeof user.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(user.id)) throw unauthorized();
+  return { sub:user.id, claims:{ sub:user.id, ...(typeof user.email === 'string' ? { email:user.email } : {}) } };
 }
-
 module.exports = { verifyBearerToken };

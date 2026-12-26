@@ -94,6 +94,15 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
 </section>
 <section class="panel"><div class="eyebrow">SIGNALEMENT VOYAGEUR</div><h2>Déclarer une anomalie</h2><div class="split"><div class="field"><label for="line">Ligne</label><input id="line" placeholder="Ex. C25, T1, TER"></div><div class="field"><label for="vehicle">Véhicule (facultatif)</label><input id="vehicle" placeholder="Numéro du véhicule"></div><div class="field"><label for="stop">Arrêt ou lieu</label><input id="stop" placeholder="Nom de l'arrêt"></div><div class="field"><label for="reason">Type d'anomalie</label><select id="reason"><option value="GHOST">Bus annoncé mais non observé (GHOST)</option><option value="RETARD">Retard</option><option value="SUPPRESSION">Course supprimée</option><option value="INFO">Information incorrecte</option></select></div></div><label for="details">Détails et heure constatée</label><textarea id="details" rows="3" placeholder="Décris ce que tu as constaté…"></textarea><div class="row"><button id="report">Enregistrer le signalement sur cet appareil</button></div><p id="report-status" class="notice">Les signalements sont conservés localement sur cet appareil, pas transmis à un opérateur.</p></section>
 
+<section class="panel" id="nyx-account" aria-labelledby="nyx-account-title">
+<div class="eyebrow">COMPTE SÉCURISÉ · SUPABASE AUTH</div><h2 id="nyx-account-title">Connexion NYX GO</h2>
+<p>Crée ton compte ou connecte-toi. Ta session reste sur cet appareil et peut être renouvelée automatiquement.</p>
+<p id="nyx-auth-account" class="notice" role="status">Vérification de la session…</p>
+<div class="split"><div class="field"><label for="nyx-auth-email">Adresse e-mail</label><input id="nyx-auth-email" type="email" autocomplete="email" maxlength="254" placeholder="toi@exemple.fr"></div>
+<div class="field"><label for="nyx-auth-password">Mot de passe</label><input id="nyx-auth-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="8 caractères minimum"></div></div>
+<div class="row"><button id="nyx-auth-signin" type="button">Se connecter</button><button id="nyx-auth-signup" type="button" class="secondary">Créer mon compte</button><button id="nyx-auth-signout" type="button" class="secondary" hidden>Se déconnecter</button></div>
+<p id="nyx-auth-status" class="notice" role="status">Chargement du service de connexion…</p>
+<p class="notice">La clé publique de connexion ne donne pas les droits administrateur. Les secrets IA et la clé service-role restent côté serveur uniquement.</p></section>
 <div class="section-title" id="nyx"><h2>03 · NYX AI</h2><small>Assistante centrale</small></div>
 <section class="panel"><div class="eyebrow">NYX AI · CONVERSATION</div><h2>Parler avec NYX</h2><div class="chat" id="chat"><b>NYX :</b> Bonjour ! Je peux t'aider à utiliser NYX GO et préparer un trajet. Pour les réponses en temps réel, les sources transport doivent être connectées.</div><textarea id="message" rows="2" placeholder="Écris à NYX…"></textarea><div class="row"><button id="send">Envoyer</button><button id="speak" class="secondary">🔊 Lire la réponse</button></div><div class="quick"><button data-q="Comment signaler un bus fantôme ?">Bus fantôme</button><button data-q="Comment préparer un itinéraire ?">Itinéraire</button><button data-q="Quels transports sont prévus ?">Réseaux</button></div><p class="notice">NYX AI utilise le moteur distant existant et nécessite une session authentifiée. Si la connexion ou le fournisseur IA manque, l'application l'indique au lieu de simuler une réponse.</p></section>
 
@@ -400,5 +409,5 @@ storiesCapture.addEventListener("click",()=>{
 window.addEventListener("pagehide",()=>{
   if(storiesStream)storiesStream.getTracks().forEach(track=>track.stop());
 });
-\n</script><script src="nyx-core.js"></script><script src="world-music.js"></script>
+\n</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script><script src="nyx-auth.js"></script><script src="nyx-core.js"></script><script src="world-music.js"></script>
 </body></html>
