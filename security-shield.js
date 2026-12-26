@@ -387,4 +387,75 @@
     installGraphenePrograms();
   };
 
+
+  // NYX BUNKER MODE — interface de protection d'écran.
+  // La protection n'est déclarée active que si le pont Android natif confirme l'activation.
+  const installNyxBunkerMode = () => {
+    const panel = document.getElementById('graphene-shield') ||
+      document.getElementById('sb13-graphene-shield');
+    if (!panel || panel.querySelector('#nyx-bunker-mode')) return;
+
+    const card = document.createElement('section');
+    card.id = 'nyx-bunker-mode';
+    card.className = 'v3-box';
+    card.style.marginTop = '14px';
+
+    const title = document.createElement('h3');
+    title.textContent = 'NYX BUNKER MODE — Protection des contenus';
+    const intro = document.createElement('p');
+    intro.className = 'small-note';
+    intro.textContent = 'Protège l’écran de cette application contre les captures et enregistrements pris en charge par Android. Le mode agit sur la fenêtre de l’application, pas sur le téléphone d’une autre personne.';
+    const status = document.createElement('p');
+    status.id = 'nyx-bunker-status';
+    status.className = 'status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.textContent = 'Protection native non vérifiée — intégration Android requise.';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'nyx-bunker-toggle';
+    button.textContent = 'Activer le mode BUNKER';
+    const details = document.createElement('p');
+    details.className = 'small-note';
+    details.textContent = 'Quand le pont natif sera intégré, Android FLAG_SECURE pourra empêcher les captures et certains enregistrements de la fenêtre protégée. Une capture bloquée peut apparaître noire ou être refusée selon l’appareil. Cela ne bloque pas une photo prise avec un autre appareil.';
+    const detection = document.createElement('p');
+    detection.className = 'small-note';
+    detection.textContent = 'La détection des captures est distincte du blocage et dépend de la version Android et des API disponibles. Aucune tentative ne sera annoncée comme détectée sans signal système réel.';
+
+    let enabled = false;
+    button.addEventListener('click', () => {
+      const bridge = window.SB13Security;
+      if (!bridge || typeof bridge.setScreenCaptureProtection !== 'function') {
+        status.textContent = 'Indisponible : le pont Android setScreenCaptureProtection() doit être ajouté et testé dans MainActivity.';
+        return;
+      }
+      button.disabled = true;
+      try {
+        const raw = bridge.setScreenCaptureProtection(!enabled);
+        const result = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!result || result.success !== true) {
+          throw new Error(result && result.message ? result.message : 'Android n’a pas confirmé le changement.');
+        }
+        enabled = !enabled;
+        button.textContent = enabled ? 'Désactiver le mode BUNKER' : 'Activer le mode BUNKER';
+        status.textContent = enabled
+          ? 'Mode BUNKER activé et confirmé par Android pour cette fenêtre.'
+          : 'Mode BUNKER désactivé et confirmé par Android.';
+      } catch (error) {
+        status.textContent = 'Échec de l’activation : ' + (error && error.message ? error.message : 'résultat natif invalide.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    card.append(title, intro, status, button, details, detection);
+    panel.append(card);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installNyxBunkerMode, { once: true });
+  } else {
+    installNyxBunkerMode();
+  }
+
 })();
