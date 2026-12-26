@@ -46,6 +46,7 @@ jobs:
           node-version: "20"
       - name: Validate NYX GO JavaScript syntax
         run: |
+          node --check server.js
           node --check ghost-bus/www/nyx-core.js
           python3 - <<'PY'
           from pathlib import Path
