@@ -4,6 +4,10 @@ const http = require('node:http');
 const { generate, configuredEngines, getEngineHealth } = require('./nyx-engine-manager');
 const { verifyBearerToken, verifySupabaseBearerToken } = require('./auth');
 const { createGhostReport, ghostReportBelongsToUser, createGhostObservation } = require('./supabase-store');
+const { buildSystemContext } = require('./nyx-orchestrator');
+const {
+  createConversation, listConversations, getConversationMessages, addConversationMessage
+} = require('./nyx-memory');
 
 const PORT = Number(process.env.PORT) || 10000;
 const MAX_BODY = 24 * 1024;
@@ -134,8 +138,9 @@ const server = http.createServer(async (req, res) => {
     return send(res, 400, { error: 'URL invalide.' });
   }
 
-  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat', '/api/ghost/reports', '/api/ghost/observations'];
-  if (!routes.includes(url.pathname)) return send(res, 404, { error: 'Route introuvable.' });
+  const routes = ['/api/health', '/api/nyx/status', '/api/nyx/chat', '/api/nyx/conversations', '/api/ghost/reports', '/api/ghost/observations'];
+  const conversationMessagesMatch = /^\/api\/nyx\/conversations\/([0-9a-f-]{36})\/messages$/i.exec(url.pathname);
+  if (!routes.includes(url.pathname) && !conversationMessagesMatch) return send(res, 404, { error: 'Route introuvable.' });
 
   const cors = originHeaders(req);
   if (!cors.ok) return send(res, 403, { error: 'Origine de l’application refusée.' });
@@ -161,6 +166,21 @@ const server = http.createServer(async (req, res) => {
       }, cors.headers);
     } catch (error) {
       return send(res, error.status || 401, { error: error.message }, cors.headers);
+    }
+  }
+
+  if (url.pathname === '/api/nyx/conversations' || conversationMessagesMatch) {
+    if (req.method !== 'GET') return send(res, 405, { error: 'Méthode non autorisée.' }, cors.headers);
+    try {
+      const identity = await authenticate(req);
+      if (url.pathname === '/api/nyx/conversations') {
+        const conversations = await listConversations(identity.sub, url.searchParams.get('limit'));
+        return send(res, 200, { ok: true, conversations }, cors.headers);
+      }
+      const messages = await getConversationMessages(identity.sub, conversationMessagesMatch[1], url.searchParams.get('limit'));
+      return send(res, 200, { ok: true, messages }, cors.headers);
+    } catch (error) {
+      return send(res, error.status || 503, { error: error.message || 'Mémoire NYX indisponible.' }, cors.headers);
     }
   }
 
@@ -296,13 +316,53 @@ const server = http.createServer(async (req, res) => {
 
   try {
     const body = await readJson(req);
-    const messages = validateMessages(body);
-    const result = await generate(messages);
+    const incoming = validateMessages(body);
+    const latest = incoming[incoming.length - 1];
+    if (latest.role !== 'user') {
+      throw Object.assign(new Error('Le dernier message doit provenir de l’utilisateur.'), { status: 400 });
+    }
+
+    let conversationId = null;
+    let memoryStatus = 'unavailable';
+    let messages = incoming;
+    if (body.conversationId !== undefined && body.conversationId !== null && body.conversationId !== '') {
+      if (typeof body.conversationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.conversationId)) {
+        throw Object.assign(new Error('Identifiant de conversation invalide.'), { status: 400 });
+      }
+      conversationId = body.conversationId;
+      const previous = await getConversationMessages(identity.sub, conversationId, 11);
+      messages = [...previous.map(item => ({ role: item.role, content: item.content })), latest].slice(-12);
+      await addConversationMessage(identity.sub, conversationId, 'user', latest.content);
+      memoryStatus = 'persistent';
+    } else {
+      try {
+        const conversation = await createConversation(identity.sub, latest.content);
+        conversationId = conversation.id;
+        await addConversationMessage(identity.sub, conversationId, 'user', latest.content);
+        memoryStatus = 'persistent';
+      } catch (memoryError) {
+        conversationId = null;
+        memoryStatus = 'unavailable';
+        console.error('NYX memory unavailable:', memoryError.message);
+      }
+    }
+
+    const result = await generate(messages, process.env, { systemContext: buildSystemContext(latest.content) });
+    if (conversationId && memoryStatus === 'persistent') {
+      try {
+        await addConversationMessage(identity.sub, conversationId, 'assistant', result.text);
+      } catch (memoryError) {
+        memoryStatus = 'save_failed';
+        console.error('NYX assistant message could not be persisted:', memoryError.message);
+      }
+    }
     return send(res, 200, {
       text: result.text,
       provider: 'NYX AI',
       engine: result.engine,
-      model: result.model
+      model: result.model,
+      conversationId,
+      memory: { status: memoryStatus }
     }, cors.headers);
   } catch (error) {
     const status = error.status || 500;
