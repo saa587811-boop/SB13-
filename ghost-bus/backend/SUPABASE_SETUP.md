@@ -16,6 +16,7 @@ Le schéma existant contient déjà public.ghost_reports et plusieurs tables tra
 Exécuter les migrations dans l'ordre après les migrations NYX déjà présentes :
 1. supabase/migrations/20261226110000_ghost_bus_reports.sql
 2. supabase/migrations/20261226110100_ghost_bus_gps_history.sql
+3. supabase/migrations/20261226110200_ghost_bus_report_fk_index.sql
 
 Elles créent les tables dédiées, activent RLS et n'autorisent la lecture qu'aux lignes du compte propriétaire. Les insertions passent par le backend Render authentifié, qui utilise la clé serveur.
 
