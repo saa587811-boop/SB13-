@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Ghost Bus NYX AI",
-  "short_name": "Ghost Bus",
-  "description": "Ghost Bus NYX AI — application de mobilité, transports et assistant NYX.",
+  "name": "NYX GO",
+  "short_name": "NYX GO",
+  "description": "NYX GO — application de mobilité, transports et assistant NYX.",
   "lang": "fr-FR",
   "start_url": "/",
   "scope": "/",
@@ -17,7 +17,7 @@
   ],
   "icons": [
     {
-      "src": "/icons/ghost-bus-nyx-ai.svg?v=2",
+      "src": "/nyx-go-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
