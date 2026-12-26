@@ -65,6 +65,10 @@
       body: JSON.stringify({ messages, ...(conversationId ? { conversationId } : {}) })
     });
     const data = await response.json().catch(() => ({}));
+    if (!response.ok && conversationId && response.status === 404) {
+      localStorage.removeItem(ACTIVE_CONVERSATION_KEY);
+      return askNYX(message, history);
+    }
     if (!response.ok) throw new Error(data.error || 'Le moteur NYX est indisponible (' + response.status + ').');
     if (data.conversationId) localStorage.setItem(ACTIVE_CONVERSATION_KEY, data.conversationId);
     return {
