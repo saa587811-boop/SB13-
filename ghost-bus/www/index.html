@@ -59,6 +59,15 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
 .nyx-photo-idea input{width:auto;margin:3px 0 0;accent-color:#ed243b}
 .nyx-photo-idea strong{display:block;font-size:12px}.nyx-photo-idea small{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
 #nyx-photo-preview{display:none;max-width:100%;max-height:340px;object-fit:contain;border-radius:12px;border:1px solid #553039;margin-top:10px}
+
+/* NYX REAL HUMAN TWIN — motion and voice workflow */
+.nyx-twin-panel{margin:16px 0;padding:16px;border:1px solid #70404a;border-radius:17px;background:linear-gradient(145deg,#1c1013,#090909)}
+.nyx-twin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.nyx-twin-option{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid #493036;border-radius:11px;background:#120e0f}
+.nyx-twin-option input{width:auto;margin-top:3px;accent-color:#ed243b}
+.nyx-twin-option strong{display:block;font-size:12px}.nyx-twin-option small{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
+.nyx-twin-panel .notice{margin-top:12px}
+.nyx-twin-panel audio{width:100%;margin-top:8px}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">👻</div><div>NYX <span style="color:#ed243b">GO</span></div></div><span class="tag">NYX AI · MOBILITÉ INTELLIGENTE</span></header>
@@ -200,6 +209,40 @@ nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}n
     <div class="notice"><strong>Étape technique :</strong> ce premier incrément ajoute un créateur de fiches fonctionnel. Pour obtenir de vrais avatars 3D articulés, expressions faciales, lip-sync et motion capture, il faudra intégrer et tester un moteur 3D compatible Android/WebView et ses ressources.</div>
   </section>
 
+  <section class="nyx-twin-panel" id="nyx-real-human-twin" aria-labelledby="nyx-twin-title">
+    <div class="eyebrow">NYX STORIES · REAL HUMAN TWIN INFINITY</div>
+    <h2 id="nyx-twin-title">Une photo → ton double numérique 3D</h2>
+    <p>Objectif : créer à partir d'une photo un personnage humain qui te ressemble, puis lui donner un corps articulé, des mouvements et une voix.</p>
+    <h3>Ses mouvements</h3>
+    <div class="nyx-twin-grid" id="nyx-twin-motions">
+      <label class="nyx-twin-option"><input type="checkbox" value="Marcher"><span><strong>🚶 Marcher</strong><small>Marche naturelle, plusieurs directions.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Courir"><span><strong>🏃 Courir</strong><small>Course et déplacements dynamiques.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Danser"><span><strong>💃 Danser</strong><small>Styles et chorégraphies variés.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="S'asseoir et se lever"><span><strong>🪑 S'asseoir / se lever</strong><small>Transitions et postures naturelles.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Gesticuler et faire des gestes"><span><strong>🙋 Gesticuler</strong><small>Mains, bras et langage corporel.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Tourner sur soi-même à 360 degrés"><span><strong>🔄 Tourner à 360°</strong><small>Rotation du personnage en pied.</small></span></label>
+    </div>
+    <h3>Sa voix et sa parole</h3>
+    <label for="nyx-twin-voice">Choisir une voix</label>
+    <select id="nyx-twin-voice">
+      <option value="Voix synthétique au choix">Voix synthétique au choix</option>
+      <option value="Voix féminine">Voix féminine</option>
+      <option value="Voix masculine">Voix masculine</option>
+      <option value="Voix personnelle enregistrée par l'utilisateur">Ma voix personnelle (enregistrement avec consentement)</option>
+    </select>
+    <div class="nyx-twin-grid">
+      <label class="nyx-twin-option"><input id="nyx-twin-voice-consent" type="checkbox"><span><strong>J'autorise l'enregistrement de ma propre voix</strong><small>L'enregistrement est conservé uniquement dans cette page pour l'aperçu. Il n'est pas envoyé au serveur ni cloné dans cette version.</small></span></label>
+    </div>
+    <div class="row">
+      <button id="nyx-twin-record" type="button" class="secondary">🎙️ Enregistrer ma voix</button>
+      <button id="nyx-twin-stop" type="button" class="secondary" disabled>Arrêter l'enregistrement</button>
+    </div>
+    <audio id="nyx-twin-audio" controls hidden></audio>
+    <p id="nyx-twin-status" class="notice" role="status">Aucun enregistrement effectué.</p>
+    <button id="nyx-twin-brief" type="button">Demander à NYX de préparer mon double numérique</button>
+    <p class="notice"><strong>Important :</strong> une photo simple permet de générer une première apparence, mais NYX doit estimer les parties cachées du corps. Le visage peut être très ressemblant sans garantir une copie parfaite. La reconstruction humaine 3D, les mouvements, la synchronisation labiale et la voix générée nécessitent des moteurs spécialisés qui restent à intégrer et à tester. Utilise uniquement ta photo et ta voix, ou celles d'une personne qui a donné son accord.</p>
+  </section>
+
   <h3>Les 15 univers créatifs — ALL / EXTREME</h3>
   <div class="stories-effects">
     <div class="stories-effect"><strong>01 · FACE MAGIC</strong><span>Remodelage et transformation du visage — AR à intégrer.</span><i class="state">À développer</i></div>
@@ -332,6 +375,26 @@ storiesCapture.addEventListener("click",()=>{
     finally{plan.disabled=false;}
   });
   window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});
+})();
+
+
+/* NYX REAL HUMAN TWIN — motion brief and consent-based local voice sample */
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const record=byId("nyx-twin-record"),stop=byId("nyx-twin-stop"),consent=byId("nyx-twin-voice-consent"),audio=byId("nyx-twin-audio"),status=byId("nyx-twin-status"),brief=byId("nyx-twin-brief");
+ if(!record||!stop||!consent||!audio||!status||!brief)return;
+ let stream=null,recorder=null,chunks=[],voiceUrl=null;
+ const release=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
+ record.addEventListener("click",async()=>{
+  if(!consent.checked){status.textContent="Coche d'abord ton autorisation pour enregistrer ta propre voix.";return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){status.textContent="L'enregistrement audio n'est pas pris en charge par ce navigateur.";return;}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.addEventListener("dataavailable",e=>{if(e.data&&e.data.size)chunks.push(e.data)});recorder.addEventListener("stop",()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=URL.createObjectURL(blob);audio.src=voiceUrl;audio.hidden=false;status.textContent="Échantillon vocal enregistré localement pour écoute. Il n'a pas été envoyé à NYX.";release();});recorder.start();record.disabled=true;stop.disabled=false;status.textContent="Enregistrement en cours. Parle naturellement, puis appuie sur Arrêter.";}catch(e){release();status.textContent="Accès au microphone refusé ou indisponible : "+(e.message||"erreur");}
+ });
+ stop.addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();record.disabled=false;stop.disabled=true;});
+ brief.addEventListener("click",async()=>{const motions=Array.from(document.querySelectorAll("#nyx-twin-motions input:checked")).map(x=>x.value);const voice=byId("nyx-twin-voice").value;const prompt="Tu es NYX, responsable de NYX REAL HUMAN TWIN INFINITY. Prépare le cahier de création d'un double numérique humain à partir d'une seule photo : visage ressemblant, reconstruction estimée des parties du corps cachées, personnage 3D complet et articulé. Mouvements souhaités : "+(motions.join(", ")||"proposer les mouvements de base")+". Voix souhaitée : "+voice+". Explique le parcours photo vers double 3D, animation, parole et synchronisation labiale. Précise que la photo seule ne garantit pas une copie parfaite et que les moteurs 3D, animation et voix doivent être intégrés et testés. Ne prétends pas avoir généré le personnage ni cloné une voix. L'enregistrement local éventuel n'est pas joint ni transmis. Respecte le consentement et les droits de la personne représentée.";
+  brief.disabled=true;status.textContent="NYX prépare le cahier de création…";try{if(!window.GhostBusNYX||typeof window.GhostBusNYX.askNYX!=="function")throw new Error("Moteur NYX AI indisponible");const answer=await window.GhostBusNYX.askNYX(prompt,[]);status.textContent=answer.text||"NYX n'a pas retourné de réponse exploitable.";}catch(e){status.textContent="Impossible de joindre NYX AI : "+(e.message||"connexion indisponible");}finally{brief.disabled=false;}
+ });
+ window.addEventListener("pagehide",()=>{release();if(voiceUrl)URL.revokeObjectURL(voiceUrl)});
 })();
 
 window.addEventListener("pagehide",()=>{
