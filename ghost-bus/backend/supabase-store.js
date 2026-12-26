@@ -20,7 +20,7 @@ function getSupabaseAdmin() {
 
 async function createGhostReport(report) {
   const { data, error } = await getSupabaseAdmin()
-    .from('ghost_reports')
+    .from('ghost_bus_reports')
     .insert(report)
     .select('id, line, vehicle_id, stop_name, occurred_at, reason, details, status, created_at')
     .single();
@@ -34,7 +34,7 @@ async function createGhostReport(report) {
 
 async function ghostReportBelongsToUser(reportId, userId) {
   const { data, error } = await getSupabaseAdmin()
-    .from('ghost_reports')
+    .from('ghost_bus_reports')
     .select('id')
     .eq('id', reportId)
     .eq('user_id', userId)
@@ -49,7 +49,7 @@ async function ghostReportBelongsToUser(reportId, userId) {
 
 async function createGhostObservation(observation) {
   const { data, error } = await getSupabaseAdmin()
-    .from('ghost_observations')
+    .from('ghost_bus_observations')
     .insert(observation)
     .select('id, report_id, transport_mode, network, operator, city, region, line, vehicle_id, trip_id, stop_id, observed_at, latitude, longitude, accuracy_m, scheduled_at, announced_at, delay_seconds, observation_status, source, created_at')
     .single();
