@@ -41,6 +41,22 @@ jobs:
           ! grep -qi "GHOST BUS NYX AI" android/app/src/main/assets/index.html
           ! grep -qi "Ghost Bus NYX AI" android/app/src/main/assets/index.html
           ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate NYX GO JavaScript syntax
+        run: |
+          node --check ghost-bus/www/nyx-core.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("ghost-bus/www/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.I | re.S)
+          if not scripts or not scripts[0].strip():
+              raise SystemExit("Inline application script is missing.")
+          Path("/tmp/nyx-go-inline.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/nyx-go-inline.js
       - name: Build NYX GO APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
