@@ -1,4 +1,4 @@
-// SB13 — comptes, profils, amis et publications persistants (Node.js 18+)
+// NYX GO — services backend et assistant NYX AI
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -158,7 +158,7 @@ const server = http.createServer(async (req, res) => {
   }
   try {
 
-    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'Ghost Bus NYX AI' });
+    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'NYX GO' });
 
     if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
       return json(res, 200, {
