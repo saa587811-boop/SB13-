@@ -90,12 +90,12 @@ class MainActivity : Activity() {
             )
             val rootPathFound = rootPaths.any { File(it).exists() }
             val testKeys = Build.TAGS?.contains("test-keys", ignoreCase = true) == true
-            val adbEnabled = try {
+            val adbEnabled: Boolean? = try {
                 Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
-            val devOptions = try {
+            } catch (_: Exception) { null }
+            val devOptions: Boolean? = try {
                 Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
+            } catch (_: Exception) { null }
             val encryption = try {
                 devicePolicy?.storageEncryptionStatus ?: DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED
             } catch (_: Exception) { DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED }
