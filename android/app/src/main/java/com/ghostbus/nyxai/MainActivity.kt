@@ -90,12 +90,12 @@ class MainActivity : Activity() {
             )
             val rootPathFound = rootPaths.any { File(it).exists() }
             val testKeys = Build.TAGS?.contains("test-keys", ignoreCase = true) == true
-            val adbEnabled = try {
+            val adbEnabled: Boolean? = try {
                 Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
-            val devOptions = try {
+            } catch (_: Exception) { null }
+            val devOptions: Boolean? = try {
                 Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
-            } catch (_: Exception) { false }
+            } catch (_: Exception) { null }
             val encryption = try {
                 devicePolicy?.storageEncryptionStatus ?: DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED
             } catch (_: Exception) { DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED }
@@ -108,13 +108,38 @@ class MainActivity : Activity() {
                 else -> "unknown"
             }
 
+            val permissionInfo = try {
+                packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
+            } catch (_: Exception) { null }
+            val requested = permissionInfo?.requestedPermissions?.toSet().orEmpty()
+            val permissionNames = listOf(
+                "android.permission.CAMERA",
+                "android.permission.RECORD_AUDIO",
+                "android.permission.ACCESS_FINE_LOCATION",
+                "android.permission.ACCESS_COARSE_LOCATION",
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.READ_MEDIA_IMAGES",
+                "android.permission.READ_MEDIA_VIDEO"
+            )
+            val permissionReport = org.json.JSONArray()
+            for (permission in permissionNames) {
+                val state = when {
+                    permission !in requested -> "not_requested"
+                    checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED -> "granted"
+                    else -> "denied"
+                }
+                permissionReport.put(JSONObject()
+                    .put("name", permission)
+                    .put("state", state))
+            }
+
             report.put("available", true)
             report.put("androidRelease", Build.VERSION.RELEASE ?: "inconnue")
             report.put("androidSdk", Build.VERSION.SDK_INT)
             report.put("securityPatch", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Build.VERSION.SECURITY_PATCH else "non disponible")
-            report.put("screenLock", keyguard?.isDeviceSecure == true)
+            report.put("screenLock", keyguard?.isDeviceSecure)
             report.put("encryption", encryptionLabel)
-            report.put("adbEnabled", adbEnabled)
+            report.put("adbEnabled", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) adbEnabled else JSONObject.NULL)
             report.put("developerOptions", devOptions)
             report.put("rootIndicators", rootPathFound || testKeys)
             report.put("rootPathFound", rootPathFound)
@@ -122,6 +147,7 @@ class MainActivity : Activity() {
             report.put("networkConnected", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
             report.put("networkValidated", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
             report.put("appDebuggable", (flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+            report.put("permissions", permissionReport)
             report.put("checkedAt", System.currentTimeMillis())
             report.put("privacy", "Diagnostic local en lecture seule. Aucune donnée envoyée.")
             return report.toString()
