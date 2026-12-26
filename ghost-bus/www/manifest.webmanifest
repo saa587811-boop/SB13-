@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "NYX GO",
+  "short_name": "NYX GO",
+  "description": "NYX GO — mobilité intelligente, propulsée par NYX AI.",
+  "lang": "fr-FR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "categories": ["navigation", "travel", "utilities"],
+  "icons": [
+    {
+      "src": "/nyx-go-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
