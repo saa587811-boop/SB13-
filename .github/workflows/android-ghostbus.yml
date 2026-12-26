@@ -1,4 +1,4 @@
-name: Build Ghost Bus NYX AI APK
+name: Build NYX GO APK
 
 on:
   workflow_dispatch:
@@ -7,14 +7,14 @@ on:
       - "ghost-bus/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-ghostbus.yml"
   push:
     branches: [main]
     paths:
       - "ghost-bus/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-ghostbus.yml"
 
 permissions:
   contents: read
@@ -31,24 +31,46 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Stage standalone Ghost Bus interface
+      - name: Stage NYX GO interface
         run: |
           mkdir -p android/app/src/main/assets
           cp -R ghost-bus/www/. android/app/src/main/assets/
           test -s android/app/src/main/assets/index.html
-          grep -q "GHOST BUS" android/app/src/main/assets/index.html
+          grep -qi "<title>NYX GO</title>" android/app/src/main/assets/index.html
+          ! grep -qi "SB13" android/app/src/main/assets/index.html
+          ! grep -qi "GHOST BUS NYX AI" android/app/src/main/assets/index.html
+          ! grep -qi "Ghost Bus NYX AI" android/app/src/main/assets/index.html
           ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
-      - name: Build standalone Ghost Bus APK
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate NYX GO JavaScript syntax
+        run: |
+          node --check server.js
+          node --check ghost-bus/www/nyx-core.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("ghost-bus/www/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.I | re.S)
+          if not scripts or not scripts[0].strip():
+              raise SystemExit("Inline application script is missing.")
+          Path("/tmp/nyx-go-inline.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/nyx-go-inline.js
+      - name: Build NYX GO APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: Verify APK identity
+      - name: Verify NYX GO APK identity
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.ghostbus.nyxai'|application-label:'Ghost Bus NYX AI'"
+          BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.ghostbus.nyxai'"
+          echo "$BADGING" | grep -F "application-label:'NYX GO'"
       - uses: actions/upload-artifact@v4
         with:
-          name: Ghost-Bus-NYX-AI-APK
+          name: NYX-GO-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

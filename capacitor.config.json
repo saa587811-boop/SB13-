@@ -1,6 +1,6 @@
 {
   "appId": "com.ghostbus.nyxai",
-  "appName": "Ghost Bus NYX AI",
+  "appName": "NYX GO",
   "webDir": "ghost-bus/www",
   "android": { "allowMixedContent": false }
 }

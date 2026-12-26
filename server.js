@@ -37,12 +37,12 @@ function json(res, status, value, headers = {}) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
   res.end(JSON.stringify(value));
 }
-function readBody(req) {
+function readBody(req, limit = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let body = '';
     req.on('data', chunk => {
       body += chunk;
-      if (Buffer.byteLength(body) > MAX_BODY) {
+      if (Buffer.byteLength(body) > limit) {
         reject(Object.assign(new Error('Requête trop volumineuse.'), { status: 413 }));
         req.destroy();
       }
@@ -113,6 +113,26 @@ function limited(ip) {
   return entry.count > 12;
 }
 
+function nyxSigningSecret() {
+  return process.env.NYX_SESSION_SECRET || process.env.OPENAI_API_KEY || '';
+}
+function signNyxPayload(encoded) {
+  return crypto.createHmac('sha256', nyxSigningSecret()).update(encoded).digest('base64url');
+}
+function verifyNyxSession(req) {
+  const secret = nyxSigningSecret();
+  const header = req.headers.authorization || '';
+  const match = /^Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(header);
+  if (!secret || !match) return false;
+  const expected = Buffer.from(signNyxPayload(match[1]));
+  const supplied = Buffer.from(match[2]);
+  if (expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(match[1], 'base64url').toString('utf8'));
+    return typeof payload.exp === 'number' && payload.exp > Math.floor(Date.now() / 1000);
+  } catch { return false; }
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -121,22 +141,24 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, 'http://localhost');
 
-  const nyxApiPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
+  const nyxApiPath = ['/api/nyx/session', '/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
   const nyxAllowedOrigins = new Set([
     'https://sb13-app.onrender.com',
     'capacitor://localhost',
     'http://localhost',
     'https://localhost'
   ]);
+  if (process.env.NYX_APP_ORIGIN) nyxAllowedOrigins.add(process.env.NYX_APP_ORIGIN);
+  for (const origin of (process.env.NYX_ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean)) nyxAllowedOrigins.add(origin);
   const requestOrigin = req.headers.origin;
-  const nyxOriginAllowed = typeof requestOrigin === 'string' && nyxAllowedOrigins.has(requestOrigin);
+  const nyxOriginAllowed = typeof requestOrigin === 'string' && (nyxAllowedOrigins.has(requestOrigin) || requestOrigin === 'https://' + req.headers.host || requestOrigin === 'http://' + req.headers.host);
   if (nyxApiPath && nyxOriginAllowed) {
     res.setHeader('Access-Control-Allow-Origin', requestOrigin);
     res.setHeader('Vary', 'Origin');
   }
   if (req.method === 'OPTIONS' && nyxApiPath) {
     if (!nyxOriginAllowed) return json(res, 403, { error: 'Origine de l’application refusée.' });
-    res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' });
+    res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '600' });
     return res.end();
   }
   if (nyxApiPath && requestOrigin && !nyxOriginAllowed) {
@@ -145,7 +167,7 @@ const server = http.createServer(async (req, res) => {
 
   const me = getSession(req);
   // Reject cross-site state-changing requests to reduce CSRF risk.
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && url.pathname !== '/api/nyx/chat') {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !['/api/nyx/chat', '/api/nyx/session'].includes(url.pathname)) {
     const origin = req.headers.origin;
     const fetchSite = req.headers['sec-fetch-site'];
     if (fetchSite === 'cross-site') return json(res, 403, { error: 'Requête externe refusée.' });
@@ -158,13 +180,27 @@ const server = http.createServer(async (req, res) => {
   }
   try {
 
+    if (req.method === 'POST' && url.pathname === '/api/nyx/session') {
+      if (!nyxSigningSecret()) return json(res, 503, { error: 'Le serveur NYX doit être configuré avant de créer une session.' });
+      const ip = req.socket.remoteAddress || 'unknown';
+      if (limited('nyx-session:' + ip)) return json(res, 429, { error: 'Trop de créations de session. Réessaie dans 15 minutes.' });
+      const expiresAt = Math.floor(Date.now() / 1000) + 60 * 60;
+      const encoded = Buffer.from(JSON.stringify({ sub: crypto.randomBytes(16).toString('hex'), exp: expiresAt })).toString('base64url');
+      return json(res, 200, { token: encoded + '.' + signNyxPayload(encoded), expiresAt });
+    }
+
+    if (['/api/nyx/status', '/api/nyx/chat'].includes(url.pathname) && !verifyNyxSession(req)) {
+      return json(res, 401, { error: 'Session NYX absente ou expirée. Reconnecte-toi.' });
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'Ghost Bus NYX AI' });
 
     if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
       return json(res, 200, {
         configured: Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL),
         provider: 'OpenAI Responses API',
-        model: process.env.OPENAI_MODEL || null
+        model: process.env.OPENAI_MODEL || null,
+        engines: process.env.OPENAI_MODEL ? [process.env.OPENAI_MODEL] : []
       });
     }
 
@@ -184,7 +220,7 @@ const server = http.createServer(async (req, res) => {
       nyxAttempts.set(ip, attempt);
       if (attempt.count > 20) return json(res, 429, { error: 'Trop de messages en peu de temps. Réessaie dans quelques minutes.' });
 
-      const data = await readBody(req);
+      const data = await readBody(req, 256 * 1024);
       const raw = Array.isArray(data.messages) ? data.messages : [{ role: 'user', content: data.message }];
       if (!raw.length || raw.length > 12) return json(res, 400, { error: 'La conversation doit contenir entre 1 et 12 messages.' });
       const messages = [];
@@ -201,13 +237,40 @@ const server = http.createServer(async (req, res) => {
       if (totalChars > 12000 || messages[messages.length - 1].role !== 'user') {
         return json(res, 400, { error: 'Conversation trop longue ou dernier message utilisateur manquant.' });
       }
-      const instructions = "Tu es NYX, l'assistante intelligente de Ghost Bus NYX AI. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
+      const rawState = Array.isArray(data.reasoning_state) ? data.reasoning_state : [];
+      if (rawState.length > 60) return json(res, 413, { error: 'Le contexte de raisonnement est trop long. Réinitialise la conversation NYX.' });
+      const reasoningState = [];
+      let reasoningStateBytes = 0;
+      for (const item of rawState) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return json(res, 400, { error: 'État de raisonnement invalide.' });
+        let safeItem;
+        if (item.type === 'reasoning' && typeof item.encrypted_content === 'string' && item.encrypted_content.length <= 100000) {
+          safeItem = { type: 'reasoning', encrypted_content: item.encrypted_content };
+          if (typeof item.id === 'string') safeItem.id = item.id;
+          if (typeof item.status === 'string') safeItem.status = item.status;
+          if (Array.isArray(item.summary)) safeItem.summary = item.summary.filter(x => x && x.type === 'summary_text' && typeof x.text === 'string').map(x => ({ type: 'summary_text', text: x.text.slice(0, 4000) }));
+        } else if (item.type === 'message' && item.role === 'assistant' && Array.isArray(item.content)) {
+          const content = item.content.filter(x => x && x.type === 'output_text' && typeof x.text === 'string').map(x => ({ type: 'output_text', text: x.text.slice(0, 12000) }));
+          if (!content.length) return json(res, 400, { error: 'Message précédent invalide dans le contexte NYX.' });
+          safeItem = { type: 'message', role: 'assistant', content };
+          if (typeof item.id === 'string') safeItem.id = item.id;
+          if (typeof item.status === 'string') safeItem.status = item.status;
+        } else if (['user', 'assistant'].includes(item.role) && typeof item.content === 'string' && item.content.length <= 4000) {
+          safeItem = { role: item.role, content: item.content };
+        } else {
+          return json(res, 400, { error: 'Type d’élément interdit dans le contexte de raisonnement.' });
+        }
+        reasoningStateBytes += Buffer.byteLength(JSON.stringify(safeItem));
+        if (reasoningStateBytes > 220 * 1024) return json(res, 413, { error: 'Le contexte de raisonnement dépasse la limite autorisée.' });
+        reasoningState.push(safeItem);
+      }
+      const instructions = "Tu es NYX AI, l'assistante intelligente intégrée à NYX GO. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
       let upstream;
       try {
         upstream = await fetch('https://api.openai.com/v1/responses', {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: process.env.OPENAI_MODEL, instructions, input: messages, max_output_tokens: 900, store: false }),
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL, instructions, input: [...reasoningState, ...messages], reasoning: { context: ['auto', 'current_turn', 'all_turns'].includes(process.env.OPENAI_REASONING_CONTEXT) ? process.env.OPENAI_REASONING_CONTEXT : 'auto' }, max_output_tokens: 900, store: false }),
           signal: AbortSignal.timeout(45000)
         });
       } catch {
@@ -222,7 +285,16 @@ const server = http.createServer(async (req, res) => {
         .filter(item => item.type === 'output_text' && typeof item.text === 'string')
         .map(item => item.text).join('\\n').trim();
       if (!answer) return json(res, 502, { error: 'Le moteur NYX n’a pas renvoyé de réponse exploitable.' });
-      return json(res, 200, { status: 'CONNECTED', text: answer, model: process.env.OPENAI_MODEL });
+      const nextState = [...reasoningState, ...messages, ...(Array.isArray(payload.output) ? payload.output : [])];
+      const nextStateBytes = Buffer.byteLength(JSON.stringify(nextState));
+      const resetRequired = nextState.length > 60 || nextStateBytes > 220 * 1024;
+      return json(res, 200, {
+        status: 'CONNECTED', text: answer, model: process.env.OPENAI_MODEL,
+        reasoning_state: resetRequired ? [] : nextState,
+        reasoning_reset_required: resetRequired,
+        reasoning_context: payload.reasoning && payload.reasoning.context || null,
+        reasoning_item_removals: Array.isArray(payload.input_transformations) ? payload.input_transformations : []
+      });
     }
 
 
