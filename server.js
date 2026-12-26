@@ -255,6 +255,8 @@ const server = http.createServer(async (req, res) => {
           safeItem = { type: 'message', role: 'assistant', content };
           if (typeof item.id === 'string') safeItem.id = item.id;
           if (typeof item.status === 'string') safeItem.status = item.status;
+        } else if (['user', 'assistant'].includes(item.role) && typeof item.content === 'string' && item.content.length <= 4000) {
+          safeItem = { role: item.role, content: item.content };
         } else {
           return json(res, 400, { error: 'Type d’élément interdit dans le contexte de raisonnement.' });
         }
