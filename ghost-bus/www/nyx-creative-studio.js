@@ -93,6 +93,9 @@
     let recorder = null;
     let recordingChunks = [];
     let exporting = false;
+    let audioContext = null;
+    let audioSourceNode = null;
+    let audioDestination = null;
 
     const filters = {
       natural: 'none',
@@ -253,6 +256,24 @@
       exportVideo.disabled = true;
       recordingChunks = [];
       const stream = canvas.captureStream(24);
+      let audioIncluded = false;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          if (!audioContext) audioContext = new AudioContextClass();
+          if (!audioSourceNode) audioSourceNode = audioContext.createMediaElementSource(sourceVideo);
+          audioDestination = audioContext.createMediaStreamDestination();
+          audioSourceNode.connect(audioDestination);
+          await audioContext.resume();
+          const audioTrack = audioDestination.stream.getAudioTracks()[0];
+          if (audioTrack) {
+            stream.addTrack(audioTrack);
+            audioIncluded = true;
+          }
+        }
+      } catch (audioError) {
+        audioIncluded = false;
+      }
       const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
         ? 'video/webm;codecs=vp9'
         : 'video/webm';
@@ -263,10 +284,16 @@
         };
         recorder.onstop = () => {
           stream.getTracks().forEach(track => track.stop());
+          if (audioDestination && audioSourceNode) {
+            try { audioSourceNode.disconnect(audioDestination); } catch (_) {}
+            audioDestination = null;
+          }
           const blob = new Blob(recordingChunks, { type: mime });
           if (blob.size) {
             downloadBlob(blob, 'nyx-video-creative-' + Date.now() + '.webm');
-            status.textContent = 'Vidéo filtrée exportée en WebM sans piste audio. Le son original n’est pas inclus dans cette première version.';
+            status.textContent = audioIncluded
+              ? 'Vidéo filtrée exportée en WebM avec le son original.'
+              : 'Vidéo filtrée exportée en WebM. Le navigateur n’a pas permis de récupérer la piste audio.';
           } else {
             status.textContent = 'Aucune image vidéo n’a été enregistrée.';
           }
@@ -286,7 +313,9 @@
         sourceVideo.addEventListener('ended', () => {
           if (recorder && recorder.state !== 'inactive') recorder.stop();
         }, { once: true });
-        status.textContent = 'Export vidéo en cours. La piste audio est volontairement omise dans cette version.';
+        status.textContent = audioIncluded
+          ? 'Export vidéo en cours avec audio.'
+          : 'Export vidéo en cours. Le navigateur ne fournit pas de piste audio exploitable.';
       } catch (error) {
         if (recorder && recorder.state !== 'inactive') recorder.stop();
         else {
@@ -345,6 +374,7 @@
       stopLoop();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       if (recorder && recorder.state !== 'inactive') recorder.stop();
+      if (audioContext && audioContext.state !== 'closed') audioContext.close().catch(() => {});
     });
   };
 
