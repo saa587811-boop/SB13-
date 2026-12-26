@@ -36,6 +36,9 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp -R ghost-bus/www/. android/app/src/main/assets/
           test -s android/app/src/main/assets/index.html
+          grep -qi "<title>NYX GO</title>" android/app/src/main/assets/index.html
+          ! grep -qi "SB13" android/app/src/main/assets/index.html
+          ! grep -qi "GHOST BUS NYX AI" android/app/src/main/assets/index.html
           ! grep -qi "Ghost Bus NYX AI" android/app/src/main/assets/index.html
           ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
       - name: Build NYX GO APK
