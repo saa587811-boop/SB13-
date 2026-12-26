@@ -167,7 +167,7 @@ const server = http.createServer(async (req, res) => {
 
   const me = getSession(req);
   // Reject cross-site state-changing requests to reduce CSRF risk.
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && url.pathname !== '/api/nyx/chat') {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !['/api/nyx/chat', '/api/nyx/session'].includes(url.pathname)) {
     const origin = req.headers.origin;
     const fetchSite = req.headers['sec-fetch-site'];
     if (fetchSite === 'cross-site') return json(res, 403, { error: 'Requête externe refusée.' });
