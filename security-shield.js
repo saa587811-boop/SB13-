@@ -1,22 +1,22 @@
 'use strict';
 (() => {
   const install = () => {
-    const menu = document.getElementById('sb13-menu-grid');
+    const menu = document.getElementById('nyxgo-menu-grid');
     const panel = document.getElementById('graphene-shield') ||
-      document.getElementById('sb13-graphene-shield');
+      document.getElementById('nyxgo-graphene-shield');
 
     // index.html already provides the Graphene Shield menu entry and main panel.
     // Avoid creating a second menu item or a duplicate security panel.
     if (!panel) return;
 
-    const menuLink = menu?.querySelector('a[href="#graphene-shield"], a[href="#sb13-graphene-shield"]');
+    const menuLink = menu?.querySelector('a[href="#graphene-shield"], a[href="#nyxgo-graphene-shield"]');
     if (menuLink) {
       menuLink.addEventListener('click', () => {
         setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
       }, { once: true });
     }
 
-    if (panel.querySelector('#sb13-shield-checks')) return;
+    if (panel.querySelector('#nyxgo-shield-checks')) return;
 
     const card = document.createElement('div');
     card.className = 'v3-box';
@@ -32,7 +32,7 @@
     card.append(note);
 
     const list = document.createElement('div');
-    list.id = 'sb13-shield-checks';
+    list.id = 'nyxgo-shield-checks';
     const items = [
       ['updates', 'Mon téléphone est à jour', 'Vérifier les mises à jour Android et de sécurité.'],
       ['screenlock', 'Verrouillage écran activé', 'Utiliser un code robuste et une méthode de verrouillage adaptée.'],
@@ -42,7 +42,7 @@
     ];
 
     let saved = {};
-    const storageKey = 'sb13-graphene-shield-checks-v1';
+    const storageKey = 'nyxgo-graphene-shield-checks-v1';
     try {
       saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
     } catch {
@@ -73,7 +73,7 @@
     card.append(list);
 
     const status = document.createElement('p');
-    status.id = 'sb13-shield-status';
+    status.id = 'nyxgo-shield-status';
     status.className = 'status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
@@ -81,7 +81,7 @@
 
     const disclaimer = document.createElement('p');
     disclaimer.className = 'small-note';
-    disclaimer.textContent = 'Ces vérifications ne certifient pas la sécurité du téléphone. SB13 ne peut pas activer les protections Android ni confirmer que GrapheneOS est installé.';
+    disclaimer.textContent = 'Ces vérifications ne certifient pas la sécurité du téléphone. NYX GO ne peut pas activer les protections Android ni confirmer que GrapheneOS est installé.';
     card.append(disclaimer);
 
     const controls = panel.querySelector('.v3-box');
@@ -119,11 +119,11 @@
   // Native Android diagnostics: real read-only values supplied by MainActivity.kt.
   const installNativeScanner = () => {
     const panel = document.getElementById('graphene-shield') ||
-      document.getElementById('sb13-graphene-shield');
-    if (!panel || panel.querySelector('#sb13-native-scan')) return;
+      document.getElementById('nyxgo-graphene-shield');
+    if (!panel || panel.querySelector('#nyxgo-native-scan')) return;
 
     const card = document.createElement('section');
-    card.id = 'sb13-native-scan';
+    card.id = 'nyxgo-native-scan';
     card.className = 'v3-box';
     card.style.marginTop = '14px';
 
@@ -131,18 +131,18 @@
     title.textContent = 'Scan réel du téléphone Android';
     const intro = document.createElement('p');
     intro.className = 'small-note';
-    intro.textContent = 'Contrôle local des réglages Android accessibles à SB13. Aucune donnée personnelle n’est envoyée.';
+    intro.textContent = 'Contrôle local des réglages Android accessibles à NYX GO. Aucune donnée personnelle n’est envoyée.';
     const button = document.createElement('button');
     button.type = 'button';
-    button.id = 'sb13-native-scan-button';
+    button.id = 'nyxgo-native-scan-button';
     button.textContent = '🔥 Lancer le scan Android';
     const summary = document.createElement('p');
-    summary.id = 'sb13-native-scan-summary';
+    summary.id = 'nyxgo-native-scan-summary';
     summary.className = 'status';
     summary.setAttribute('role', 'status');
     summary.setAttribute('aria-live', 'polite');
     const results = document.createElement('ul');
-    results.id = 'sb13-native-scan-results';
+    results.id = 'nyxgo-native-scan-results';
     const disclaimer = document.createElement('p');
     disclaimer.className = 'small-note';
     disclaimer.textContent = 'Limites : ce contrôle ne fouille pas les données privées des autres applications et ne remplace pas un antivirus. Les indices de root ne sont pas une preuve.';
@@ -166,10 +166,10 @@
       summary.textContent = 'Analyse en cours…';
       button.disabled = true;
       try {
-        if (!window.SB13Security || typeof window.SB13Security.getDeviceSecurityReport !== 'function') {
-          throw new Error('Scan natif disponible uniquement dans l’application Android SB13 à jour.');
+        if (!window.NYX GOSecurity || typeof window.NYX GOSecurity.getDeviceSecurityReport !== 'function') {
+          throw new Error('Scan natif disponible uniquement dans l’application Android NYX GO à jour.');
         }
-        const report = JSON.parse(window.SB13Security.getDeviceSecurityReport());
+        const report = JSON.parse(window.NYX GOSecurity.getDeviceSecurityReport());
         if (!report.available) throw new Error(report.error || 'Diagnostic indisponible.');
 
         addResult('Version Android', report.androidRelease + ' (API ' + report.androidSdk + ')', 'ok');
@@ -240,7 +240,7 @@
   // Catalogue informatif : chaque capacité opérationnelle doit être implémentée et testée séparément.
   const installGraphenePrograms = () => {
     const panel = document.getElementById('graphene-shield') ||
-      document.getElementById('sb13-graphene-shield');
+      document.getElementById('nyxgo-graphene-shield');
     if (!panel || panel.querySelector('#nyx-graphene-programs')) return;
 
     const programs = [
