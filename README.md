@@ -1,6 +1,6 @@
-# Ghost Bus NYX AI
+# NYX GO
 
-Ghost Bus NYX AI est une application de mobilité et de transports publics, avec NYX AI comme assistante centrale.
+NYX GO est une application de mobilité et de transports publics, avec NYX AI comme assistante centrale.
 
 ## Modules
 
@@ -15,7 +15,7 @@ Ghost Bus NYX AI est une application de mobilité et de transports publics, avec
 - **Application web** : `ghost-bus/www/`
 - **API et traitements** : `ghost-bus/backend/`, hébergés sur Render.
 - **Données et authentification** : Supabase Auth et PostgreSQL.
-- **Android** : applicationId `com.ghostbus.nyxai`, nom affiché « Ghost Bus NYX AI ».
+- **Android** : applicationId `com.ghostbus.nyxai`, nom affiché « NYX GO ».
 
 Render reste le serveur applicatif. Supabase complète l'architecture pour les comptes, les données et l'historique ; aucune migration destructive n'est prévue.
 
