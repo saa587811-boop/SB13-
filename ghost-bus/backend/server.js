@@ -111,7 +111,7 @@ async function authenticate(req) {
 }
 
 function validateMessages(body) {
-  if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 12) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || !Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 12) {
     throw Object.assign(new Error('Historique invalide.'), { status: 400 });
   }
   const messages = body.messages.map(message => {
@@ -150,7 +150,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    return send(res, 200, { ok: true, service: 'Ghost Bus NYX AI API' }, cors.headers);
+    return send(res, 200, { ok: true, service: 'NYX GO API' }, cors.headers);
   }
   if (req.method === 'GET' && url.pathname === '/api/nyx/status') {
     try {
