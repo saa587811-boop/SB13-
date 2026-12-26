@@ -29,7 +29,7 @@
   };
   const install = () => {
     const panel = document.getElementById('graphene-shield') ||
-      document.getElementById('sb13-graphene-shield');
+      document.getElementById('graphene-shield');
     if (!panel || document.getElementById('nyx-security-core')) return;
     const card = make('section', undefined, 'v3-box');
     card.id = 'nyx-security-core';
@@ -115,9 +115,9 @@
       summary.textContent='Analyse locale en cours…';
       button.disabled=true;
       try{
-        if(!window.SB13Security||typeof window.SB13Security.getDeviceSecurityReport!=='function')
+        if(!window.NYXSecurity||typeof window.NYXSecurity.getDeviceSecurityReport!=='function')
           throw new Error('Diagnostic Android natif indisponible. Installe une version compatible de NYX GO.');
-        const report=JSON.parse(window.SB13Security.getDeviceSecurityReport());
+        const report=JSON.parse(window.NYXSecurity.getDeviceSecurityReport());
         if(!report||report.available!==true)throw new Error(report?.error||'Diagnostic Android indisponible.');
         show(report);
       }catch(error){
