@@ -1,4 +1,4 @@
-/* Ghost Bus NYX AI — local-first integration core.
+/* NYX GO NYX AI — local-first integration core.
  * Live services remain disabled until an operator/backend endpoint is configured.
  */
 (() => {
@@ -70,6 +70,6 @@
     });
   }
 
-  window.GhostBusNYX = { archive, detectGhost, askNYX };
+  window.NYXGO = { archive, detectGhost, askNYX };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
