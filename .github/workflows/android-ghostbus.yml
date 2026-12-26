@@ -45,7 +45,9 @@ jobs:
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.nyxgo.nyxai'|application-label:'NYX GO NYX AI'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" > apk-badging.txt
+          grep -Fq "package: name='com.nyxgo.nyxai'" apk-badging.txt
+          grep -Fq "application-label:'NYX GO NYX AI'" apk-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: NYX-GO-NYX-AI-APK
