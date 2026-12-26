@@ -2,67 +2,403 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080808"><meta name="description" content="Ghost Bus NYX AI — assistant de mobilité et transports.">
-<title>Ghost Bus NYX AI</title>
+<meta name="theme-color" content="#080808"><meta name="description" content="NYX GO — mobilité intelligente et assistante NYX AI.">
+<title>NYX GO</title>
 <style>
 :root{color-scheme:dark;--bg:#080808;--panel:#141414;--line:#4a171d;--red:#ed243b;--gold:#e5bd70;--muted:#b7b0b0;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#421018 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}
-main{max-width:900px;margin:auto;padding:18px 15px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:20px;letter-spacing:.3px}.logo{width:44px;height:44px;border:1px solid var(--red);border-radius:13px;display:grid;place-items:center;background:#17090b;font-size:25px;box-shadow:0 0 22px #e51b3630}.tag{border:1px solid #633039;border-radius:99px;padding:5px 10px;color:#ffdce0;font-size:11px}
-.hero{margin:20px 0;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#210b10,#111 65%,#17120c);box-shadow:0 15px 45px #0008}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.6px}.hero h1{font-size:clamp(29px,7vw,48px);line-height:1.04;margin:9px 0}.hero h1 span{color:var(--red)}.hero p{color:var(--muted);max-width:680px;margin-bottom:0}
-.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 2px 12px}.section-title h2{font-size:19px;margin:0}.section-title small{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}.card{background:linear-gradient(145deg,#191414,#101010);border:1px solid #3b2528;border-radius:17px;padding:15px}.card .ico{font-size:25px}.card h3{margin:7px 0 3px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:13px}.state{display:inline-block;margin-top:10px;color:#ffe0a2;border:1px solid #6a542d;border-radius:99px;padding:3px 8px;font-size:10px}
-.panel{margin-top:14px;background:#111;border:1px solid #432027;border-radius:18px;padding:16px}.panel h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap}input,textarea{width:100%;min-width:0;background:#090909;color:white;border:1px solid #553039;border-radius:11px;padding:12px;font:inherit;margin:5px 0 10px}button{border:0;border-radius:11px;background:linear-gradient(100deg,#f02b43,#a90d27);color:white;padding:11px 15px;font-weight:750;font-size:13px}button.secondary{background:#242020;border:1px solid #4d393c}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.notice{color:#f3d9a1;background:#241d11;border:1px solid #5b4929;border-radius:12px;padding:11px;font-size:12px;margin-top:12px}.chat{min-height:54px;background:#090909;border:1px solid #302729;border-radius:12px;padding:12px;color:#e8e1e1;margin:10px 0}.chat b{color:#ff6478}.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.quick button{background:#21191b;border:1px solid #553039}
-footer{text-align:center;color:#8f8585;font-size:11px;margin:25px 0 0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 50% -10%,#421018 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:14px 14px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;padding:8px 0;background:#080808ed;backdrop-filter:blur(12px)}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px}.logo{width:43px;height:43px;border:1px solid var(--red);border-radius:13px;display:grid;place-items:center;background:#17090b;font-size:24px;box-shadow:0 0 22px #e51b3630}.tag{border:1px solid #633039;border-radius:99px;padding:5px 10px;color:#ffdce0;font-size:10px}
+nav{display:flex;gap:7px;overflow:auto;padding:9px 0 12px;scrollbar-width:none}nav a{white-space:nowrap;text-decoration:none;color:#f5dfe2;background:#1a1214;border:1px solid #49252b;border-radius:99px;padding:7px 11px;font-size:12px}
+.hero{margin:12px 0 20px;padding:23px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#210b10,#111 65%,#17120c);box-shadow:0 15px 45px #0008}.eyebrow{color:var(--gold);font-size:10px;font-weight:850;letter-spacing:1.6px}.hero h1{font-size:clamp(32px,7vw,54px);line-height:1.02;margin:9px 0}.hero h1 span{color:var(--red)}.hero p{color:var(--muted);max-width:740px;margin-bottom:0}.hero-actions,.row,.quick{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:26px 2px 12px;scroll-margin-top:95px}.section-title h2{font-size:20px;margin:0}.section-title small{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px}.card{background:linear-gradient(145deg,#191414,#101010);border:1px solid #3b2528;border-radius:17px;padding:15px;min-width:0}.card .ico{font-size:25px}.card h3{margin:7px 0 3px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:13px}.state{display:inline-block;margin-top:10px;color:#ffe0a2;border:1px solid #6a542d;border-radius:99px;padding:3px 8px;font-size:10px}.state.ready{color:#b6f4ce;border-color:#286143}
+.panel{margin-top:14px;background:#111;border:1px solid #432027;border-radius:18px;padding:16px;scroll-margin-top:95px}.panel h2{font-size:19px;margin:0 0 12px}.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.field{min-width:0}label{font-size:12px;color:#e8dfe0}input,textarea,select{width:100%;min-width:0;background:#090909;color:white;border:1px solid #553039;border-radius:11px;padding:12px;font:inherit;margin:5px 0 10px}button{border:0;border-radius:11px;background:linear-gradient(100deg,#f02b43,#a90d27);color:white;padding:11px 15px;font-weight:750;font-size:13px;cursor:pointer}button.secondary{background:#242020;border:1px solid #4d393c}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.notice{color:#f3d9a1;background:#241d11;border:1px solid #5b4929;border-radius:12px;padding:11px;font-size:12px;margin-top:12px}.chat{min-height:60px;background:#090909;border:1px solid #302729;border-radius:12px;padding:12px;color:#e8e1e1;margin:10px 0;white-space:pre-wrap}.chat b{color:#ff6478}.quick button{background:#21191b;border:1px solid #553039}.module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.module{padding:12px;border:1px solid #342326;border-radius:13px;background:#100e0e}.module strong{display:block;font-size:13px}.module span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.module .state{margin-top:7px}
+#selfie-preview{max-width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid #553039;margin:8px 0}footer{text-align:center;color:#8f8585;font-size:11px;margin:25px 0 0}
+@media(min-width:700px){main{padding-left:22px;padding-right:22px}.hero{padding:30px}}
+
+.stories-stage{background:#080808;border:1px solid #553039;border-radius:16px;padding:12px;margin-top:12px}
+.stories-video-wrap{position:relative;background:#050505;border:1px solid #3d2429;border-radius:14px;overflow:hidden;min-height:180px;display:grid;place-items:center}
+#stories-video{width:100%;max-height:460px;object-fit:cover;display:none}
+#stories-placeholder{padding:35px 12px;text-align:center;color:#b7b0b0;font-size:13px}
+.stories-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stories-controls select{flex:1;min-width:180px}
+.stories-effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.stories-effect{border:1px solid #43272c;background:#151011;border-radius:12px;padding:10px}
+.stories-effect strong{display:block;font-size:12px}.stories-effect span{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
+#stories-canvas{display:none;max-width:100%;border-radius:12px;margin-top:10px}
+
+/* NYX STORIES — character creator MVP */
+.character-studio{margin-top:16px;border:1px solid #633039;border-radius:16px;padding:14px;background:linear-gradient(145deg,#1c1013,#0b0b0b)}
+.character-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.character-preview{min-height:290px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #493036;border-radius:14px;background:radial-gradient(ellipse at 50% 35%,#48252c,#111 65%,#080808)}
+.avatar-demo{--skin:#d9a17f;--hair:#30201d;--eyes:#5b8caa;--outfit:#252b36;width:150px;height:235px;position:relative;filter:drop-shadow(0 12px 18px #0009);transform:perspective(700px) rotateY(-7deg);transition:transform .25s}
+.avatar-demo .avatar-hair{position:absolute;z-index:2;top:7px;left:34px;width:82px;height:72px;border-radius:48% 48% 35% 35%;background:var(--hair);box-shadow:inset -10px -3px 0 #0003}
+.avatar-demo .avatar-face{position:absolute;z-index:3;top:24px;left:43px;width:64px;height:82px;border-radius:44% 44% 48% 48%;background:var(--skin);box-shadow:inset -7px -2px 0 #0001}
+.avatar-demo .avatar-eye{position:absolute;top:34px;width:7px;height:5px;border-radius:50%;background:var(--eyes);box-shadow:0 0 5px var(--eyes)}
+.avatar-demo .avatar-eye.left{left:13px}.avatar-demo .avatar-eye.right{right:13px}
+.avatar-demo .avatar-nose{position:absolute;left:30px;top:43px;width:5px;height:12px;border-right:1px solid #754d42;border-radius:50%}
+.avatar-demo .avatar-mouth{position:absolute;left:25px;top:61px;width:14px;height:5px;border-bottom:2px solid #8e4249;border-radius:50%}
+.avatar-demo .avatar-neck{position:absolute;z-index:2;top:98px;left:66px;width:24px;height:28px;background:var(--skin)}
+.avatar-demo .avatar-body{position:absolute;top:118px;left:27px;width:98px;height:105px;border-radius:34px 34px 12px 12px;background:var(--outfit);box-shadow:inset 0 8px 0 #ffffff12}
+.avatar-demo .avatar-shoulder{position:absolute;top:122px;width:34px;height:78px;border-radius:18px;background:var(--outfit)}
+.avatar-demo .avatar-shoulder.left{left:8px;transform:rotate(12deg)}.avatar-demo .avatar-shoulder.right{right:8px;transform:rotate(-12deg)}
+.character-preview-label{position:absolute;bottom:10px;left:12px;right:12px;text-align:center;color:#c7b9ba;font-size:10px}
+.character-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.character-form-grid label{display:block}
+.character-form-grid select,.character-form-grid input{margin-bottom:5px}
+.character-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.character-saved{display:grid;gap:7px;margin-top:10px}
+.character-saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid #38272a;border-radius:10px;background:#100d0e;font-size:12px}
+
+
+/* NYX STORIES — creative photo director */
+.nyx-photo-lab{margin:16px 0;border:1px solid #70404a;border-radius:17px;padding:15px;background:linear-gradient(145deg,#211014,#0c0c0c)}
+.nyx-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:12px}
+.nyx-photo-idea{display:flex;gap:9px;align-items:flex-start;padding:11px;border:1px solid #493036;border-radius:12px;background:#120e0f}
+.nyx-photo-idea input{width:auto;margin:3px 0 0;accent-color:#ed243b}
+.nyx-photo-idea strong{display:block;font-size:12px}.nyx-photo-idea small{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
+#nyx-photo-preview{display:none;max-width:100%;max-height:340px;object-fit:contain;border-radius:12px;border:1px solid #553039;margin-top:10px}
+
+/* NYX REAL HUMAN TWIN — motion and voice workflow */
+.nyx-twin-panel{margin:16px 0;padding:16px;border:1px solid #70404a;border-radius:17px;background:linear-gradient(145deg,#1c1013,#090909)}
+.nyx-twin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.nyx-twin-option{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid #493036;border-radius:11px;background:#120e0f}
+.nyx-twin-option input{width:auto;margin-top:3px;accent-color:#ed243b}
+.nyx-twin-option strong{display:block;font-size:12px}.nyx-twin-option small{display:block;color:#b7b0b0;font-size:11px;margin-top:3px}
+.nyx-twin-panel .notice{margin-top:12px}
+.nyx-twin-panel audio{width:100%;margin-top:8px}
 </style></head>
 <body><main>
-<header class="top"><div class="brand"><div class="logo">👻</div><div>GHOST BUS <span style="color:#ed243b">NYX AI</span></div></div><span class="tag">MOBILITÉ INTELLIGENTE</span></header>
-<section class="hero"><div class="eyebrow">ASSISTANTE DE TRANSPORT · FRANCE EN PREMIER</div><h1>Voyage plus sereinement avec <span>NYX</span>.</h1><p>Retrouve les fonctions de mobilité, prépare un trajet et signale une anomalie de transport. Les données en direct des réseaux seront activées au fur et à mesure des connexions officielles.</p></section>
-<div class="section-title"><h2>Réseaux de transport</h2><small>Centre de mobilité</small></div>
+<header class="top"><div class="brand"><div class="logo">👻</div><div>NYX <span style="color:#ed243b">GO</span></div></div><span class="tag">NYX AI · MOBILITÉ INTELLIGENTE</span></header>
+<nav aria-label="Navigation principale"><a href="#transports">Transports</a><a href="#ghost">GHOST</a><a href="#nyx">NYX AI</a><a href="#research">Recherche</a><a href="#geo">Géo Intelligence</a><a href="#stories">NYX Stories</a><a href="#stories-character-studio">Avatars 3D</a><a href="#security">Sécurité</a><a href="#owner">Propriétaire</a></nav>
+<section class="hero"><div class="eyebrow">MOBILITÉ CONNECTÉE · FRANCE ET INTERNATIONAL</div><h1>Ton monde en mouvement.<br><span>NYX GO.</span></h1><p>Prépare tes trajets, explore les réseaux de transport et échange avec NYX AI. Les fonctions sont identifiées honnêtement : disponibles localement, connectées au serveur, ou encore à intégrer.</p><div class="hero-actions"><a href="#transports"><button>Explorer les transports</button></a><a href="#nyx"><button class="secondary">Parler à NYX AI</button></a></div></section>
+
+<div class="section-title" id="transports"><h2>01 · Centre des transports</h2><small>Bus · métro · tram · train · bateau</small></div>
 <section class="grid">
-<article class="card"><div class="ico">🚌</div><h3>Bus & autocars</h3><p>Lignes, arrêts, horaires et informations réseau.</p><span class="state">Connexion opérateur à venir</span></article>
-<article class="card"><div class="ico">🚇</div><h3>Métro & tramway</h3><p>Stations, correspondances et perturbations.</p><span class="state">Connexion opérateur à venir</span></article>
-<article class="card"><div class="ico">🚆</div><h3>Train</h3><p>Gares, départs, arrivées et itinéraires.</p><span class="state">Sources officielles à relier</span></article>
-<article class="card"><div class="ico">⛴️</div><h3>Bateau</h3><p>Liaisons fluviales et maritimes.</p><span class="state">Sources officielles à relier</span></article>
+<article class="card"><div class="ico">🚌</div><h3>Bus & autocars</h3><p>Lignes, arrêts, horaires théoriques, temps d'attente et suivi des véhicules.</p><span class="state">Flux opérateurs à connecter</span></article>
+<article class="card"><div class="ico">🚇</div><h3>Métro & tramway</h3><p>Stations, correspondances, accessibilité et perturbations.</p><span class="state">Flux opérateurs à connecter</span></article>
+<article class="card"><div class="ico">🚆</div><h3>Trains & TER</h3><p>Gares, départs, arrivées, retards et correspondances.</p><span class="state">Sources officielles à relier</span></article>
+<article class="card"><div class="ico">⛴️</div><h3>Bateaux & ferries</h3><p>Réseaux fluviaux, maritimes et liaisons passagers.</p><span class="state">Sources officielles à relier</span></article>
+<article class="card"><div class="ico">🧭</div><h3>Itinéraires multimodaux</h3><p>Départ, arrivée, étapes et comparaison des modes de transport.</p><span class="state">Carte externe disponible</span></article>
+<article class="card"><div class="ico">♿</div><h3>Accessibilité</h3><p>Informations d'accès, équipements et mobilité adaptée.</p><span class="state">Données locales à connecter</span></article>
 </section>
-<div class="section-title"><h2>Outils Ghost Bus</h2><small>Suivi & signalements</small></div>
+<section class="panel" id="route"><div class="eyebrow">PLANIFICATEUR</div><h2>Préparer un trajet</h2><div class="split"><div class="field"><label for="from">Départ</label><input id="from" autocomplete="street-address" placeholder="Adresse, arrêt ou ville"></div><div class="field"><label for="to">Destination</label><input id="to" placeholder="Où veux-tu aller ?"></div></div><div class="row"><button id="map">Ouvrir l'itinéraire</button><button class="secondary" id="gps">Utiliser ma position</button></div><p id="route-status" class="notice">La position est demandée uniquement après ton action. Les horaires opérateurs en direct restent à connecter.</p></section>
+
+<div class="section-title" id="ghost"><h2>02 · GHOST BUS Intelligence</h2><small>Détection d'anomalies</small></div>
 <section class="grid">
-<article class="card"><div class="ico">👻</div><h3>Détection GHOST</h3><p>Repérer les annonces de véhicules qui disparaissent ou n'arrivent pas, en comparant les observations horodatées.</p><span class="state">Mode démonstration · flux à connecter</span></article>
-<article class="card"><div class="ico">🗺️</div><h3>Carte & GPS</h3><p>Préparer un déplacement et ouvrir une carte externe. La position n'est demandée qu'à ta demande.</p><span class="state">Carte externe disponible</span></article>
-<article class="card"><div class="ico">🔔</div><h3>Alertes & perturbations</h3><p>Travaux, retards, suppressions et alertes de ligne.</p><span class="state">Flux réseau à connecter</span></article>
-<article class="card"><div class="ico">🗂️</div><h3>Signalements & archives</h3><p>Préparer un signalement de retard ou d'un bus fantôme.</p><span class="state">Stockage serveur à connecter</span></article>
+<article class="card"><div class="ico">👻</div><h3>Détection GHOST</h3><p>Comparer plusieurs observations horodatées pour repérer les véhicules annoncés mais non observés.</p><span class="state">Analyse sur signalements locaux</span></article>
+<article class="card"><div class="ico">📍</div><h3>Écart GPS / horaires</h3><p>Comparer horaires prévus, positions observées et annonces du réseau.</p><span class="state">Télémétrie opérateur à connecter</span></article>
+<article class="card"><div class="ico">🚧</div><h3>Retards & perturbations</h3><p>Travaux, déviations, suppressions et incidents de ligne.</p><span class="state">Flux officiels à connecter</span></article>
+<article class="card"><div class="ico">🗃️</div><h3>Signalements & archives</h3><p>Créer un signalement horodaté et conserver une archive locale exportable.</p><span class="state ready">Archive locale disponible</span></article>
 </section>
-<section class="panel"><div class="eyebrow">ITINÉRAIRE</div><h2>Préparer un trajet</h2><label for="from">Départ</label><input id="from" placeholder="Adresse, arrêt ou ville"><label for="to">Destination</label><input id="to" placeholder="Où veux-tu aller ?"><div class="row"><button id="map">Ouvrir l'itinéraire</button><button class="secondary" id="gps">Ma position</button></div><p id="route-status" class="notice">Aucune position n'est demandée. Les horaires opérateurs en direct ne sont pas encore connectés.</p></section>
-<section class="panel"><div class="eyebrow">NYX · ASSISTANTE</div><h2>Parler avec NYX</h2><div class="chat" id="chat"><b>NYX :</b> Bonjour ! Je peux t'aider à préparer un trajet ou à comprendre les fonctions Ghost Bus. Les réponses transport en direct nécessitent encore les flux officiels.</div><textarea id="message" rows="2" placeholder="Écris à NYX…"></textarea><div class="row"><button id="send">Envoyer</button><button class="secondary" id="speak">🔊 Lire la réponse</button></div><div class="quick"><button data-q="Comment signaler un bus fantôme ?">Bus fantôme</button><button data-q="Comment préparer un itinéraire ?">Itinéraire</button><button data-q="Quels transports sont prévus ?">Réseaux</button></div></section>
-<div class="notice">Version initiale autonome : cette application est bien séparée de SB13. Les positions GPS des véhicules, horaires temps réel, comptes, archives synchronisées et moteur IA distant restent à connecter et à tester.</div>
-<footer>Ghost Bus NYX AI · Application de mobilité indépendante · Version de démonstration</footer>
-<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie Ghost Bus NYX AI</h2><p style="color:var(--muted);font-size:13px">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none;max-width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid #553039;margin:8px 0"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
+<section class="panel"><div class="eyebrow">SIGNALEMENT VOYAGEUR</div><h2>Déclarer une anomalie</h2><div class="split"><div class="field"><label for="line">Ligne</label><input id="line" placeholder="Ex. C25, T1, TER"></div><div class="field"><label for="vehicle">Véhicule (facultatif)</label><input id="vehicle" placeholder="Numéro du véhicule"></div><div class="field"><label for="stop">Arrêt ou lieu</label><input id="stop" placeholder="Nom de l'arrêt"></div><div class="field"><label for="reason">Type d'anomalie</label><select id="reason"><option value="GHOST">Bus annoncé mais non observé (GHOST)</option><option value="RETARD">Retard</option><option value="SUPPRESSION">Course supprimée</option><option value="INFO">Information incorrecte</option></select></div></div><label for="details">Détails et heure constatée</label><textarea id="details" rows="3" placeholder="Décris ce que tu as constaté…"></textarea><div class="row"><button id="report">Enregistrer le signalement sur cet appareil</button></div><p id="report-status" class="notice">Les signalements sont conservés localement sur cet appareil, pas transmis à un opérateur.</p></section>
+
+<div class="section-title" id="nyx"><h2>03 · NYX AI</h2><small>Assistante centrale</small></div>
+<section class="panel"><div class="eyebrow">NYX AI · CONVERSATION</div><h2>Parler avec NYX</h2><div class="chat" id="chat"><b>NYX :</b> Bonjour ! Je peux t'aider à utiliser NYX GO et préparer un trajet. Pour les réponses en temps réel, les sources transport doivent être connectées.</div><textarea id="message" rows="2" placeholder="Écris à NYX…"></textarea><div class="row"><button id="send">Envoyer</button><button id="speak" class="secondary">🔊 Lire la réponse</button></div><div class="quick"><button data-q="Comment signaler un bus fantôme ?">Bus fantôme</button><button data-q="Comment préparer un itinéraire ?">Itinéraire</button><button data-q="Quels transports sont prévus ?">Réseaux</button></div><p class="notice">NYX AI utilise le moteur distant existant et nécessite une session authentifiée. Si la connexion ou le fournisseur IA manque, l'application l'indique au lieu de simuler une réponse.</p></section>
+
+<div class="section-title" id="research"><h2>04 · Recherche & vérification</h2><small>NYX DEEP SEARCH · SEARCH INFINITY</small></div>
+<section class="grid"><article class="card"><div class="ico">🔎</div><h3>NYX DEEP SEARCH</h3><p>Prévu pour rechercher dans plusieurs sources, privilégier les sources officielles et comparer les informations.</p><span class="state">Moteur multi-sources à intégrer</span></article><article class="card"><div class="ico">♾️</div><h3>NYX SEARCH INFINITY</h3><p>Recherche approfondie, recoupement, historique des recherches et liens de référence.</p><span class="state">À intégrer et tester</span></article><article class="card"><div class="ico">✓</div><h3>Vérification des informations</h3><p>Statuts prévus : VERIFIED, FALSE ou PENDING, avec preuve et date de vérification.</p><span class="state">Workflow à connecter</span></article></section>
+
+<div class="section-title" id="geo"><h2>05 · NYX GEO INTELLIGENCE</h2><small>Cartographie & données géographiques</small></div>
+<section class="grid"><article class="card"><div class="ico">🌍</div><h3>Carte mondiale</h3><p>Exploration cartographique et repérage des lieux utiles aux déplacements.</p><span class="state">Carte externe disponible</span></article><article class="card"><div class="ico">🛰️</div><h3>Imagerie & données publiques</h3><p>Prévu : données géographiques ouvertes, imagerie publique et comparaison temporelle lorsque les sources le permettent.</p><span class="state">Sources à intégrer</span></article><article class="card"><div class="ico">📌</div><h3>Recherche de lieux</h3><p>Arrêts, gares, équipements et points d'intérêt autour d'un trajet.</p><span class="state">Géocodage à connecter</span></article></section>
+
+<div class="section-title" id="security"><h2>06 · GRAPHENE SHIELD INFINITY</h2><small>Sécurité réelle, contrôles vérifiables</small></div>
+<section class="panel"><p class="muted">Les rubriques ci-dessous structurent le programme de sécurité. Elles ne prétendent pas qu'une protection système ou une surveillance du téléphone est déjà active.</p><div class="module-list">
+<div class="module"><strong>01 · NYX DEVICE SHIELD</strong><span>État de l'appareil, permissions et intégrité côté application.</span><i class="state">Contrôles à implémenter</i></div>
+<div class="module"><strong>02 · NYX IDENTITY & ACCOUNT SHIELD</strong><span>Authentification, sessions, rôles et récupération de compte.</span><i class="state">Authentification serveur partielle</i></div>
+<div class="module"><strong>03 · NYX CYBER THREAT SHIELD</strong><span>Analyse des menaces et journalisation des événements.</span><i class="state">À implémenter</i></div>
+<div class="module"><strong>04 · NYX NETWORK & WEB SHIELD</strong><span>HTTPS, contrôle des origines, validation des entrées et limitation de débit.</span><i class="state">Contrôles serveur présents · audit requis</i></div>
+<div class="module"><strong>05 · NYX DATA & PRIVACY SHIELD</strong><span>Minimisation, export, conservation et suppression des données.</span><i class="state">Archives locales exportables</i></div>
+<div class="module"><strong>06 · NYX MESSAGE & SOCIAL SHIELD</strong><span>Protection anti-abus et sécurité des échanges.</span><i class="state">À implémenter</i></div>
+<div class="module"><strong>07 · NYX GPS & LOCATION SHIELD</strong><span>Consentement, permissions et contrôle de la localisation.</span><i class="state">Demande GPS à l'action</i></div>
+<div class="module"><strong>08 · NYX CAMERA & MEDIA SHIELD</strong><span>Accès caméra et médias uniquement avec consentement.</span><i class="state">Selfie local facultatif</i></div>
+<div class="module"><strong>09 · NYX ALERT & INCIDENT SHIELD</strong><span>Alertes de sécurité, historique et réponse aux incidents.</span><i class="state">À implémenter</i></div>
+<div class="module"><strong>10 · NYX AUDIT & COMPLIANCE SHIELD</strong><span>Contrôles, dépendances, tests et traçabilité.</span><i class="state">Vérifications CI à maintenir</i></div>
+</div><div class="notice">NYX BUNKER MODE et les alertes propriétaire ne seront annoncés comme actifs qu'après développement, tests sur Android et validation des limites de la plateforme.</div></section>
+
+<div class="section-title" id="owner"><h2>07 · Espace propriétaire</h2><small>Administration protégée</small></div>
+<section class="panel owner"><div class="eyebrow">OWNER CONTROL CENTER</div><h2>Espace privé du propriétaire</h2><p class="muted">L'interface prépare l'emplacement du centre propriétaire. Les droits administrateur doivent être accordés et vérifiés exclusivement par le serveur avec une identité authentifiée. Aucun bouton local ne peut s'attribuer ces privilèges.</p><div class="notice">État : accès propriétaire sécurisé à finaliser côté serveur. Aucun panneau d'administration n'est exposé publiquement ici.</div></section>
+
+
+<div class="section-title" id="stories"><h2>04 · NYX STORIES INFINITY</h2><small>Caméra créative · ALL · EXTREME</small></div>
+<section class="panel" aria-labelledby="stories-title">
+  <div class="eyebrow">NYX CAMERA STUDIO · 2D / 3D / 4D</div>
+  <h2 id="stories-title">Ta caméra. Ton univers. Sans limites créatives.</h2>
+  <p>Un studio photo et vidéo avec caméra en direct, filtres visuels, transformations et effets à développer. La caméra ne s'active qu'après ton clic.</p>
+  <div class="stories-stage">
+    <div class="stories-video-wrap">
+      <video id="stories-video" autoplay playsinline muted aria-label="Aperçu caméra NYX STORIES"></video>
+      <div id="stories-placeholder">📸<br>Active la caméra pour commencer ta création NYX STORIES.</div>
+    </div>
+    <div class="stories-controls">
+      <button id="stories-start">Activer la caméra</button>
+      <button id="stories-stop" class="secondary" disabled>Arrêter</button>
+      <select id="stories-filter" aria-label="Choisir un filtre visuel" disabled>
+        <option value="none">Filtre : naturel</option>
+        <option value="neon">Néon extrême</option>
+        <option value="mono">Noir & argent</option>
+        <option value="dream">Rêve lumineux</option>
+        <option value="heat">Énergie chromatique</option>
+        <option value="vivid">Couleurs explosives</option>
+        <option value="mirror">Miroir</option>
+      </select>
+      <button id="stories-capture" class="secondary" disabled>Capturer une photo</button>
+    </div>
+    <canvas id="stories-canvas"></canvas>
+    <p id="stories-status" class="notice" role="status">En attente de ton autorisation caméra. Les filtres disponibles ici sont des effets visuels simples, pas encore des masques 3D avec suivi du visage.</p>
+  </div>
+
+  <section class="nyx-photo-lab" id="nyx-photo-magic" aria-labelledby="nyx-photo-title">
+    <div class="eyebrow">NYX AI · PHOTO MAGIC INFINITY</div>
+    <h2 id="nyx-photo-title">Ton atelier photo créatif</h2>
+    <p>Ajoute une photo depuis ton téléphone. NYX te propose des créations et prépare un brief personnalisé. L'aperçu reste local sur cet appareil.</p>
+    <label for="nyx-photo-file">Choisir une photo</label>
+    <input id="nyx-photo-file" type="file" accept="image/*" capture="user">
+    <img id="nyx-photo-preview" alt="Aperçu local de la photo choisie">
+    <div class="row">
+      <button id="nyx-photo-ideas" class="secondary" type="button">✨ Me proposer 10 transformations</button>
+      <button id="nyx-photo-clear" class="secondary" type="button">Retirer la photo</button>
+    </div>
+    <h3>Choisis ce que NYX doit préparer</h3>
+    <div class="nyx-photo-grid" id="nyx-photo-options">
+      <label class="nyx-photo-idea"><input type="checkbox" value="Affiche de cinéma avec mon visage"><span><strong>🎬 Affiche de cinéma</strong><small>Une affiche hollywoodienne avec mon visage.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Vidéo où mon double marche et danse"><span><strong>💃 Marche et danse</strong><small>Une vidéo animée avec mouvements du corps.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Portrait animé qui parle"><span><strong>🗣️ Portrait parlant</strong><small>Animation du visage et synchronisation des lèvres.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Séance photo de mode professionnelle"><span><strong>📸 Mode professionnelle</strong><small>Série de portraits et looks éditoriaux.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Décor de Paris futuriste"><span><strong>🌆 Paris futuriste</strong><small>Me placer dans une scène futuriste à Paris.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Double numérique humain réaliste en 3D"><span><strong>🧬 Double humain 3D</strong><small>Préparer mon double numérique photoréaliste.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Transformation en personnage de film hollywoodien"><span><strong>⭐ Personnage hollywoodien</strong><small>Me transformer en héros ou héroïne de film.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Portrait fantasy cinématographique"><span><strong>🪄 Univers fantastique</strong><small>Créer un portrait dans un monde imaginaire.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Couverture de magazine de luxe"><span><strong>💎 Couverture magazine</strong><small>Un portrait de couverture haut de gamme.</small></span></label>
+      <label class="nyx-photo-idea"><input type="checkbox" value="Transformation en personnage de science-fiction"><span><strong>🚀 Science-fiction</strong><small>Un look futuriste et un décor spectaculaire.</small></span></label>
+    </div>
+    <div class="row"><button id="nyx-photo-plan" type="button">Demander à NYX de préparer ma création</button></div>
+    <div class="chat" id="nyx-photo-result" role="status">NYX attend ta photo et tes idées. Tu peux choisir plusieurs créations.</div>
+    <div class="notice">État technique : cette étape ajoute le choix de photo local, les 10 propositions et la préparation du brief par NYX AI via le moteur existant. La photo n'est pas envoyée au serveur dans cette version. La génération réelle d'images, de vidéos, de voix et de modèles 3D nécessite encore des moteurs dédiés, leur connexion et des tests. Pour un double ou une voix réaliste, l'utilisateur doit avoir les droits et donner son consentement.</div>
+  </section>
+
+  <section class="character-studio" id="stories-character-studio" aria-labelledby="character-studio-title">
+    <div class="eyebrow">MODULE 01 · INFINITY AVATARS</div>
+    <h2 id="character-studio-title">3D Character Studio</h2>
+    <p>Crée la fiche de ton personnage, personnalise son apparence et conserve tes créations sur cet appareil. L'aperçu actuel est une prévisualisation 2D stylisée ; le véritable rendu 3D, le scan facial et la capture de mouvements seront intégrés avec un moteur 3D dédié.</p>
+    <div class="character-layout">
+      <div class="character-preview" aria-label="Aperçu stylisé du personnage">
+        <div class="avatar-demo" id="nyx-avatar-demo">
+          <div class="avatar-hair"></div><div class="avatar-face"><i class="avatar-eye left"></i><i class="avatar-eye right"></i><i class="avatar-nose"></i><i class="avatar-mouth"></i></div>
+          <div class="avatar-neck"></div><div class="avatar-shoulder left"></div><div class="avatar-shoulder right"></div><div class="avatar-body"></div>
+        </div>
+        <div class="character-preview-label" id="character-preview-label">APERÇU STYLISÉ · PAS ENCORE UN RENDU 3D</div>
+      </div>
+      <div>
+        <div class="character-form-grid">
+          <div><label for="character-name">Nom du personnage</label><input id="character-name" maxlength="32" placeholder="Mon personnage"></div>
+          <div><label for="character-style">Univers</label><select id="character-style"><option>Humain réaliste</option><option>Science-fiction</option><option>Fantastique</option><option>Héros original</option><option>Animation stylisée</option></select></div>
+          <div><label for="character-hair">Cheveux</label><select id="character-hair"><option value="#30201d">Brun</option><option value="#171717">Noir</option><option value="#b58a45">Blond</option><option value="#8c3d35">Auburn</option><option value="#777b83">Argent</option></select></div>
+          <div><label for="character-skin">Teint de rendu</label><select id="character-skin"><option value="#d9a17f">Clair</option><option value="#bd805e">Médium</option><option value="#8b583f">Foncé</option><option value="#e7bd9e">Très clair</option></select></div>
+          <div><label for="character-eyes">Yeux</label><select id="character-eyes"><option value="#5b8caa">Bleus</option><option value="#668b54">Verts</option><option value="#754c32">Marron</option><option value="#858b91">Gris</option></select></div>
+          <div><label for="character-outfit">Tenue</label><select id="character-outfit"><option value="#252b36">Cinéma noir</option><option value="#7b202b">Rouge héroïque</option><option value="#343b48">Futuriste</option><option value="#62513b">Aventure</option></select></div>
+          <div><label for="character-voice">Voix prévue</label><select id="character-voice"><option>À choisir</option><option>Grave</option><option>Médium</option><option>Aiguë</option></select></div>
+          <div><label for="character-expression">Expression prévue</label><select id="character-expression"><option>Neutre</option><option>Sourire</option><option>Déterminé</option><option>Surpris</option></select></div>
+        </div>
+        <div class="character-actions"><button id="character-save">Enregistrer le personnage</button><button id="character-export" class="secondary">Exporter sa fiche JSON</button></div>
+        <p id="character-status" class="notice" role="status">Les fiches restent dans le stockage local de cet appareil. Aucune photo ni donnée biométrique n'est demandée par ce prototype.</p>
+      </div>
+    </div>
+    <h3>Mes personnages enregistrés</h3><div id="character-saved-list" class="character-saved"><p class="muted">Aucun personnage enregistré pour le moment.</p></div>
+    <div class="notice"><strong>Étape technique :</strong> ce premier incrément ajoute un créateur de fiches fonctionnel. Pour obtenir de vrais avatars 3D articulés, expressions faciales, lip-sync et motion capture, il faudra intégrer et tester un moteur 3D compatible Android/WebView et ses ressources.</div>
+  </section>
+
+  <section class="nyx-twin-panel" id="nyx-real-human-twin" aria-labelledby="nyx-twin-title">
+    <div class="eyebrow">NYX STORIES · REAL HUMAN TWIN INFINITY</div>
+    <h2 id="nyx-twin-title">Une photo → ton double numérique 3D</h2>
+    <p>Objectif : créer à partir d'une photo un personnage humain qui te ressemble, puis lui donner un corps articulé, des mouvements et une voix.</p>
+    <h3>Ses mouvements</h3>
+    <div class="nyx-twin-grid" id="nyx-twin-motions">
+      <label class="nyx-twin-option"><input type="checkbox" value="Marcher"><span><strong>🚶 Marcher</strong><small>Marche naturelle, plusieurs directions.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Courir"><span><strong>🏃 Courir</strong><small>Course et déplacements dynamiques.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Danser"><span><strong>💃 Danser</strong><small>Styles et chorégraphies variés.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="S'asseoir et se lever"><span><strong>🪑 S'asseoir / se lever</strong><small>Transitions et postures naturelles.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Gesticuler et faire des gestes"><span><strong>🙋 Gesticuler</strong><small>Mains, bras et langage corporel.</small></span></label>
+      <label class="nyx-twin-option"><input type="checkbox" value="Tourner sur soi-même à 360 degrés"><span><strong>🔄 Tourner à 360°</strong><small>Rotation du personnage en pied.</small></span></label>
+    </div>
+    <h3>Sa voix et sa parole</h3>
+    <label for="nyx-twin-voice">Choisir une voix</label>
+    <select id="nyx-twin-voice">
+      <option value="Voix synthétique au choix">Voix synthétique au choix</option>
+      <option value="Voix féminine">Voix féminine</option>
+      <option value="Voix masculine">Voix masculine</option>
+      <option value="Voix personnelle enregistrée par l'utilisateur">Ma voix personnelle (enregistrement avec consentement)</option>
+    </select>
+    <div class="nyx-twin-grid">
+      <label class="nyx-twin-option"><input id="nyx-twin-voice-consent" type="checkbox"><span><strong>J'autorise l'enregistrement de ma propre voix</strong><small>L'enregistrement est conservé uniquement dans cette page pour l'aperçu. Il n'est pas envoyé au serveur ni cloné dans cette version.</small></span></label>
+    </div>
+    <div class="row">
+      <button id="nyx-twin-record" type="button" class="secondary">🎙️ Enregistrer ma voix</button>
+      <button id="nyx-twin-stop" type="button" class="secondary" disabled>Arrêter l'enregistrement</button>
+    </div>
+    <audio id="nyx-twin-audio" controls hidden></audio>
+    <p id="nyx-twin-status" class="notice" role="status">Aucun enregistrement effectué.</p>
+    <button id="nyx-twin-brief" type="button">Demander à NYX de préparer mon double numérique</button>
+    <p class="notice"><strong>Important :</strong> une photo simple permet de générer une première apparence, mais NYX doit estimer les parties cachées du corps. Le visage peut être très ressemblant sans garantir une copie parfaite. La reconstruction humaine 3D, les mouvements, la synchronisation labiale et la voix générée nécessitent des moteurs spécialisés qui restent à intégrer et à tester. Utilise uniquement ta photo et ta voix, ou celles d'une personne qui a donné son accord.</p>
+  </section>
+
+  <h3>Les 15 univers créatifs — ALL / EXTREME</h3>
+  <div class="stories-effects">
+    <div class="stories-effect"><strong>01 · FACE MAGIC</strong><span>Remodelage et transformation du visage — AR à intégrer.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>02 · ANIMAL 3D</strong><span>Oreilles, museaux et personnages animés.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>03 · BEAUTY AI</strong><span>Maquillage, coiffures et looks virtuels.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>04 · CRAZY FACE</strong><span>Déformations amusantes et expressions exagérées.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>05 · CYBER 3D</strong><span>Masques futuristes, armures et hologrammes.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>06 · MAGIC FX</strong><span>Feu, glace, foudre, magie et particules.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>07 · NATURE FX</strong><span>Fleurs, papillons, étoiles et environnements vivants.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>08 · CARTOON 3D</strong><span>Avatar animé et métamorphose en personnage.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>09 · CLONE FX</strong><span>Clones visuels et scènes multiples.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>10 · WINGS 3D</strong><span>Ailes, halos et accessoires qui suivent le sujet.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>11 · ACCESSOIRES 3D</strong><span>Lunettes, bijoux, chapeaux et objets virtuels.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>12 · WORLD FX</strong><span>Décors immersifs et changements d'environnement.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>13 · MOTION FX</strong><span>Traînées lumineuses et effets liés aux mouvements.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>14 · GLITCH FX</strong><span>Distorsions numériques et trucages extrêmes.</span><i class="state">À développer</i></div>
+    <div class="stories-effect"><strong>15 · TRANSFORMATION 4D</strong><span>Scènes animées réactives aux mouvements du corps.</span><i class="state">À développer</i></div>
+  </div>
+  <div class="notice"><strong>État honnête :</strong> l'aperçu caméra, les filtres visuels simples et la capture photo sont intégrés dans cette première étape. Les effets de visage/corps en 3D, le tracking facial, les masques AR et les animations avancées nécessitent encore un moteur graphique et des tests de performance sur Android. « 4D » désigne ici des effets animés réactifs, pas une dimension physique.</div>
+</section>
+\n<section class="panel" id="selfie-panel"><div class="eyebrow">PHOTO · IDENTITÉ VISUELLE</div><h2>Selfie facultatif</h2><p class="muted">Prends une photo avec la caméra avant, vérifie le résultat, puis enregistre-la sur ton téléphone.</p><input id="selfie-file" type="file" accept="image/*" capture="user" aria-label="Prendre un selfie avec la caméra avant"><img id="selfie-preview" alt="Aperçu de ton selfie" hidden style="display:none"><div class="row"><button id="selfie-save" class="secondary" disabled>Enregistrer la photo</button><button id="selfie-reset" class="secondary" disabled>Refaire le selfie</button></div><p id="selfie-status" class="notice">La photo reste sur ton appareil tant que tu ne choisis pas de la partager.</p></section>
+<div class="notice">NYX GO utilise l'application et le backend existants. Les fonctions en attente nécessitent des sources officielles, des intégrations serveur ou des tests supplémentaires avant d'être annoncées comme opérationnelles.</div>
+<footer>NYX GO · Assistante intégrée NYX AI · Mobilité intelligente</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 $("map").addEventListener("click",()=>{const a=$("from").value.trim(),b=$("to").value.trim();if(!a||!b){$("route-status").textContent="Indique un départ et une destination pour continuer.";return;}location.href="https://www.google.com/maps/dir/"+encodeURIComponent(a)+"/"+encodeURIComponent(b);});
-$("gps").addEventListener("click",()=>{if(!navigator.geolocation){$("route-status").textContent="La géolocalisation n'est pas disponible dans cette version.";return;}navigator.geolocation.getCurrentPosition(p=>{$("from").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);$("route-status").textContent="Position obtenue sur demande. Choisis ensuite ta destination.";},()=>{$("route-status").textContent="Position non disponible ou autorisation refusée.";});});
-const nyxHistory=[];
-const escapeChat=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function send(q){
- const text=q||$("message").value.trim();if(!text)return;
- $("message").value="";$("send").disabled=true;
- $("chat").textContent="NYX réfléchit…";
- try{
-  const result=await window.GhostBusNYX.askNYX(text,nyxHistory);
-  const reply=result.text||"Je n’ai pas reçu de réponse exploitable.";
-  nyxHistory.push({role:"user",content:text},{role:"assistant",content:reply});
-  while(nyxHistory.length>10)nyxHistory.splice(0,2);
-  $("chat").innerHTML="<b>TOI :</b> "+escapeChat(text)+"<br><b>NYX :</b> "+escapeChat(reply);
-  window.nyxReply=reply;
- }catch(error){
-  $("chat").textContent="NYX : "+(error.message||"Le moteur distant est momentanément indisponible.");
- }
- finally{$("send").disabled=false;}
-}
-$("send").addEventListener("click",()=>send());
-$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
-document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.q)));
-$("speak").addEventListener("click",()=>{if(!window.speechSynthesis){$("route-status").textContent="Lecture vocale indisponible sur cet appareil.";return;}const u=new SpeechSynthesisUtterance(window.nyxReply||"Bonjour, je suis NYX.");u.lang="fr-FR";speechSynthesis.cancel();speechSynthesis.speak(u);});
-const selfieInput=$("selfie-file"), selfiePreview=$("selfie-preview"), selfieSave=$("selfie-save"), selfieReset=$("selfie-reset"), selfieStatus=$("selfie-status");let selfieUrl=null;selfieInput.addEventListener("change",()=>{const file=selfieInput.files&&selfieInput.files[0];if(!file)return;if(!file.type.startsWith("image/")){selfieStatus.textContent="Choisis un fichier image.";return;}if(selfieUrl)URL.revokeObjectURL(selfieUrl);selfieUrl=URL.createObjectURL(file);selfiePreview.src=selfieUrl;selfiePreview.hidden=false;selfiePreview.style.display="block";selfieSave.disabled=false;selfieReset.disabled=false;selfieStatus.textContent="Aperçu prêt. Vérifie la photo avant de l'enregistrer.";});selfieSave.addEventListener("click",()=>{const file=selfieInput.files&&selfieInput.files[0];if(!file||!selfieUrl)return;const a=document.createElement("a");a.href=selfieUrl;a.download="ghost-bus-nyx-ai-selfie."+((file.type.split("/")[1]||"jpg").replace("jpeg","jpg"));document.body.appendChild(a);a.click();a.remove();selfieStatus.textContent="Téléchargement de ton selfie lancé.";});selfieReset.addEventListener("click",()=>{selfieInput.value="";selfiePreview.removeAttribute("src");selfiePreview.hidden=true;selfiePreview.style.display="none";selfieSave.disabled=true;selfieReset.disabled=true;if(selfieUrl)URL.revokeObjectURL(selfieUrl);selfieUrl=null;selfieStatus.textContent="Prêt pour un nouveau selfie.";});</script><script src="nyx-core.js"></script><script src="world-music.js"></script>
+$("gps").addEventListener("click",()=>{if(!navigator.geolocation){$("route-status").textContent="La géolocalisation n'est pas disponible.";return;}navigator.geolocation.getCurrentPosition(p=>{$("from").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);$("route-status").textContent="Position obtenue sur demande. Choisis ensuite ta destination.";},()=>$("route-status").textContent="Position non disponible ou autorisation refusée.");});
+const history=[];
+const safe=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function send(q){const text=q||$("message").value.trim();if(!text)return;$("message").value="";$("send").disabled=true;$("chat").textContent="NYX vérifie la connexion…";try{const result=await window.GhostBusNYX.askNYX(text,history);const reply=result.text||"Je n'ai pas reçu de réponse exploitable.";history.push({role:"user",content:text},{role:"assistant",content:reply});while(history.length>10)history.splice(0,2);$("chat").innerHTML="<b>TOI :</b> "+safe(text)+"<br><b>NYX :</b> "+safe(reply);window.nyxReply=reply;}catch(error){$("chat").textContent="NYX : "+(error.message||"Le moteur distant est momentanément indisponible.");}finally{$("send").disabled=false;}}
+$("send").addEventListener("click",()=>send());$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.q)));
+$("speak").addEventListener("click",()=>{if(!window.speechSynthesis){$("route-status").textContent="Lecture vocale indisponible.";return;}const u=new SpeechSynthesisUtterance(window.nyxReply||"Bonjour, je suis NYX.");u.lang="fr-FR";speechSynthesis.cancel();speechSynthesis.speak(u);});
+$("report").addEventListener("click",()=>{const item={type:$("reason").value,line:$("line").value.trim(),vehicle:$("vehicle").value.trim(),stop:$("stop").value.trim(),details:$("details").value.trim(),source:"user-local-report"};if(!item.line||!item.stop||!item.details){$("report-status").textContent="Complète au minimum la ligne, l'arrêt et les détails.";return;}try{window.GhostBusNYX.archive.add(item);$("report-status").textContent="Signalement enregistré localement sur cet appareil. Il n'a pas été envoyé à l'opérateur.";$("details").value="";}catch(e){$("report-status").textContent="Impossible d'enregistrer le signalement dans le stockage local.";}});
+const selfieInput=$("selfie-file"),preview=$("selfie-preview"),save=$("selfie-save"),reset=$("selfie-reset"),status=$("selfie-status");let selfieUrl=null;
+selfieInput.addEventListener("change",()=>{const file=selfieInput.files&&selfieInput.files[0];if(!file)return;if(!file.type.startsWith("image/")){status.textContent="Choisis un fichier image.";return;}if(selfieUrl)URL.revokeObjectURL(selfieUrl);selfieUrl=URL.createObjectURL(file);preview.src=selfieUrl;preview.hidden=false;preview.style.display="block";save.disabled=false;reset.disabled=false;status.textContent="Aperçu prêt. Vérifie la photo avant de l'enregistrer.";});
+save.addEventListener("click",()=>{const file=selfieInput.files&&selfieInput.files[0];if(!file||!selfieUrl)return;const a=document.createElement("a");a.href=selfieUrl;a.download="nyx-go-selfie."+(file.type.split("/")[1]||"jpg").replace("jpeg","jpg");document.body.appendChild(a);a.click();a.remove();status.textContent="Téléchargement de ton selfie lancé.";});
+reset.addEventListener("click",()=>{selfieInput.value="";preview.removeAttribute("src");preview.hidden=true;preview.style.display="none";save.disabled=true;reset.disabled=true;if(selfieUrl)URL.revokeObjectURL(selfieUrl);selfieUrl=null;status.textContent="Prêt pour un nouveau selfie.";});
+
+const storiesVideo=document.getElementById("stories-video");
+const storiesPlaceholder=document.getElementById("stories-placeholder");
+const storiesStart=document.getElementById("stories-start");
+const storiesStop=document.getElementById("stories-stop");
+const storiesFilter=document.getElementById("stories-filter");
+const storiesCapture=document.getElementById("stories-capture");
+const storiesCanvas=document.getElementById("stories-canvas");
+const storiesStatus=document.getElementById("stories-status");
+let storiesStream=null;
+const storiesFilters={none:"none",neon:"saturate(1.8) contrast(1.2) hue-rotate(300deg)",mono:"grayscale(1) contrast(1.15)",dream:"saturate(1.35) brightness(1.12)",heat:"hue-rotate(145deg) saturate(1.8)",vivid:"saturate(2.2) contrast(1.15)",mirror:"none"};
+storiesStart.addEventListener("click",async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){storiesStatus.textContent="Caméra indisponible dans ce navigateur ou contexte. Essaie depuis l'application Android autorisée.";return;}
+  storiesStart.disabled=true;
+  try{
+    storiesStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    storiesVideo.srcObject=storiesStream;
+    storiesVideo.style.display="block";
+    storiesPlaceholder.style.display="none";
+    storiesFilter.disabled=false;storiesCapture.disabled=false;storiesStop.disabled=false;
+    storiesStatus.textContent="Caméra active. Choisis un filtre et capture ta photo. Aucun enregistrement n'est envoyé automatiquement.";
+    storiesVideo.play();
+  }catch(error){
+    storiesStatus.textContent="Autorisation caméra refusée ou caméra indisponible : "+(error.message||"vérifie les permissions.");
+  }finally{storiesStart.disabled=false;}
+});
+storiesStop.addEventListener("click",()=>{
+  if(storiesStream)storiesStream.getTracks().forEach(track=>track.stop());
+  storiesStream=null;storiesVideo.srcObject=null;storiesVideo.style.display="none";
+  storiesPlaceholder.style.display="block";storiesFilter.disabled=true;storiesCapture.disabled=true;storiesStop.disabled=true;
+  storiesStatus.textContent="Caméra arrêtée.";
+});
+storiesFilter.addEventListener("change",()=>{
+  const key=storiesFilter.value;
+  storiesVideo.style.filter=storiesFilters[key]||"none";
+  storiesVideo.style.transform=key==="mirror"?"scaleX(-1)":"none";
+});
+storiesCapture.addEventListener("click",()=>{
+  if(!storiesVideo.videoWidth){storiesStatus.textContent="Attends que l'image caméra soit disponible.";return;}
+  const w=storiesVideo.videoWidth,h=storiesVideo.videoHeight;
+  storiesCanvas.width=w;storiesCanvas.height=h;
+  const ctx=storiesCanvas.getContext("2d");
+  ctx.save();
+  if(storiesFilter.value==="mirror"){ctx.translate(w,0);ctx.scale(-1,1);}
+  ctx.filter=storiesFilters[storiesFilter.value]||"none";
+  ctx.drawImage(storiesVideo,0,0,w,h);
+  ctx.restore();
+  storiesCanvas.toBlob(blob=>{
+    if(!blob){storiesStatus.textContent="La capture n'a pas pu être créée.";return;}
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="nyx-stories-"+Date.now()+".png";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    storiesStatus.textContent="Photo capturée et téléchargement lancé sur ton appareil.";
+  },"image/png");
+});
+
+/* NYX STORIES — local character profiles */
+(()=>{
+  const ids=["character-name","character-style","character-hair","character-skin","character-eyes","character-outfit","character-voice","character-expression"];
+  const el=id=>document.getElementById(id);
+  const demo=el("nyx-avatar-demo"),status=el("character-status"),list=el("character-saved-list");
+  if(!demo||!status||!list)return;
+  let latest=null;
+  const key="nyxStoriesCharactersV1";
+  const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]").filter(x=>x&&typeof x.name==="string");}catch(_){return[];}};
+  const getProfile=()=>({id:"char-"+Date.now(),name:el("character-name").value.trim()||"Personnage sans nom",style:el("character-style").value,hair:el("character-hair").value,skin:el("character-skin").value,eyes:el("character-eyes").value,outfit:el("character-outfit").value,voice:el("character-voice").value,expression:el("character-expression").value,createdAt:new Date().toISOString(),preview:"2D stylized; 3D engine pending"});
+  const refresh=()=>{demo.style.setProperty("--hair",el("character-hair").value);demo.style.setProperty("--skin",el("character-skin").value);demo.style.setProperty("--eyes",el("character-eyes").value);demo.style.setProperty("--outfit",el("character-outfit").value);el("character-preview-label").textContent=(el("character-name").value.trim()||"PERSONNAGE")+" · APERÇU STYLISÉ";};
+  ids.forEach(id=>el(id).addEventListener("input",refresh));
+  const render=()=>{const items=read();list.replaceChildren();if(!items.length){const p=document.createElement("p");p.className="muted";p.textContent="Aucun personnage enregistré pour le moment.";list.append(p);return;}items.slice().reverse().forEach(item=>{const row=document.createElement("div");row.className="character-saved-item";const name=document.createElement("strong");name.textContent=item.name+" · "+item.style;const del=document.createElement("button");del.className="secondary";del.textContent="Supprimer";del.addEventListener("click",()=>{localStorage.setItem(key,JSON.stringify(read().filter(x=>x.id!==item.id)));render();status.textContent="Personnage supprimé de cet appareil.";});row.append(name,del);list.append(row);});};
+  el("character-save").addEventListener("click",()=>{latest=getProfile();try{const items=read();items.push(latest);localStorage.setItem(key,JSON.stringify(items.slice(-50)));render();status.textContent="Personnage enregistré localement sur cet appareil. Le rendu 3D complet reste à intégrer."; }catch(_){status.textContent="Enregistrement impossible : vérifie l'espace de stockage disponible.";}});
+  el("character-export").addEventListener("click",()=>{const data=latest||getProfile();const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="nyx-character-"+Date.now()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="Fiche du personnage exportée en JSON.";});
+  render();refresh();
+})();
+
+
+/* NYX STORIES — photo ideas and creative brief */
+(()=>{
+  const file=document.getElementById("nyx-photo-file"),preview=document.getElementById("nyx-photo-preview");
+  const result=document.getElementById("nyx-photo-result"),ideas=document.getElementById("nyx-photo-ideas");
+  const clear=document.getElementById("nyx-photo-clear"),plan=document.getElementById("nyx-photo-plan");
+  if(!file||!preview||!result||!ideas||!clear||!plan)return;
+  let photoUrl=null;
+  const checks=()=>Array.from(document.querySelectorAll("#nyx-photo-options input:checked")).map(x=>x.value);
+  file.addEventListener("change",()=>{const f=file.files&&file.files[0];if(!f)return;if(!f.type.startsWith("image/")){result.textContent="Choisis un fichier image valide.";file.value="";return;}if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);preview.src=photoUrl;preview.style.display="block";result.textContent="Photo chargée pour aperçu local. Elle n'est pas envoyée à NYX.";});
+  ideas.addEventListener("click",()=>{document.querySelectorAll("#nyx-photo-options input").forEach(x=>x.checked=true);result.textContent="Voici 10 pistes créatives sélectionnées. Tu peux en retirer ou en garder plusieurs avant de demander ton brief à NYX."});
+  clear.addEventListener("click",()=>{file.value="";preview.removeAttribute("src");preview.style.display="none";if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;result.textContent="Photo retirée de l'aperçu local."});
+  plan.addEventListener("click",async()=>{const selected=checks();if(!selected.length){result.textContent="Sélectionne au moins une idée pour continuer.";return;}const prompt="Tu es NYX, directrice créative de NYX STORIES. Prépare un brief créatif clair et personnalisé pour ces créations à partir d'une photo que l'utilisateur a choisie localement : "+selected.join("; ")+". Pour chaque idée, donne le concept, le rendu visuel, les étapes et les ressources nécessaires. Distingue clairement ce qui est réalisable maintenant de ce qui nécessite un moteur externe de génération photo, vidéo, voix ou 3D. Ne prétends pas avoir modifié la photo ni généré un média. Demande confirmation avant tout usage d'une voix ou identité d'une autre personne.";
+    plan.disabled=true;result.textContent="NYX prépare tes idées…";
+    try{if(!window.GhostBusNYX||typeof window.GhostBusNYX.askNYX!=="function")throw new Error("Le moteur NYX AI n'est pas connecté.");const answer=await window.GhostBusNYX.askNYX(prompt,[]);result.textContent=answer.text||"NYX n'a pas retourné de brief exploitable."}
+    catch(e){result.textContent="Impossible de joindre NYX AI pour le moment : "+(e.message||"connexion indisponible")+". Tes choix restent sur cet écran."}
+    finally{plan.disabled=false;}
+  });
+  window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});
+})();
+
+
+/* NYX REAL HUMAN TWIN — motion brief and consent-based local voice sample */
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const record=byId("nyx-twin-record"),stop=byId("nyx-twin-stop"),consent=byId("nyx-twin-voice-consent"),audio=byId("nyx-twin-audio"),status=byId("nyx-twin-status"),brief=byId("nyx-twin-brief");
+ if(!record||!stop||!consent||!audio||!status||!brief)return;
+ let stream=null,recorder=null,chunks=[],voiceUrl=null;
+ const release=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
+ record.addEventListener("click",async()=>{
+  if(!consent.checked){status.textContent="Coche d'abord ton autorisation pour enregistrer ta propre voix.";return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){status.textContent="L'enregistrement audio n'est pas pris en charge par ce navigateur.";return;}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.addEventListener("dataavailable",e=>{if(e.data&&e.data.size)chunks.push(e.data)});recorder.addEventListener("stop",()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=URL.createObjectURL(blob);audio.src=voiceUrl;audio.hidden=false;status.textContent="Échantillon vocal enregistré localement pour écoute. Il n'a pas été envoyé à NYX.";release();});recorder.start();record.disabled=true;stop.disabled=false;status.textContent="Enregistrement en cours. Parle naturellement, puis appuie sur Arrêter.";}catch(e){release();status.textContent="Accès au microphone refusé ou indisponible : "+(e.message||"erreur");}
+ });
+ stop.addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();record.disabled=false;stop.disabled=true;});
+ brief.addEventListener("click",async()=>{const motions=Array.from(document.querySelectorAll("#nyx-twin-motions input:checked")).map(x=>x.value);const voice=byId("nyx-twin-voice").value;const prompt="Tu es NYX, responsable de NYX REAL HUMAN TWIN INFINITY. Prépare le cahier de création d'un double numérique humain à partir d'une seule photo : visage ressemblant, reconstruction estimée des parties du corps cachées, personnage 3D complet et articulé. Mouvements souhaités : "+(motions.join(", ")||"proposer les mouvements de base")+". Voix souhaitée : "+voice+". Explique le parcours photo vers double 3D, animation, parole et synchronisation labiale. Précise que la photo seule ne garantit pas une copie parfaite et que les moteurs 3D, animation et voix doivent être intégrés et testés. Ne prétends pas avoir généré le personnage ni cloné une voix. L'enregistrement local éventuel n'est pas joint ni transmis. Respecte le consentement et les droits de la personne représentée.";
+  brief.disabled=true;status.textContent="NYX prépare le cahier de création…";try{if(!window.GhostBusNYX||typeof window.GhostBusNYX.askNYX!=="function")throw new Error("Moteur NYX AI indisponible");const answer=await window.GhostBusNYX.askNYX(prompt,[]);status.textContent=answer.text||"NYX n'a pas retourné de réponse exploitable.";}catch(e){status.textContent="Impossible de joindre NYX AI : "+(e.message||"connexion indisponible");}finally{brief.disabled=false;}
+ });
+ window.addEventListener("pagehide",()=>{release();if(voiceUrl)URL.revokeObjectURL(voiceUrl)});
+})();
+
+window.addEventListener("pagehide",()=>{
+  if(storiesStream)storiesStream.getTracks().forEach(track=>track.stop());
+});
+\n</script><script src="nyx-core.js"></script><script src="world-music.js"></script>
 </body></html>
