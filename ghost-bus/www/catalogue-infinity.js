@@ -1,4 +1,5 @@
 /* NYX GO NYX AI INFINITY — catalogue visible dans l'application.
+ * Identité publique de l'application : NYX GO NYX AI.
  * Les totaux officiels sont confirmés. Les noms manquants ne sont jamais inventés.
  */
 (() => {
