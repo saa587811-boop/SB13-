@@ -1,4 +1,4 @@
-# Configuration Supabase — Ghost Bus NYX AI
+# Configuration Supabase — NYX GO
 
 Cette intégration conserve Render comme serveur/API et ajoute Supabase pour Auth et PostgreSQL. Aucun secret serveur ne doit être ajouté au dépôt, au navigateur ou à l'APK.
 
