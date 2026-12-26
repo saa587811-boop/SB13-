@@ -126,6 +126,8 @@
         for(const [number,name] of PROGRAMS)addRow(number+' · '+name,'NON VÉRIFIABLE','Contrôle non exécuté.');
       }finally{button.disabled=false;}
     });
+    // Exécute les contrôles locaux sans afficher de panneau de sécurité.
+    button.click();
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
   else install();
