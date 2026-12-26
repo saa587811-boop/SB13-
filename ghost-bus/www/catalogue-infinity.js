@@ -1,11 +1,11 @@
-/* GHOST BUS NYX AI INFINITY — catalogue visible dans l'application.
+/* NYX GO INFINITY — catalogue visible dans l'application.
  * Les totaux officiels sont confirmés. Les noms manquants ne sont jamais inventés.
  */
 (() => {
   'use strict';
   const families = [
     { name:'NYX AI INFINITY', count:16, desc:'Cerveau central NYX, assistantes, mémoire, voix, vision et intelligence.' },
-    { name:'GHOST BUS', count:17, desc:'Mobilité, transports, itinéraires, données réseau et détection GHOST.' },
+    { name:'NYX MOBILITY', count:17, desc:'Mobilité, transports, itinéraires, données réseau et détection GHOST.' },
     { name:'GHOST SOCIAL', count:20, desc:'Réseau social, échanges, communautés et partage.' },
     { name:'GHOST CREATIVE STUDIO ULTIMATE', count:21, desc:'Création et transformation photo, vidéo, effets et univers 3D/4D.' },
     { name:'MODULES COMMUNS', count:15, desc:'Services partagés, stockage, cloud, API, sécurité et diagnostics.' }
@@ -23,17 +23,17 @@
     ['NYX DIGITAL HUMAN 3D/4D','Avatar numérique et interactions animées.'],
     ['NYX ENGINE CENTER','Gestion et orchestration des moteurs compatibles.'],
     ['GRAPHENE SHIELD','Sécurité, confidentialité et protection.'],
-    ['GHOST CLOUD','Synchronisation et services cloud.'],
-    ['GHOST STORAGE','Stockage des contenus et données.'],
-    ['GHOST API CENTER','Gestion des connexions et API.'],
-    ['GHOST ENGINE CENTER','Gestion des moteurs et services communs.'],
-    ['GHOST BACKUP','Sauvegardes et restauration.'],
-    ['GHOST DIAGNOSTICS','Diagnostics et suivi technique.'],
-    ['GHOST SETTINGS','Paramètres de l’écosystème.'],
-    ['GHOST SPECIAL FX','Effets spéciaux du studio créatif.'],
-    ['GHOST REALITY FX','Effets de réalité et transformations visuelles.'],
-    ['GHOST FX 3D/4D WORLD','Création d’effets et univers 3D/4D.'],
-    ['GHOST FX STUDIO','Studio indépendant d’effets visuels.']
+    ['NYX CLOUD','Synchronisation et services cloud.'],
+    ['NYX STORAGE','Stockage des contenus et données.'],
+    ['NYX API CENTER','Gestion des connexions et API.'],
+    ['NYX ENGINE CENTER','Gestion des moteurs et services communs.'],
+    ['NYX BACKUP','Sauvegardes et restauration.'],
+    ['NYX DIAGNOSTICS','Diagnostics et suivi technique.'],
+    ['NYX SETTINGS','Paramètres de l’écosystème.'],
+    ['NYX SPECIAL FX','Effets spéciaux du studio créatif.'],
+    ['NYX REALITY FX','Effets de réalité et transformations visuelles.'],
+    ['NYX FX 3D/4D WORLD','Création d’effets et univers 3D/4D.'],
+    ['NYX FX STUDIO','Studio indépendant d’effets visuels.']
   ];
   const tiers = [
     ['1–100','Fondations','Grandes familles et premiers programmes.'],
@@ -72,7 +72,7 @@
     section.id='infinity-catalogue';
     section.innerHTML=`
       <div style="color:#f0c77b;font-size:10px;font-weight:800;letter-spacing:1.5px">CATALOGUE MAÎTRE · NYX AI</div>
-      <h2>GHOST BUS NYX AI INFINITY</h2>
+      <h2>NYX GO INFINITY</h2>
       <p class="ic-sub">Le catalogue général de ta création, regroupé dans l’application.</p>
       <div class="ic-stats">
         <div class="ic-stat"><strong>5</strong><span>familles officielles</span></div>
