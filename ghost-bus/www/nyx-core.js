@@ -1,9 +1,9 @@
-/* Ghost Bus NYX AI — local-first integration core.
+/* NYX GO — local-first integration core.
  * Live services remain disabled until an operator/backend endpoint is configured.
  */
 (() => {
   'use strict';
-  const STORE = 'ghostbus.nyx.archive.v1';
+  const STORE = 'nyxgo.archive.v1';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const readArchive = () => { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch { return []; } };
   const writeArchive = rows => localStorage.setItem(STORE, JSON.stringify(rows.slice(-500)));
@@ -70,6 +70,6 @@
     });
   }
 
-  window.GhostBusNYX = { archive, detectGhost, askNYX };
+  window.NYXGO = { archive, detectGhost, askNYX };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
