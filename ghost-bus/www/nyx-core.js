@@ -54,14 +54,45 @@
     if (!response.ok) throw new Error(data.error || 'Enregistrement du signalement impossible (' + response.status + ').');
     return data.report;
   }
+  const ACTIVE_CONVERSATION_KEY = 'nyx.go.activeConversation.v1';
   async function askNYX(message, history = []) {
     const cleanMessage = String(message).trim().slice(0, 4000);
     if (!cleanMessage) throw new Error('Écris un message avant de contacter NYX.');
     const messages = [...history, { role: 'user', content: cleanMessage }].slice(-12);
-    const response = await apiFetch('/api/nyx/chat', { method: 'POST', body: JSON.stringify({ messages }) });
+    const conversationId = localStorage.getItem(ACTIVE_CONVERSATION_KEY);
+    const response = await apiFetch('/api/nyx/chat', {
+      method: 'POST',
+      body: JSON.stringify({ messages, ...(conversationId ? { conversationId } : {}) })
+    });
     const data = await response.json().catch(() => ({}));
+    if (!response.ok && conversationId && response.status === 404) {
+      localStorage.removeItem(ACTIVE_CONVERSATION_KEY);
+      return askNYX(message, history);
+    }
     if (!response.ok) throw new Error(data.error || 'Le moteur NYX est indisponible (' + response.status + ').');
-    return { status: 'CONNECTED', text: data.text, model: data.model, engine: data.engine };
+    if (data.conversationId) localStorage.setItem(ACTIVE_CONVERSATION_KEY, data.conversationId);
+    return {
+      status: 'CONNECTED', text: data.text, model: data.model, engine: data.engine,
+      conversationId: data.conversationId || null, memory: data.memory || { status: 'unavailable' }
+    };
+  }
+  function startNewNYXConversation() {
+    localStorage.removeItem(ACTIVE_CONVERSATION_KEY);
+  }
+  async function listNYXConversations() {
+    const response = await apiFetch('/api/nyx/conversations');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Historique NYX indisponible.');
+    return data.conversations || [];
+  }
+  async function getNYXConversation(conversationId) {
+    if (typeof conversationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(conversationId)) {
+      throw new Error('Identifiant de conversation invalide.');
+    }
+    const response = await apiFetch('/api/nyx/conversations/' + encodeURIComponent(conversationId) + '/messages');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Conversation NYX indisponible.');
+    return data.messages || [];
   }
 
   async function refreshStatus() {
@@ -126,7 +157,7 @@
     });
   }
 
-  window.GhostBusNYX = { archive, detectGhost, askNYX, getAccessToken, submitGhostReport };
+  window.GhostBusNYX = { archive, detectGhost, askNYX, getAccessToken, submitGhostReport, startNewNYXConversation, listNYXConversations, getNYXConversation };
   function initialize() { mount(); mountReportForm(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize);
   else initialize();

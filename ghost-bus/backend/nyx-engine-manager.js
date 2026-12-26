@@ -3,7 +3,8 @@
 // NYX remains the product identity. Providers are interchangeable execution engines.
 // Configure keys only as server-side Render environment variables.
 const DEFAULT_INSTRUCTIONS = [
-  'Tu es NYX AI, l’assistante de GHOST BUS NYX AI.',
+  'Tu es NYX AI, le cerveau conversationnel de NYX GO.',
+  'Tu coordonnes les domaines fonctionnels de NYX et réponds comme une assistante fiable, naturelle et transparente.',
   'Réponds naturellement en français lorsque l’utilisateur écrit en français.',
   'NYX est l’identité de l’assistante ; les fournisseurs sont des moteurs techniques.',
   'N’invente jamais les horaires, positions, retards ou perturbations des transports en direct.',
@@ -74,13 +75,14 @@ function routeEngines(engines) {
     }).map(item => item.engine);
 }
 
-function buildRequest(engine, messages, signal) {
+function buildRequest(engine, messages, signal, systemContext) {
+  const instructions = systemContext ? DEFAULT_INSTRUCTIONS + ' ' + systemContext : DEFAULT_INSTRUCTIONS;
   if (engine.name === 'openai') {
     return fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + engine.key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: engine.model, store: false, instructions: DEFAULT_INSTRUCTIONS,
+        model: engine.model, store: false, instructions,
         input: messages.map(message => ({
           role: message.role,
           content: [{ type: 'input_text', text: message.content }]
@@ -97,7 +99,7 @@ function buildRequest(engine, messages, signal) {
         'content-type': 'application/json'
       },
       body: JSON.stringify({
-        model: engine.model, max_tokens: 1200, system: DEFAULT_INSTRUCTIONS,
+        model: engine.model, max_tokens: 1200, system: instructions,
         messages: messages.map(message => ({ role: message.role, content: message.content }))
       }),
       signal
@@ -108,7 +110,7 @@ function buildRequest(engine, messages, signal) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': engine.key },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: DEFAULT_INSTRUCTIONS }] },
+      systemInstruction: { parts: [{ text: instructions }] },
       contents: messages.map(message => ({
         role: message.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: message.content }]
@@ -133,11 +135,11 @@ function extractText(engineName, data) {
     .filter(part => typeof part.text === 'string').map(part => part.text).join('\n').trim();
 }
 
-async function runEngine(engine, messages, timeoutMs = 45000) {
+async function runEngine(engine, messages, timeoutMs = 45000, systemContext) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await buildRequest(engine, messages, controller.signal);
+    const response = await buildRequest(engine, messages, controller.signal, systemContext);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error('Moteur ' + engine.name + ' indisponible (' + response.status + ').');
@@ -166,7 +168,7 @@ async function runEngine(engine, messages, timeoutMs = 45000) {
   }
 }
 
-async function generate(messages, env = process.env) {
+async function generate(messages, env = process.env, options = {}) {
   const engines = configuredEngines(env);
   if (!engines.length) {
     const error = new Error('Aucun moteur NYX configuré. Ajoute au moins une paire clé/modèle dans Render.');
@@ -176,7 +178,7 @@ async function generate(messages, env = process.env) {
   const failures = [];
   for (const engine of routeEngines(engines)) {
     try {
-      const result = await runEngine(engine, messages);
+      const result = await runEngine(engine, messages, 45000, options.systemContext);
       recordSuccess(engine.name);
       return result;
     } catch (error) {
