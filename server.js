@@ -124,6 +124,7 @@ const server = http.createServer(async (req, res) => {
   const nyxApiPath = ['/api/nyx/chat', '/api/nyx/status'].includes(url.pathname);
   const nyxAllowedOrigins = new Set([
     'https://sb13-app.onrender.com',
+    'https://nyx-go-api.up.railway.app',
     'capacitor://localhost',
     'http://localhost',
     'https://localhost'
@@ -621,4 +622,4 @@ const server = http.createServer(async (req, res) => {
     if (!error.status) console.error(error);
   }
 });
-server.listen(PORT, '0.0.0.0', () => console.log('SB13 prêt sur le port ' + PORT));
+server.listen(PORT, '0.0.0.0', () => console.log('NYX GO API prête sur le port ' + PORT));
