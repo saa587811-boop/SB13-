@@ -1,4 +1,4 @@
-package com.ghostbus.nyxai
+package com.nyxgo.nyxai
 
 import android.Manifest
 import android.app.Activity
@@ -219,7 +219,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
 
             errorMessageText = TextView(this@MainActivity).apply {
-                text = "Connexion impossible à Ghost Bus NYX AI"
+                text = "Connexion impossible à NYX GO"
                 setTextColor(Color.WHITE)
                 textSize = 18f
                 gravity = Gravity.CENTER
@@ -394,7 +394,7 @@ class MainActivity : Activity() {
                 progressBar.visibility = View.GONE
                 if (!mainFrameLoadFailed) {
                     errorOverlay.visibility = View.GONE
-                    title = "Ghost Bus NYX AI"
+                    title = "NYX GO"
                 }
             }
 
@@ -409,7 +409,7 @@ class MainActivity : Activity() {
                     progressBar.visibility = View.GONE
                     errorMessageText.text =
                         error?.description?.toString()?.takeIf { it.isNotBlank() }
-                            ?: "Erreur lors du chargement de Ghost Bus NYX AI"
+                            ?: "Erreur lors du chargement de NYX GO"
                     errorOverlay.visibility = View.VISIBLE
                 }
             }
@@ -453,7 +453,7 @@ class MainActivity : Activity() {
                         url, contentDisposition, mimeType
                     )
                     setTitle(fileName)
-                    setDescription("Téléchargement Ghost Bus NYX AI")
+                    setDescription("Téléchargement NYX GO")
                     setNotificationVisibility(
                         DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                     )
