@@ -1,4 +1,4 @@
-name: GHOST BUS NYX AI – CodeQL Security
+name: NYX GO – CodeQL Security
 
 on:
   push:

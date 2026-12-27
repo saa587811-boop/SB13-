@@ -1,4 +1,4 @@
-/* Ghost Bus NYX AI — World Music discovery foundation.
+/* NYX GO — World Music discovery foundation.
  * Discovery UI only: playback/catalogue requires licensed provider integration.
  */
 (() => {

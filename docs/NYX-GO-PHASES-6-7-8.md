@@ -1,4 +1,4 @@
-# GHOST BUS NYX AI INFINITY — Phases 6, 7 et 8
+# NYX GO INFINITY — Phases 6, 7 et 8
 
 > Document de référence commun à toutes les applications et à tous les modules de l'écosystème. Le nom du dépôt GitHub reste **SB13-** ; aucune modification du nom du dépôt n'est demandée ni effectuée.
 
@@ -74,6 +74,6 @@ Un statut ne doit jamais être attribué sur la seule base d'une maquette, d'une
 
 ## Portée et application
 
-Ces règles s'appliquent à toutes les applications, à tous les modules actuels et futurs de GHOST BUS NYX AI INFINITY, notamment NYX AI INFINITY, GHOST BUS, GHOST SOCIAL, GHOST CREATIVE STUDIO ULTIMATE et les modules communs.
+Ces règles s'appliquent à toutes les applications, à tous les modules actuels et futurs de NYX GO INFINITY, notamment NYX AI INFINITY, NYX MOBILITY, GHOST SOCIAL, GHOST CREATIVE STUDIO ULTIMATE et les modules communs.
 
 Ce document formalise les exigences et le processus de validation. Il ne prouve pas que les fonctions sont déjà développées, intégrées ou testées ; leur état réel doit être suivi séparément dans le registre des modules.
