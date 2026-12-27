@@ -201,7 +201,7 @@ const server = http.createServer(async (req, res) => {
       if (totalChars > 12000 || messages[messages.length - 1].role !== 'user') {
         return json(res, 400, { error: 'Conversation trop longue ou dernier message utilisateur manquant.' });
       }
-      const instructions = "Tu es NYX, l'assistante intelligente de Ghost Bus NYX AI. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
+      const instructions = "Tu es NYX AI, l'assistante intelligente de NYX GO. Réponds naturellement en français, clairement et avec bienveillance. Pour les transports, distingue les informations générales des données réellement en direct. N'invente jamais une position GPS, un horaire, un retard, une perturbation, une source ou une connexion opérateur. Si les flux officiels ne sont pas connectés ou si une donnée manque, dis-le clairement. Respecte la vie privée et ne recommande aucune surveillance clandestine.";
       let upstream;
       try {
         upstream = await fetch('https://api.openai.com/v1/responses', {
