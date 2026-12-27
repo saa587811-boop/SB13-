@@ -83,9 +83,23 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 function getSession(req) {
-  const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(v => v.trim().split('=').map(decodeURIComponent)).filter(v => v.length === 2));
-  const sid = cookies.sb13_session;
-  const session = sid && sessions.get(sid);
+  // Read only the one expected cookie. Never turn attacker-controlled cookie
+  // names into object properties (including prototype-related names).
+  let sid = null;
+  const rawCookies = typeof req.headers.cookie === 'string' ? req.headers.cookie : '';
+  for (const part of rawCookies.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0) continue;
+    const name = part.slice(0, separator).trim();
+    if (name !== 'sb13_session') continue;
+    try {
+      sid = decodeURIComponent(part.slice(separator + 1).trim());
+    } catch {
+      sid = null;
+    }
+    break;
+  }
+  const session = sid && /^[a-f0-9]{64}$/.test(sid) ? sessions.get(sid) : null;
   if (!session || session.expires < Date.now()) {
     if (sid) sessions.delete(sid);
     return null;
