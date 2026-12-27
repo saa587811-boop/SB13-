@@ -22,7 +22,6 @@
     ['NYX CODE ASSISTANT','Assistance au développement logiciel.'],
     ['NYX DIGITAL HUMAN 3D/4D','Avatar numérique et interactions animées.'],
     ['NYX ENGINE CENTER','Gestion et orchestration des moteurs compatibles.'],
-    ['GRAPHENE SHIELD','Sécurité, confidentialité et protection.'],
     ['NYX CLOUD','Synchronisation et services cloud.'],
     ['NYX STORAGE','Stockage des contenus et données.'],
     ['NYX API CENTER','Gestion des connexions et API.'],
