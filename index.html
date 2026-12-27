@@ -277,7 +277,7 @@ setupGoogleSignIn();
    else if(/retard|en retard|attente/.test(q)) reply='Pour un retard, relève la ligne, le numéro du bus, l’arrêt et l’heure prévue. NYX pourra annoncer le retard automatiquement lorsque les données temps réel des réseaux seront connectées.';
    else if(/arr[eê]t|prochain/.test(q)) reply='Donne-moi le nom de la ligne et l’arrêt recherché. Les horaires réels ne sont pas encore reliés à cette version de NYX.';
    else if(/itin[eé]raire|trajet|route|correspondance/.test(q)) reply='Je peux t’aider à organiser ton trajet. La recherche automatique d’itinéraires et les correspondances nécessitent encore la connexion aux données de transport.';
-   else if(/aide|que peux-tu|que sais-tu|fonction/.test(q)) reply='Je suis NYX AI, l’assistante de GHOST BUS WORLD. Mon rôle est d’aider pour les retards, les arrêts, les signalements, les bus fantômes et les itinéraires. Les données en direct et le moteur IA complet restent à intégrer.';
+   else if(/aide|que peux-tu|que sais-tu|fonction/.test(q)) reply='Je suis NYX AI, l’assistante de NYX GO. Mon rôle est d’aider pour les retards, les arrêts, les signalements, les bus fantômes et les itinéraires. Les données en direct et le moteur IA complet restent à intégrer.';
    else reply='J’ai bien entendu ta question. Pour le moment, je peux répondre aux demandes simples sur les retards, les arrêts, les bus fantômes et les trajets. Le moteur d’intelligence artificielle complet n’est pas encore connecté.';
    lastReply=reply;answer.textContent=reply;status.textContent='NYX AI · réponse prête';speak(reply);
  }
