@@ -4,19 +4,6 @@
 (() => {
   'use strict';
   const STORE = 'nyxgo.archive.v1';
-  const LEGACY_STORE = 'ghostbus.nyx.archive.v1';
-  // Preserve existing local archives when upgrading from the former app namespace.
-  // The legacy key is intentionally retained until the user verifies the migrated data.
-  try {
-    if (localStorage.getItem(STORE) === null) {
-      const legacyRows = JSON.parse(localStorage.getItem(LEGACY_STORE) || 'null');
-      if (Array.isArray(legacyRows)) {
-        localStorage.setItem(STORE, JSON.stringify(legacyRows.slice(-500)));
-      }
-    }
-  } catch (_) {
-    // Storage may be unavailable; the app can still start without local archives.
-  }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const readArchive = () => { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch { return []; } };
   const writeArchive = rows => localStorage.setItem(STORE, JSON.stringify(rows.slice(-500)));

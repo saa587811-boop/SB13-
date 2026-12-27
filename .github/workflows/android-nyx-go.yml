@@ -4,17 +4,17 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "ghost-bus/**"
+      - "nyx-go/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-ghostbus.yml"
+      - ".github/workflows/android-nyx-go.yml"
   push:
     branches: [main]
     paths:
-      - "ghost-bus/**"
+      - "nyx-go/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-ghostbus.yml"
+      - ".github/workflows/android-nyx-go.yml"
 
 permissions:
   contents: read
@@ -34,9 +34,10 @@ jobs:
       - name: Stage standalone NYX GO interface
         run: |
           mkdir -p android/app/src/main/assets
-          cp -R ghost-bus/www/. android/app/src/main/assets/
+          cp -R nyx-go/www/. android/app/src/main/assets/
           test -s android/app/src/main/assets/index.html
           grep -q "NYX GO" android/app/src/main/assets/index.html
+          ! grep -qiE "ghost[ -]?bus|ghostbus" android/app/src/main/assets/index.html
           ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
       - name: Build standalone NYX GO APK
         working-directory: android
