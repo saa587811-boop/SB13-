@@ -17,11 +17,11 @@ dependencies {
 }
 
 android {
-    namespace 'com.nyxgonyxai'
+    namespace 'com.nyxgo.nyxai'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.nyxgonyxai'
+        applicationId 'com.nyxgo.nyxai'
         minSdk 23
         targetSdk 35
         versionCode 1
