@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SB13",
-  "short_name": "SB13",
-  "description": "SB13 — ton réseau social pour partager, découvrir et rester connecté au monde.",
+  "name": "NYX GO",
+  "short_name": "NYX GO",
+  "description": "NYX GO — voyages, loisirs, mobilité et montagne avec l’assistante NYX AI.",
   "lang": "fr-FR",
   "start_url": "/",
   "scope": "/",
@@ -11,12 +11,12 @@
   "background_color": "#080808",
   "theme_color": "#080808",
   "categories": [
-    "social",
-    "entertainment"
+    "travel",
+    "navigation"
   ],
   "icons": [
     {
-      "src": "/icons/sb13.svg?v=2",
+      "src": "/icons/nyx-go.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
