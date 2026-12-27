@@ -43,7 +43,7 @@
     return { status:'GHOST_CANDIDATE', confidence:Math.min(0.95, 0.55 + 0.1 * (misses.length-minMisses)), misses:misses.length, reason:'Anomalie candidate : vérifier avec une source opérateur officielle.' };
   }
 
-  const NYX_API_BASE = location.protocol === 'capacitor:' ? 'https://sb13-app.onrender.com' : '';
+  const NYX_API_BASE = (location.protocol === 'capacitor:' || location.hostname === 'appassets.androidplatform.net') ? 'https://sb13-app.onrender.com' : '';
   async function askNYX(message, history = []) {
     const messages = [...history, { role: 'user', content: String(message).slice(0, 4000) }].slice(-12);
     const response = await fetch(NYX_API_BASE + '/api/nyx/chat', {
@@ -79,7 +79,7 @@
     document.getElementById('nyx-archive-export').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(archive.list(), null, 2)], {type:'application/json'});
       const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href=url; a.download='ghost-bus-nyx-archives.json'; a.click(); URL.revokeObjectURL(url);
+      a.href=url; a.download='nyx-go-archives.json'; a.click(); URL.revokeObjectURL(url);
     });
   }
 
