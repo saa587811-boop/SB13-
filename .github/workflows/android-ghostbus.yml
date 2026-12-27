@@ -7,14 +7,14 @@ on:
       - "ghost-bus/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-ghostbus.yml"
   push:
     branches: [main]
     paths:
       - "ghost-bus/**"
       - "android/**"
       - "capacitor.config.json"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-ghostbus.yml"
 
 permissions:
   contents: read
