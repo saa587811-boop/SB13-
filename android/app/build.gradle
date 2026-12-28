@@ -17,11 +17,11 @@ dependencies {
 }
 
 android {
-    namespace 'com.nyxgo.nyxai'
+    namespace 'com.ghostbus.nyxa'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.nyxgo.nyxai'
+        applicationId 'com.ghostbus.nyxa'
         minSdk 23
         targetSdk 35
         versionCode 1
