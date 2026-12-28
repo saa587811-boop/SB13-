@@ -33,11 +33,11 @@ jobs:
           gradle-version: "8.9"
       - name: Stage standalone NYX GO interface
         run: |
-          mkdir -p android/app/src/main/assets
-          cp -R nyx-go/www/. android/app/src/main/assets/
-          test -s android/app/src/main/assets/index.html
-          grep -q "NYX GO" android/app/src/main/assets/index.html
-          ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/index.html
+          mkdir -p android/app/src/main/assets/public
+          cp -R nyx-go/www/. android/app/src/main/assets/public/
+          test -s android/app/src/main/assets/public/index.html
+          grep -q "NYX GO" android/app/src/main/assets/public/index.html
+          ! grep -q "sb13-app.onrender.com" android/app/src/main/assets/public/index.html
       - name: Build standalone NYX GO APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
@@ -45,7 +45,9 @@ jobs:
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.nyxgonyxai'|application-label:'NYX GO'"
+          BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.ghostbus.nyxa'"
+          echo "$BADGING" | grep -F "application-label:'NYX GO'"
       - uses: actions/upload-artifact@v4
         with:
           name: NYX-GO-APK

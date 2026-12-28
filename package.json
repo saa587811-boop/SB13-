@@ -1,8 +1,8 @@
 {
-  "name": "sb13",
+  "name": "nyx-go",
   "version": "1.0.0",
   "private": true,
-  "description": "Mini réseau social SB13",
+  "description": "NYX GO — application et assistante NYX AI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

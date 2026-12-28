@@ -1,6 +1,8 @@
 {
-  "appId": "com.nyxgonyxai",
+  "appId": "com.ghostbus.nyxa",
   "appName": "NYX GO",
   "webDir": "nyx-go/www",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  }
 }

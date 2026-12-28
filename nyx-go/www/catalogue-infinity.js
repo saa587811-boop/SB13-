@@ -12,7 +12,7 @@
   ];
   const programs = [
     ['NYX AI BRUNE','Assistante virtuelle NYX à apparence brune.'],
-    ['NYX AI BLONDE','Assistante virtuelle NYX à apparence blonde.'],
+    ['NYX AI BLONDE','Avatar représentant la personne accompagnée (utilisatrice ou client), et non une deuxième secrétaire.'],
     ['NYX GEO INTELLIGENCE','Recherche et analyse géographique.'],
     ['NYX DEEP SEARCH','Recherche approfondie et recoupement de sources.'],
     ['NYX SEARCH INFINITY','Recherche étendue multi-sources.'],
@@ -25,7 +25,6 @@
     ['NYX CLOUD','Synchronisation et services cloud.'],
     ['NYX STORAGE','Stockage des contenus et données.'],
     ['NYX API CENTER','Gestion des connexions et API.'],
-    ['NYX ENGINE CENTER','Gestion des moteurs et services communs.'],
     ['NYX BACKUP','Sauvegardes et restauration.'],
     ['NYX DIAGNOSTICS','Diagnostics et suivi technique.'],
     ['NYX SETTINGS','Paramètres de l’écosystème.'],
